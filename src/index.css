@@ -39,7 +39,7 @@ body{background:var(--background);color:var(--foreground);font-family:var(--font
 [dir=rtl] .font-display{letter-spacing:0}
 [dir=rtl] .flip{transform:scaleX(-1)}
 .no-fx *,.no-fx *::before,.no-fx *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.animate-marquee,.animate-marquee-vertical,.animate-ping,.animate-bounce{animation:none!important}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.animate-ping,.animate-bounce{animation:none!important}}
 
 /* Floating WhatsApp button: pulsing green glow */
 .wa-glow{box-shadow:0 0 0 0 rgba(37,211,102,.55),0 8px 28px rgba(37,211,102,.45);animation:wa-pulse 2.4s ease-out infinite}
@@ -53,4 +53,4 @@ body{background:var(--background);color:var(--foreground);font-family:var(--font
 @keyframes mq-scroll{to{transform:translateX(-50%)}}
 .no-fx .mq-track{animation:mq-scroll var(--mq-duration,22s) linear infinite!important}
 .tst-track{display:flex;width:max-content;will-change:transform}
-@media (prefers-reduced-motion:reduce){.mq-track,.no-fx .mq-track{animation:none!important}}
+/* Marquee + testimonial movement is always on: intentionally no prefers-reduced-motion gate */

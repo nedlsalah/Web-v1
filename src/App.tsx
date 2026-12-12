@@ -89,8 +89,7 @@ export default function App() {
   useEffect(() => {
     const track = tstTrack.current
     if (!track) return
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches
-    if (reduced) return
+    // Always auto-move: no reduced-motion / fx gating (owner's explicit requirement)
     let raf = 0; let last = performance.now()
     const tick = (now: number) => {
       const dt = Math.min((now - last) / 1000, 0.05); last = now
@@ -99,7 +98,7 @@ export default function App() {
         tstOffset.current += diff * Math.min(1, dt * 5)
         if (Math.abs(diff) < 0.5) { tstOffset.current = tstTarget.current; tstTarget.current = null }
       } else {
-        tstOffset.current += 45 * dt
+        tstOffset.current += 55 * dt
       }
       const half = (track.children[0] as HTMLElement | undefined)?.offsetWidth ?? 0
       const x = half > 0 ? -(tstOffset.current % half) : 0
@@ -114,16 +113,7 @@ export default function App() {
     if (!track) return
     const card = track.querySelector("figure") as HTMLElement | null
     const step = (card?.offsetWidth ?? 350) + 20
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const half = (track.children[0] as HTMLElement | undefined)?.offsetWidth ?? 0
-      tstOffset.current += dir * step
-      const x = half > 0 ? -(((tstOffset.current % half) + half) % half) : 0
-      track.style.transition = "transform .45s ease"
-      track.style.transform = `translateX(${x}px)`
-      setTimeout(() => { track.style.transition = "" }, 500)
-    } else {
-      tstTarget.current = (tstTarget.current ?? tstOffset.current) + dir * step
-    }
+    tstTarget.current = (tstTarget.current ?? tstOffset.current) + dir * step
   }
 
   const shown = useMemo(() => WORK.filter((w) => filter === "all" || w.cat === filter), [filter])
@@ -131,7 +121,7 @@ export default function App() {
   const btn = "inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition"
 
   return (
-    <MotionConfig reducedMotion={fx ? "never" : "always"}>
+    <MotionConfig reducedMotion="never">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-brand focus:px-4 focus:py-2 focus:text-white">{t("skip")}</a>
       <ScrollProgress className="top-0 z-[60] h-[3px] from-[#7be3f5] via-[#25bddc] to-[#0892b1] shadow-[0_0_12px_rgba(37,189,220,.65)]" />
 
