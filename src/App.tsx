@@ -1,15 +1,13 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react"
-import { MotionConfig } from "motion/react"
-import { ArrowUpRight, Menu, Moon, Plus, Sun, X } from "lucide-react"
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import { MotionConfig, motion, useScroll, useTransform } from "motion/react"
+import { ArrowUpRight, ChevronDown, Menu, Moon, Plus, Sun, X } from "lucide-react"
 import dict from "@/data/i18n.json"
 import { cn } from "@/lib/utils"
 import { AnimatedShinyText } from "@/components/ui/animated-shiny-text"
 import { BlurFade } from "@/components/ui/blur-fade"
 import { BorderBeam } from "@/components/ui/border-beam"
-import { DotPattern } from "@/components/ui/dot-pattern"
 import { MagicCard } from "@/components/ui/magic-card"
 import { Marquee } from "@/components/ui/marquee"
-import { OrbitingCircles } from "@/components/ui/orbiting-circles"
 import { ScrollProgress } from "@/components/ui/scroll-progress"
 import { ShimmerButton } from "@/components/ui/shimmer-button"
 import { TextAnimate } from "@/components/ui/text-animate"
@@ -27,7 +25,7 @@ const BEHANCE = "https://www.behance.net/nedlsalah"
 const PHOTOS = "https://photos.app.goo.gl/fsxX5cDCLViCtxLZ7"
 const VIDEO = "https://photos.app.goo.gl/USEzX2LLwj4FP4Q19"
 
-const NAV = [["services", "nav_services"], ["work", "nav_work"], ["about", "nav_about"], ["process", "nav_process"], ["experience", "nav_experience"], ["skills", "nav_skills"], ["contact", "nav_contact"]] as const
+const NAV = [["services", "nav_services"], ["work", "nav_work"], ["about", "nav_about"], ["process", "nav_process"], ["skills", "nav_skills"], ["contact", "nav_contact"]] as const
 const WORK = [
   { id: "sanhansoiree", name: "Sanhan Soiree", url: "https://sanhansoiree.com/", cat: "web", img: "sanhansoiree.webp" },
   { id: "avenirenergy", name: "Avenir Energy", url: "https://avenirenergy.me/", cat: "web", img: "avenirenergy.webp" },
@@ -41,15 +39,17 @@ const WORK = [
   { id: "video", url: VIDEO, cat: "video", img: "video.webp", ti: "wk_video_title" },
 ] as const
 const FILTERS = [["all", "filter_all"], ["web", "filter_web"], ["design", "filter_design"], ["photo", "filter_photo"], ["video", "filter_video"]] as const
-const CHIPS = ["Digital Marketing", "Social Media", "Content", "Design & Branding", "Websites", "Ads"]
+const INSTAGRAM = "https://www.instagram.com/nedlsalah"
+const CLIENTS = ["Sanhan Soiree", "Avenir Energy", "Riskonex", "Nobilis Premier", "Hakima Coaching", "Fincastra", "Napa"]
+const REEL1 = ["sanhansoiree.webp", "avenirenergy.webp", "riskonex.webp", "nobilis-premier.webp"]
+const REEL2 = ["hakimacoaching.webp", "fincastra.webp", "napa.webp", "photography.webp", "video.webp"]
 const SKILLS: [string, string[]][] = [
   ["sk_marketing", ["Meta Ads", "Google Ads", "SEO", "Google Analytics"]],
   ["sk_web", ["WordPress", "WooCommerce", "HTML", "CSS", "Responsive Design"]],
   ["sk_design", ["Adobe Photoshop", "Adobe Illustrator", "Adobe Lightroom", "Canva"]],
-  ["sk_content", ["Motion Graphics", "Video Editing", "Short-Form Video"]],
-  ["sk_workflow", ["ChatGPT", "AI Tools", "Trello", "Notion"]],
+  ["sk_content", ["After Effects", "Premiere Pro", "CapCut", "Motion Graphics"]],
 ]
-const CERTS = [["2021", "Google"], ["2020", "Udacity"], ["2020", "OpenClassrooms"], ["2019", "Coursera"], ["2019", "Microsoft"]]
+const CERTS = ["Google", "Udacity", "OpenClassrooms", "Coursera", "Microsoft"]
 const range = (n: number) => Array.from({ length: n }, (_, i) => i + 1)
 
 function Eyebrow({ n, children }: { n: string; children: ReactNode }) {
@@ -65,12 +65,15 @@ const Section = ({ id, alt, children }: { id: string; alt?: boolean; children: R
 
 export default function App() {
   const [lang, setLang] = useState<Lang>(() => (store.get("site-lang") === "ar" ? "ar" : "en"))
-  const [theme, setTheme] = useState<"dark" | "light">(() => (document.documentElement.dataset.theme === "light" ? "light" : "dark"))
+  const [theme, setTheme] = useState<"dark" | "light">("dark")
   const [fx, setFx] = useState(() => store.get("site-motion-v2") !== "off")
   const [menu, setMenu] = useState(false)
   const [filter, setFilter] = useState<string>("all")
   const [open, setOpen] = useState(0)
   const [scrolled, setScrolled] = useState(false)
+  const mediaRef = useRef<HTMLDivElement>(null)
+  const { scrollYProgress: mediaProgress } = useScroll({ target: mediaRef, offset: ["start end", "end start"] })
+  const mediaY = useTransform(mediaProgress, [0, 1], [28, -28])
 
   const t = (k: string) => { const v = D[lang][k] ?? D.en[k]; return typeof v === "string" ? v : "" }
 
@@ -79,7 +82,7 @@ export default function App() {
     d.lang = lang; d.dir = lang === "ar" ? "rtl" : "ltr"; d.dataset.theme = theme
     d.classList.toggle("no-fx", !fx)
     document.title = t("doc_title")
-    store.set("site-lang", lang); store.set("site-theme", theme); store.set("site-motion-v2", fx ? "on" : "off")
+    store.set("site-lang", lang); store.set("site-motion-v2", fx ? "on" : "off")
   }, [lang, theme, fx])
   useEffect(() => {
     const f = () => setScrolled(scrollY > 600)
@@ -93,7 +96,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion={fx ? "never" : "always"}>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-brand focus:px-4 focus:py-2 focus:text-white">{t("skip")}</a>
-      <ScrollProgress className="top-0 z-[60] h-0.5 from-brand via-accent to-brand" />
+      <ScrollProgress className="top-0 z-[60] h-[3px] from-[#7be3f5] via-[#25bddc] to-[#0892b1] shadow-[0_0_12px_rgba(37,189,220,.65)]" />
 
       <header className="fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3">
         <div className="flex h-14 w-full max-w-[1200px] items-center justify-between gap-4 rounded-full border border-border bg-background/60 px-5 shadow-2xl shadow-black/20 backdrop-blur-xl">
@@ -121,40 +124,56 @@ export default function App() {
 
       <main id="main">
         {/* HERO */}
-        <section id="hero" className="relative flex min-h-screen items-center overflow-hidden pb-16 pt-32">
-          <DotPattern className="[mask-image:radial-gradient(700px_circle_at_center,white,transparent)] fill-foreground/20" />
-          <div className="pointer-events-none absolute -top-40 start-1/2 size-[600px] -translate-x-1/2 rounded-full bg-brand/25 blur-[140px]" />
-          <div className="relative mx-auto grid w-full max-w-[1200px] items-center gap-12 px-5 sm:px-8 lg:grid-cols-[1.15fr_.85fr]">
-            <div>
-              <BlurFade delay={0.05}>
-                <div className="relative mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-surface/70 px-4 py-1.5 text-sm">
-                  <span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-70" /><span className="relative inline-flex size-2 rounded-full bg-emerald-400" /></span>
-                  <AnimatedShinyText className="mx-0 max-w-none">{t("hero_badge")}</AnimatedShinyText>
-                </div>
-              </BlurFade>
-              <TextAnimate key={lang} as="h1" animation="blurInUp" by="word" className="font-display text-5xl font-extrabold leading-[1.02] sm:text-7xl">{t("hero_h1")}</TextAnimate>
-              <BlurFade delay={0.45}><p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">{t("hero_lead")}</p></BlurFade>
-              <BlurFade delay={0.55}>
-                <div className="mt-8 flex flex-wrap items-center gap-3">
-                  <a href={WHATSAPP} target="_blank" rel="noopener noreferrer"><ShimmerButton shimmerColor="#7be3f5" background="linear-gradient(135deg,#25bddc,#0892b1 60%,#067490)" className="h-12 px-7 text-sm font-semibold shadow-xl shadow-brand/30">{t("hero_cta_services")}<ArrowUpRight className="ms-2 size-4 flip" />{ext}</ShimmerButton></a>
-                  <a href="#work" className={cn(btn, "border border-border hover:bg-brand/15")}>{t("hero_cta_contact")}</a>
-                </div>
-              </BlurFade>
-              <BlurFade delay={0.65}>
-                <ul className="mt-12 grid max-w-xl grid-cols-2 gap-x-6 gap-y-3 border-t border-border pt-6 text-sm font-medium">
-                  {["trust1", "trust2", "trust3", "trust4"].map((k) => <li key={k} className="flex items-center gap-2"><span className="size-1.5 rounded-full bg-accent" />{t(k)}</li>)}
-                </ul>
-              </BlurFade>
-            </div>
-            <div className="relative mx-auto flex aspect-square w-full max-w-[460px] items-center justify-center" aria-hidden="true">
-              <div className="relative z-10 size-40 overflow-hidden rounded-full border-2 border-accent/60 shadow-2xl shadow-brand/40 sm:size-52"><img src={`${import.meta.env.BASE_URL}img/me-640.webp`} alt="" width={640} height={640} className="size-full object-cover" /></div>
-              <OrbitingCircles iconSize={64} radius={150} duration={30} path>{CHIPS.slice(0, 3).map((c) => <span key={c} className="whitespace-nowrap rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-semibold shadow-lg">{c}</span>)}</OrbitingCircles>
-              <OrbitingCircles iconSize={64} radius={215} duration={40} reverse path>{CHIPS.slice(3).map((c) => <span key={c} className="whitespace-nowrap rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-semibold shadow-lg">{c}</span>)}</OrbitingCircles>
-            </div>
+        <section id="hero" className="relative overflow-hidden pb-10 pt-36 sm:pt-44">
+          <div className="pointer-events-none absolute -top-48 start-1/2 size-[560px] -translate-x-1/2 rounded-full bg-brand/15 blur-[150px]" />
+          <div className="relative mx-auto w-full max-w-[1200px] px-5 text-center sm:px-8">
+            <BlurFade delay={0.05}>
+              <div className="relative mb-7 inline-flex items-center gap-2 rounded-full border border-border bg-surface/70 px-4 py-1.5 text-sm">
+                <span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-70" /><span className="relative inline-flex size-2 rounded-full bg-accent" /></span>
+                <AnimatedShinyText className="mx-0 max-w-none">{t("hero_badge")}</AnimatedShinyText>
+              </div>
+            </BlurFade>
+            <h1 key={lang} className="font-display mx-auto max-w-5xl text-[clamp(3rem,9vw,8.125rem)] font-extrabold leading-[0.95] tracking-[-0.03em]">
+              <TextAnimate as="span" animation="blurInUp" by="word" className="inline">{t("hero_h1").split(" ").slice(0, -1).join(" ") + " "}</TextAnimate>
+              <TextAnimate as="span" animation="blurInUp" by="word" delay={0.22} className="inline text-accent">{t("hero_h1").split(" ").slice(-1)[0]}</TextAnimate>
+            </h1>
+            <BlurFade delay={0.45}>
+              <p className="mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-muted-foreground sm:text-xl">{t("hero_lead1")}<br />{t("hero_lead2")}</p>
+            </BlurFade>
+            <BlurFade delay={0.55}>
+              <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
+                <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="transition-transform hover:-translate-y-0.5"><ShimmerButton shimmerColor="#7be3f5" background="linear-gradient(135deg,#25bddc,#0892b1 60%,#067490)" className="h-13 px-8 text-sm font-semibold shadow-xl shadow-brand/30">{t("hero_cta_services")}<ArrowUpRight className="ms-2 size-4 flip" />{ext}</ShimmerButton></a>
+                <a href="#work" className="group inline-flex items-center gap-1.5 text-sm font-semibold hover:text-accent">{t("hero_cta_contact")}<ArrowUpRight className="size-4 flip transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" /></a>
+              </div>
+            </BlurFade>
+            <BlurFade delay={0.65}>
+              <ul className="mx-auto mt-10 flex max-w-3xl flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm font-medium text-muted-foreground">
+                {["trust1", "trust2", "trust3", "trust4"].map((k, i) => <li key={k} className="flex items-center gap-3">{i > 0 && <span className="size-1 rounded-full bg-accent" aria-hidden="true" />}{t(k)}</li>)}
+              </ul>
+            </BlurFade>
+            <BlurFade delay={0.8}>
+              <div ref={mediaRef} aria-hidden="true" className="relative mx-auto mt-14 overflow-hidden rounded-[2rem] border border-border bg-surface/60 py-4 shadow-2xl shadow-black/25 sm:rounded-[2.75rem] sm:py-5">
+                <motion.div style={fx ? { y: mediaY } : undefined} className="space-y-4 will-change-transform">
+                  {[REEL1, REEL2].map((reel, r) => (
+                    <Marquee key={r} reverse={r === 1} pauseOnHover repeat={2} className="[--duration:55s] [--gap:1rem] p-0">
+                      {reel.map((img) => <img key={img} src={`${import.meta.env.BASE_URL}img/work/${img}`} alt="" loading="lazy" decoding="async" width={640} height={400} className="aspect-[16/10] w-56 shrink-0 rounded-2xl object-cover transition duration-700 hover:scale-[1.04] sm:w-72" />)}
+                    </Marquee>
+                  ))}
+                </motion.div>
+                <div className="pointer-events-none absolute inset-y-0 start-0 w-16 bg-gradient-to-r from-background/70 to-transparent rtl:bg-gradient-to-l" />
+                <div className="pointer-events-none absolute inset-y-0 end-0 w-16 bg-gradient-to-l from-background/70 to-transparent rtl:bg-gradient-to-r" />
+              </div>
+            </BlurFade>
+            <BlurFade delay={0.9}>
+              <ul className="mx-auto mt-8 flex max-w-4xl flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm font-medium text-muted-foreground/80">
+                {CLIENTS.map((c, i) => <li key={c} className="flex items-center gap-3">{i > 0 && <span className="size-1 rounded-full bg-accent/60" aria-hidden="true" />}{c}</li>)}
+              </ul>
+              <a href="#why" aria-label={t("cur_explore")} className="mt-8 inline-grid size-10 place-items-center rounded-full border border-border text-accent transition hover:bg-brand/15"><ChevronDown className="size-5 animate-bounce motion-reduce:animate-none" /></a>
+            </BlurFade>
           </div>
         </section>
         <div className="border-y border-border bg-surface/50 py-5" aria-hidden="true">
-          <Marquee pauseOnHover className="[--duration:30s] [--gap:2.5rem]">{["Digital Marketing", "Social Media", "Content", "Design & Branding", "Websites", "Ads", "Strategy"].map((s) => <span key={s} className="font-display flex items-center gap-10 text-2xl font-bold text-foreground/70">{s}<span className="text-accent">✦</span></span>)}</Marquee>
+          <Marquee pauseOnHover className="[--duration:30s] [--gap:2.5rem]">{range(7).map((n) => <span key={n} className="font-display flex items-center gap-10 text-2xl font-bold text-foreground/70">{t(`marq${n}`)}<span className="text-accent">✦</span></span>)}</Marquee>
         </div>
 
         {/* WHY */}
@@ -163,11 +182,11 @@ export default function App() {
           <Heading text={t("why_title")} />
           <BlurFade inView><p className="mt-5 max-w-2xl text-lg text-muted-foreground">{t("why_desc")}</p></BlurFade>
           <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {range(4).map((n) => <li key={n}><BlurFade inView delay={n * 0.08}><div className="h-full rounded-3xl border border-border bg-surface/60 p-6">
+            {range(4).map((n) => <li key={n}><BlurFade inView delay={n * 0.08} className="h-full"><MagicCard className="h-full rounded-3xl" gradientColor={theme === "dark" ? "#0892b126" : "#0892b114"}><div className="h-full p-6">
               <span className="font-display text-5xl font-bold text-accent/40">0{n}</span>
               <h3 className="font-display mt-4 text-2xl font-semibold">{t(`why${n}_title`)}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t(`why${n}_desc`)}</p>
-            </div></BlurFade></li>)}
+            </div></MagicCard></BlurFade></li>)}
           </ul>
         </Section>
 
@@ -218,6 +237,7 @@ export default function App() {
                     <div className="p-5">
                       <span className="text-xs font-semibold uppercase tracking-wider text-accent">{t(FILTERS.find((f) => f[0] === w.cat)![1])}</span>
                       <p className="font-display mt-1 flex items-center justify-between text-xl font-semibold">{title}<ArrowUpRight className="size-5 flip transition group-hover:-translate-y-1 group-hover:text-accent" />{ext}</p>
+                      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t("name" in w ? `wk_${w.id}` : `wk_${w.id}_desc`)}</p>
                     </div>
                   </MagicCard>
                 </a>
@@ -242,7 +262,7 @@ export default function App() {
               <Eyebrow n="04">{t("about_eyebrow")}</Eyebrow>
               <Heading text={t("about_title")} />
               <BlurFade inView><p className="mt-6 text-xl leading-relaxed">{t("about_p1")}</p></BlurFade>
-              <BlurFade inView><div className="mt-5 grid gap-5 text-muted-foreground sm:grid-cols-2"><p>{t("about_p2")}</p><p>{t("about_p3")}</p></div></BlurFade>
+              <BlurFade inView><p className="mt-5 leading-relaxed text-muted-foreground">{t("about_p2")}</p></BlurFade>
             </div>
           </div>
         </Section>
@@ -259,25 +279,21 @@ export default function App() {
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t(`proc${n}_desc`)}</p>
             </div></BlurFade></li>)}
           </ol>
-        </Section>
-
-        {/* EXPERIENCE */}
-        <Section id="experience" alt>
-          <div className="grid gap-12 lg:grid-cols-[.8fr_1.2fr]">
-            <div className="lg:sticky lg:top-28 lg:self-start">
-              <Eyebrow n="06">{t("exp_eyebrow")}</Eyebrow>
-              <Heading text={t("exp_title")} />
-              <BlurFade inView><p className="mt-5 text-lg text-muted-foreground">{t("exp_desc")}</p></BlurFade>
+          <BlurFade inView><div className="mt-12 grid gap-10 border-t border-border pt-10 lg:grid-cols-[.8fr_1.2fr]">
+            <div>
+              <p className="mb-3 text-sm font-medium tracking-wide text-accent">{t("exp_eyebrow")}</p>
+              <h3 className="font-display text-3xl font-bold leading-tight sm:text-4xl">{t("exp_title").replace(/<\/?span>/g, "")}</h3>
+              <p className="mt-4 text-muted-foreground">{t("exp_desc")}</p>
             </div>
             <ol className="divide-y divide-border border-y border-border">
-              {range(6).map((n) => <li key={n}><BlurFade inView><div className="flex gap-5 py-5"><span className="text-sm tabular-nums text-accent">0{n}</span><p className="leading-relaxed">{t(`exp_s${n}`)}</p></div></BlurFade></li>)}
+              {range(6).map((n) => <li key={n}><div className="flex gap-5 py-4"><span className="text-sm tabular-nums text-accent">0{n}</span><p className="leading-relaxed">{t(`exp_s${n}`)}</p></div></li>)}
             </ol>
-          </div>
+          </div></BlurFade>
         </Section>
 
         {/* SKILLS */}
         <Section id="skills">
-          <Eyebrow n="07">{t("skills_eyebrow")}</Eyebrow>
+          <Eyebrow n="06">{t("skills_eyebrow")}</Eyebrow>
           <Heading text={t("skills_title")} />
           <BlurFade inView><p className="mt-5 max-w-2xl text-lg text-muted-foreground">{t("skills_desc")}</p></BlurFade>
           <div className="mt-10 divide-y divide-border border-y border-border">
@@ -292,20 +308,20 @@ export default function App() {
 
         {/* CERTIFICATIONS */}
         <Section id="certifications" alt>
-          <Eyebrow n="08">{t("certs_eyebrow")}</Eyebrow>
+          <Eyebrow n="07">{t("certs_eyebrow")}</Eyebrow>
           <Heading text={t("certs_title")} />
           <BlurFade inView><p className="mt-5 max-w-2xl text-lg text-muted-foreground">{t("certs_desc")}</p></BlurFade>
           <ol className="mt-10 divide-y divide-border border-y border-border">
-            {CERTS.map(([y, p], i) => <li key={i}><BlurFade inView><div className="flex flex-wrap items-baseline gap-x-6 gap-y-1 py-5"><span className="w-14 text-sm tabular-nums text-accent">{y}</span><h3 className="font-display flex-1 text-xl font-semibold sm:text-2xl">{t(`cert${i + 1}_title`)}</h3><span className="text-sm text-muted-foreground">{p}</span></div></BlurFade></li>)}
+            {CERTS.map((p, i) => <li key={i}><BlurFade inView><div className="flex flex-wrap items-baseline gap-x-6 gap-y-1 py-5"><span className="size-1.5 shrink-0 self-center rounded-full bg-accent" aria-hidden="true" /><h3 className="font-display flex-1 text-xl font-semibold sm:text-2xl">{t(`cert${i + 1}_title`)}</h3><span className="text-sm text-muted-foreground">{p}</span></div></BlurFade></li>)}
           </ol>
         </Section>
 
         {/* TESTIMONIALS */}
         <Section id="testimonials">
-          <Eyebrow n="09">{t("tst_eyebrow")}</Eyebrow>
+          <Eyebrow n="08">{t("tst_eyebrow")}</Eyebrow>
           <Heading text={t("tst_title")} />
           <ul className="mt-12 grid gap-5 md:grid-cols-2">
-            {range(4).map((n) => <li key={n}><BlurFade inView delay={n * 0.06}>
+            {range(2).map((n) => <li key={n}><BlurFade inView delay={n * 0.06}>
               <figure className="relative h-full overflow-hidden rounded-3xl border border-border bg-background/60 p-7">
                 <span className="text-xs font-semibold uppercase tracking-wider text-accent">{t(`tst${n}_label`)}</span>
                 <blockquote className="mt-3 text-lg leading-relaxed">“{t(`tst${n}_q`)}”</blockquote>
@@ -321,12 +337,13 @@ export default function App() {
           <div className="relative overflow-hidden rounded-[2rem] border border-border bg-surface/70 px-4 py-16 text-center sm:px-12 sm:py-24">
             <div className="pointer-events-none absolute inset-x-0 -top-24 mx-auto size-[420px] rounded-full bg-brand/30 blur-[120px]" />
             <div className="relative">
-              <Eyebrow n="10">{t("contact_eyebrow")}</Eyebrow>
+              <Eyebrow n="09">{t("contact_eyebrow")}</Eyebrow>
               <Heading text={t("cta_title")} className="mx-auto max-w-3xl sm:text-7xl" />
               <BlurFade inView><p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">{t("cta_desc")}</p></BlurFade>
               <BlurFade inView><a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="mt-8 inline-block"><ShimmerButton shimmerColor="#7be3f5" background="linear-gradient(135deg,#25bddc,#0892b1 60%,#067490)" className="h-14 px-10 text-base font-semibold shadow-xl shadow-brand/30">{t("cta_btn")}</ShimmerButton></a></BlurFade>
               <BlurFade inView><dl className="mx-auto mt-12 grid max-w-3xl gap-4 text-start sm:grid-cols-2">
                 {[["c_loc", t("exp_loc1")], ["c_email", EMAIL], ["c_avail", t("hero_badge")], ["c_langs", t("skill_langs")]].map(([k, v]) => <div key={k} className="rounded-2xl border border-border bg-background/60 p-4"><dt className="text-xs text-muted-foreground">{t(k)}</dt><dd className="mt-1 font-medium [overflow-wrap:anywhere] sm:[overflow-wrap:normal]">{v}</dd></div>)}
+                <div className="rounded-2xl border border-border bg-background/60 p-4 sm:col-span-2"><dt className="text-xs text-muted-foreground">{t("c_instagram")}</dt><dd className="mt-1 font-medium"><a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:text-accent">@nedlsalah<ArrowUpRight className="size-4 flip" />{ext}</a></dd></div>
               </dl></BlurFade>
             </div>
             <BorderBeam size={260} duration={12} colorFrom="#3cc1da" colorTo="#0892b1" />
@@ -341,6 +358,7 @@ export default function App() {
             <p>{t("footer_copy")}</p>
           </div>
           <div className="flex flex-wrap gap-x-6 gap-y-2">
+            <a className="hover:text-foreground" href={INSTAGRAM} target="_blank" rel="noopener noreferrer">Instagram{ext}</a>
             <a className="hover:text-foreground" href={BEHANCE} target="_blank" rel="noopener noreferrer">Behance{ext}</a>
             <a className="hover:text-foreground" href={PHOTOS} target="_blank" rel="noopener noreferrer">Photography{ext}</a>
             <a className="hover:text-foreground" href={VIDEO} target="_blank" rel="noopener noreferrer">Video{ext}</a>
