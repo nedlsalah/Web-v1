@@ -1,13 +1,12 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react"
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react"
 import { MotionConfig } from "motion/react"
-import { ArrowUpRight, ChevronDown, Menu, Moon, Plus, Sun, X } from "lucide-react"
+import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Menu, Moon, Plus, Sun, X } from "lucide-react"
 import dict from "@/data/i18n.json"
 import { cn } from "@/lib/utils"
 import { AnimatedShinyText } from "@/components/ui/animated-shiny-text"
 import { BlurFade } from "@/components/ui/blur-fade"
 import { BorderBeam } from "@/components/ui/border-beam"
 import { MagicCard } from "@/components/ui/magic-card"
-import { Marquee } from "@/components/ui/marquee"
 import { ScrollProgress } from "@/components/ui/scroll-progress"
 import { ShimmerButton } from "@/components/ui/shimmer-button"
 import { TextAnimate } from "@/components/ui/text-animate"
@@ -84,6 +83,49 @@ export default function App() {
     addEventListener("scroll", f, { passive: true }); return () => removeEventListener("scroll", f)
   }, [])
 
+  const tstTrack = useRef<HTMLDivElement>(null)
+  const tstOffset = useRef(0)
+  const tstTarget = useRef<number | null>(null)
+  useEffect(() => {
+    const track = tstTrack.current
+    if (!track) return
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches
+    if (reduced) return
+    let raf = 0; let last = performance.now()
+    const tick = (now: number) => {
+      const dt = Math.min((now - last) / 1000, 0.05); last = now
+      if (tstTarget.current !== null) {
+        const diff = tstTarget.current - tstOffset.current
+        tstOffset.current += diff * Math.min(1, dt * 5)
+        if (Math.abs(diff) < 0.5) { tstOffset.current = tstTarget.current; tstTarget.current = null }
+      } else {
+        tstOffset.current += 45 * dt
+      }
+      const half = (track.children[0] as HTMLElement | undefined)?.offsetWidth ?? 0
+      const x = half > 0 ? -(tstOffset.current % half) : 0
+      track.style.transform = `translateX(${x}px)`
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [])
+  const tstShift = (dir: 1 | -1) => {
+    const track = tstTrack.current
+    if (!track) return
+    const card = track.querySelector("figure") as HTMLElement | null
+    const step = (card?.offsetWidth ?? 350) + 20
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const half = (track.children[0] as HTMLElement | undefined)?.offsetWidth ?? 0
+      tstOffset.current += dir * step
+      const x = half > 0 ? -(((tstOffset.current % half) + half) % half) : 0
+      track.style.transition = "transform .45s ease"
+      track.style.transform = `translateX(${x}px)`
+      setTimeout(() => { track.style.transition = "" }, 500)
+    } else {
+      tstTarget.current = (tstTarget.current ?? tstOffset.current) + dir * step
+    }
+  }
+
   const shown = useMemo(() => WORK.filter((w) => filter === "all" || w.cat === filter), [filter])
   const ext = <span className="sr-only">{t("ext_new")}</span>
   const btn = "inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition"
@@ -156,8 +198,14 @@ export default function App() {
             {CLIENTS.map((c, i) => <li key={c} className="flex items-center gap-3">{i > 0 && <span className="size-1 rounded-full bg-accent/60" aria-hidden="true" />}{c}</li>)}
           </ul>
         </div>
-        <div dir="ltr" className="border-y border-border bg-surface/50 py-6" aria-hidden="true">
-          <Marquee pauseOnHover className="[--duration:26s] [--gap:2.5rem]">{range(7).map((n) => <span key={n} className="font-display flex items-center gap-10 text-2xl font-bold text-foreground/70 sm:text-3xl">{t(`marq${n}`)}<span className="text-accent">✦</span></span>)}</Marquee>
+        <div dir="ltr" className="mq-viewport border-y border-border bg-surface/50 py-6" aria-hidden="true">
+          <div className="mq-track" style={{ "--mq-duration": "22s" } as CSSProperties}>
+            {[0, 1].map((half) => (
+              <div key={half} className="mq-half gap-10 pe-10">
+                {range(7).map((n) => <span key={n} className="font-display flex items-center gap-10 text-2xl font-bold text-foreground/70 sm:text-3xl">{t(`marq${n}`)}<span className="text-accent">✦</span></span>)}
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* WHY */}
@@ -303,18 +351,28 @@ export default function App() {
         {/* TESTIMONIALS */}
         <Section id="testimonials">
           <Eyebrow n="08">{t("tst_eyebrow")}</Eyebrow>
-          <Heading text={t("tst_title")} />
-          <BlurFade inView><div dir="ltr" className="relative mt-10 overflow-hidden">
-            <Marquee pauseOnHover repeat={2} className="[--duration:40s] [--gap:1.25rem] p-0 py-1">
-              {range(4).map((n) => (
-                <figure key={n} dir={lang === "ar" ? "rtl" : "ltr"} className="relative h-full w-[300px] shrink-0 overflow-hidden rounded-3xl border border-accent/40 bg-background/60 p-5 text-start sm:w-[350px]">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-accent">{t(`tst${n}_label`)}</span>
-                  <blockquote className="mt-2 text-[15px] leading-relaxed">“{t(`tst${n}_q`)}”</blockquote>
-                  <figcaption className="mt-3 text-xs text-muted-foreground">{t(`tst${n}_role`)}</figcaption>
-                  <BorderBeam size={140} duration={10} colorFrom="#3cc1da" colorTo="#0892b1" />
-                </figure>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <Heading text={t("tst_title")} />
+            <div className="flex gap-2 pb-1">
+              <button type="button" onClick={() => tstShift(-1)} aria-label={t("tst_prev")} className="grid size-11 place-items-center rounded-full border border-accent/50 text-accent transition hover:bg-brand/20">{lang === "ar" ? <ChevronRight className="size-5" /> : <ChevronLeft className="size-5" />}</button>
+              <button type="button" onClick={() => tstShift(1)} aria-label={t("tst_next")} className="grid size-11 place-items-center rounded-full border border-accent/50 text-accent transition hover:bg-brand/20">{lang === "ar" ? <ChevronLeft className="size-5" /> : <ChevronRight className="size-5" />}</button>
+            </div>
+          </div>
+          <BlurFade inView><div dir="ltr" className="relative mt-10 overflow-hidden py-1">
+            <div ref={tstTrack} className="tst-track">
+              {[0, 1].map((half) => (
+                <div key={half} aria-hidden={half === 1} className="flex shrink-0 gap-5 pe-5">
+                  {range(4).map((n) => (
+                    <figure key={n} dir={lang === "ar" ? "rtl" : "ltr"} className="relative w-[300px] shrink-0 overflow-hidden rounded-3xl border border-accent/40 bg-background/60 p-5 text-start sm:w-[350px]">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-accent">{t(`tst${n}_label`)}</span>
+                      <blockquote className="mt-2 text-[15px] leading-relaxed">“{t(`tst${n}_q`)}”</blockquote>
+                      <figcaption className="mt-3 text-xs text-muted-foreground">{t(`tst${n}_role`)}</figcaption>
+                      <BorderBeam size={140} duration={10} colorFrom="#3cc1da" colorTo="#0892b1" />
+                    </figure>
+                  ))}
+                </div>
               ))}
-            </Marquee>
+            </div>
             <div className="pointer-events-none absolute inset-y-0 left-0 w-14 bg-gradient-to-r from-background to-transparent" />
             <div className="pointer-events-none absolute inset-y-0 right-0 w-14 bg-gradient-to-l from-background to-transparent" />
           </div></BlurFade>
@@ -351,8 +409,6 @@ export default function App() {
             <a className="hover:text-foreground" href={PHOTOS} target="_blank" rel="noopener noreferrer">Photography{ext}</a>
             <a className="hover:text-foreground" href={VIDEO} target="_blank" rel="noopener noreferrer">Video{ext}</a>
             <a className="hover:text-foreground" href={`mailto:${EMAIL}`}>{EMAIL}</a>
-            <a className="hover:text-foreground" href={`${import.meta.env.BASE_URL}legal/privacy-policy.html`}>{t("foot_privacy")}</a>
-            <a className="hover:text-foreground" href={`${import.meta.env.BASE_URL}legal/terms-of-use.html`}>{t("foot_terms")}</a>
             <button type="button" aria-pressed={!fx} onClick={() => setFx(!fx)} className="hover:text-foreground">{t("motion_label")}: {t(fx ? "motion_on" : "motion_off")}</button>
           </div>
           <p>{t("foot_note")}</p>

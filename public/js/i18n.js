@@ -435,8 +435,6 @@
     f_alt: 'Or email directly:',
 
     /* ── Footer ── */
-    foot_privacy: 'Privacy Policy',
-    foot_terms: 'Terms of Use',
     foot_note: 'No tracking cookies. No analytics. No visitor monitoring.',
 
     /* ── 404 ── */
@@ -611,8 +609,6 @@
     f_alt: 'أو راسل مباشرة:',
 
     /* ── التذييل ── */
-    foot_privacy: 'سياسة الخصوصية',
-    foot_terms: 'شروط الاستخدام',
     foot_note: 'لا نستخدم ملفات تعريف الارتباط للتتبع أو أدوات التحليل أو تقنيات مراقبة الزوار.',
 
     /* ── 404 ── */

@@ -45,3 +45,12 @@ body{background:var(--background);color:var(--foreground);font-family:var(--font
 .wa-glow{box-shadow:0 0 0 0 rgba(37,211,102,.55),0 8px 28px rgba(37,211,102,.45);animation:wa-pulse 2.4s ease-out infinite}
 @keyframes wa-pulse{0%{box-shadow:0 0 0 0 rgba(37,211,102,.6),0 8px 28px rgba(37,211,102,.45)}70%{box-shadow:0 0 0 16px rgba(37,211,102,0),0 8px 28px rgba(37,211,102,.45)}100%{box-shadow:0 0 0 0 rgba(37,211,102,0),0 8px 28px rgba(37,211,102,.45)}}
 @media (prefers-reduced-motion:reduce){.wa-glow{animation:none}}
+
+/* Bulletproof marquees: plain CSS, exempt from .no-fx, no hover pause */
+.mq-viewport{overflow:hidden}
+.mq-track{display:flex;width:max-content;animation:mq-scroll var(--mq-duration,22s) linear infinite;will-change:transform}
+.mq-half{display:flex;align-items:center}
+@keyframes mq-scroll{to{transform:translateX(-50%)}}
+.no-fx .mq-track{animation:mq-scroll var(--mq-duration,22s) linear infinite!important}
+.tst-track{display:flex;width:max-content;will-change:transform}
+@media (prefers-reduced-motion:reduce){.mq-track,.no-fx .mq-track{animation:none!important}}
