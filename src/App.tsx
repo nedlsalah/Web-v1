@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
-import { MotionConfig, motion, useScroll, useTransform } from "motion/react"
+import { useEffect, useMemo, useState, type ReactNode } from "react"
+import { MotionConfig } from "motion/react"
 import { ArrowUpRight, ChevronDown, Menu, Moon, Plus, Sun, X } from "lucide-react"
 import dict from "@/data/i18n.json"
 import { cn } from "@/lib/utils"
@@ -41,8 +41,6 @@ const WORK = [
 const FILTERS = [["all", "filter_all"], ["web", "filter_web"], ["design", "filter_design"], ["photo", "filter_photo"], ["video", "filter_video"]] as const
 const INSTAGRAM = "https://www.instagram.com/nedlsalah"
 const CLIENTS = ["Sanhan Soiree", "Avenir Energy", "Riskonex", "Nobilis Premier", "Hakima Coaching", "Fincastra", "Napa"]
-const REEL1 = ["sanhansoiree.webp", "avenirenergy.webp", "riskonex.webp", "nobilis-premier.webp"]
-const REEL2 = ["hakimacoaching.webp", "fincastra.webp", "napa.webp", "photography.webp", "video.webp"]
 const SKILLS: [string, string[]][] = [
   ["sk_marketing", ["Meta Ads", "Google Ads", "SEO", "Google Analytics"]],
   ["sk_web", ["WordPress", "WooCommerce", "HTML", "CSS", "Responsive Design"]],
@@ -66,14 +64,11 @@ const Section = ({ id, alt, children }: { id: string; alt?: boolean; children: R
 export default function App() {
   const [lang, setLang] = useState<Lang>(() => (store.get("site-lang") === "ar" ? "ar" : "en"))
   const [theme, setTheme] = useState<"dark" | "light">("dark")
-  const [fx, setFx] = useState(() => store.get("site-motion-v2") !== "off")
+  const [fx, setFx] = useState(true)
   const [menu, setMenu] = useState(false)
   const [filter, setFilter] = useState<string>("all")
   const [open, setOpen] = useState(0)
   const [scrolled, setScrolled] = useState(false)
-  const mediaRef = useRef<HTMLDivElement>(null)
-  const { scrollYProgress: mediaProgress } = useScroll({ target: mediaRef, offset: ["start end", "end start"] })
-  const mediaY = useTransform(mediaProgress, [0, 1], [28, -28])
 
   const t = (k: string) => { const v = D[lang][k] ?? D.en[k]; return typeof v === "string" ? v : "" }
 
@@ -82,7 +77,7 @@ export default function App() {
     d.lang = lang; d.dir = lang === "ar" ? "rtl" : "ltr"; d.dataset.theme = theme
     d.classList.toggle("no-fx", !fx)
     document.title = t("doc_title")
-    store.set("site-lang", lang); store.set("site-motion-v2", fx ? "on" : "off")
+    store.set("site-lang", lang)
   }, [lang, theme, fx])
   useEffect(() => {
     const f = () => setScrolled(scrollY > 600)
@@ -124,56 +119,45 @@ export default function App() {
 
       <main id="main">
         {/* HERO */}
-        <section id="hero" className="relative overflow-hidden pb-10 pt-36 sm:pt-44">
+        <section id="hero" className="relative flex min-h-svh flex-col justify-center overflow-hidden pb-8 pt-24 sm:pt-28">
           <div className="pointer-events-none absolute -top-48 start-1/2 size-[560px] -translate-x-1/2 rounded-full bg-brand/15 blur-[150px]" />
           <div className="relative mx-auto w-full max-w-[1200px] px-5 text-center sm:px-8">
             <BlurFade delay={0.05}>
-              <div className="relative mb-7 inline-flex items-center gap-2 rounded-full border border-border bg-surface/70 px-4 py-1.5 text-sm">
+              <div className="relative mb-5 inline-flex items-center gap-2 rounded-full border border-border bg-surface/70 px-4 py-1.5 text-sm">
                 <span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-70" /><span className="relative inline-flex size-2 rounded-full bg-accent" /></span>
                 <AnimatedShinyText className="mx-0 max-w-none">{t("hero_badge")}</AnimatedShinyText>
               </div>
             </BlurFade>
-            <h1 key={lang} className="font-display mx-auto max-w-5xl text-[clamp(3rem,9vw,8.125rem)] font-extrabold leading-[0.95] tracking-[-0.03em]">
+            <h1 key={lang} className="font-display mx-auto max-w-5xl text-[clamp(2.5rem,min(11vw,12.5vh),6rem)] font-extrabold leading-[0.95] tracking-[-0.03em]">
               <TextAnimate as="span" animation="blurInUp" by="word" className="inline">{t("hero_h1").split(" ").slice(0, -1).join(" ") + " "}</TextAnimate>
               <TextAnimate as="span" animation="blurInUp" by="word" delay={0.22} className="inline text-accent">{t("hero_h1").split(" ").slice(-1)[0]}</TextAnimate>
             </h1>
             <BlurFade delay={0.45}>
-              <p className="mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-muted-foreground sm:text-xl">{t("hero_lead1")}<br />{t("hero_lead2")}</p>
+              <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">{t("hero_lead1")}<br />{t("hero_lead2")}</p>
             </BlurFade>
             <BlurFade delay={0.55}>
-              <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
+              <div className="mt-7 flex flex-wrap items-center justify-center gap-4">
                 <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="transition-transform hover:-translate-y-0.5"><ShimmerButton shimmerColor="#7be3f5" background="linear-gradient(135deg,#25bddc,#0892b1 60%,#067490)" className="h-13 px-8 text-sm font-semibold shadow-xl shadow-brand/30">{t("hero_cta_services")}<ArrowUpRight className="ms-2 size-4 flip" />{ext}</ShimmerButton></a>
                 <a href="#work" className="group inline-flex items-center gap-1.5 text-sm font-semibold hover:text-accent">{t("hero_cta_contact")}<ArrowUpRight className="size-4 flip transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" /></a>
               </div>
             </BlurFade>
             <BlurFade delay={0.65}>
-              <ul className="mx-auto mt-10 flex max-w-3xl flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm font-medium text-muted-foreground">
+              <ul className="mx-auto mt-7 flex max-w-3xl flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm font-medium text-muted-foreground">
                 {["trust1", "trust2", "trust3", "trust4"].map((k, i) => <li key={k} className="flex items-center gap-3">{i > 0 && <span className="size-1 rounded-full bg-accent" aria-hidden="true" />}{t(k)}</li>)}
               </ul>
             </BlurFade>
-            <BlurFade delay={0.8}>
-              <div ref={mediaRef} aria-hidden="true" className="relative mx-auto mt-14 overflow-hidden rounded-[2rem] border border-border bg-surface/60 py-4 shadow-2xl shadow-black/25 sm:rounded-[2.75rem] sm:py-5">
-                <motion.div style={fx ? { y: mediaY } : undefined} className="space-y-4 will-change-transform">
-                  {[REEL1, REEL2].map((reel, r) => (
-                    <Marquee key={r} reverse={r === 1} pauseOnHover repeat={2} className="[--duration:55s] [--gap:1rem] p-0">
-                      {reel.map((img) => <img key={img} src={`${import.meta.env.BASE_URL}img/work/${img}`} alt="" loading="lazy" decoding="async" width={640} height={400} className="aspect-[16/10] w-56 shrink-0 rounded-2xl object-cover transition duration-700 hover:scale-[1.04] sm:w-72" />)}
-                    </Marquee>
-                  ))}
-                </motion.div>
-                <div className="pointer-events-none absolute inset-y-0 start-0 w-16 bg-gradient-to-r from-background/70 to-transparent rtl:bg-gradient-to-l" />
-                <div className="pointer-events-none absolute inset-y-0 end-0 w-16 bg-gradient-to-l from-background/70 to-transparent rtl:bg-gradient-to-r" />
-              </div>
-            </BlurFade>
-            <BlurFade delay={0.9}>
-              <ul className="mx-auto mt-8 flex max-w-4xl flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm font-medium text-muted-foreground/80">
-                {CLIENTS.map((c, i) => <li key={c} className="flex items-center gap-3">{i > 0 && <span className="size-1 rounded-full bg-accent/60" aria-hidden="true" />}{c}</li>)}
-              </ul>
-              <a href="#why" aria-label={t("cur_explore")} className="mt-8 inline-grid size-10 place-items-center rounded-full border border-border text-accent transition hover:bg-brand/15"><ChevronDown className="size-5 animate-bounce motion-reduce:animate-none" /></a>
+            <BlurFade delay={0.75}>
+              <a href="#why" aria-label={t("cur_explore")} className="mt-6 inline-grid size-10 place-items-center rounded-full border border-border text-accent transition hover:bg-brand/15"><ChevronDown className="size-5 animate-bounce motion-reduce:animate-none" /></a>
             </BlurFade>
           </div>
         </section>
-        <div className="border-y border-border bg-surface/50 py-5" aria-hidden="true">
-          <Marquee pauseOnHover className="[--duration:30s] [--gap:2.5rem]">{range(7).map((n) => <span key={n} className="font-display flex items-center gap-10 text-2xl font-bold text-foreground/70">{t(`marq${n}`)}<span className="text-accent">✦</span></span>)}</Marquee>
+        <div className="px-5 py-7">
+          <ul className="mx-auto flex max-w-4xl flex-wrap items-center justify-center gap-x-3 gap-y-2 text-center text-sm font-medium text-muted-foreground/80">
+            {CLIENTS.map((c, i) => <li key={c} className="flex items-center gap-3">{i > 0 && <span className="size-1 rounded-full bg-accent/60" aria-hidden="true" />}{c}</li>)}
+          </ul>
+        </div>
+        <div dir="ltr" className="border-y border-border bg-surface/50 py-6" aria-hidden="true">
+          <Marquee pauseOnHover className="[--duration:26s] [--gap:2.5rem]">{range(7).map((n) => <span key={n} className="font-display flex items-center gap-10 text-2xl font-bold text-foreground/70 sm:text-3xl">{t(`marq${n}`)}<span className="text-accent">✦</span></span>)}</Marquee>
         </div>
 
         {/* WHY */}
@@ -182,7 +166,7 @@ export default function App() {
           <Heading text={t("why_title")} />
           <BlurFade inView><p className="mt-5 max-w-2xl text-lg text-muted-foreground">{t("why_desc")}</p></BlurFade>
           <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {range(4).map((n) => <li key={n}><BlurFade inView delay={n * 0.08} className="h-full"><MagicCard className="h-full rounded-3xl" gradientColor={theme === "dark" ? "#0892b126" : "#0892b114"}><div className="h-full p-6">
+            {range(4).map((n) => <li key={n}><BlurFade inView delay={n * 0.08} className="h-full"><MagicCard className="h-full rounded-3xl" gradientFrom="#3cc1da" gradientTo="#0892b1" gradientColor={theme === "dark" ? "#0892b126" : "#0892b114"}><div className="h-full p-6">
               <span className="font-display text-5xl font-bold text-accent/40">0{n}</span>
               <h3 className="font-display mt-4 text-2xl font-semibold">{t(`why${n}_title`)}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t(`why${n}_desc`)}</p>
@@ -232,7 +216,7 @@ export default function App() {
               const title = "name" in w ? w.name : t(w.ti)
               return <BlurFade key={w.id} inView delay={Math.min(i, 5) * 0.05}>
                 <a href={w.url} target="_blank" rel="noopener noreferrer" className="group block">
-                  <MagicCard className="rounded-3xl" gradientColor={theme === "dark" ? "#0892b126" : "#0892b114"}>
+                  <MagicCard className="rounded-3xl" gradientFrom="#3cc1da" gradientTo="#0892b1" gradientColor={theme === "dark" ? "#0892b126" : "#0892b114"}>
                     <div className="overflow-hidden rounded-t-3xl"><img src={`${import.meta.env.BASE_URL}img/work/${w.img}`} alt="" loading="lazy" decoding="async" width={1280} height={800} className="aspect-[16/10] w-full object-cover transition duration-700 group-hover:scale-105" /></div>
                     <div className="p-5">
                       <span className="text-xs font-semibold uppercase tracking-wider text-accent">{t(FILTERS.find((f) => f[0] === w.cat)![1])}</span>
@@ -320,16 +304,20 @@ export default function App() {
         <Section id="testimonials">
           <Eyebrow n="08">{t("tst_eyebrow")}</Eyebrow>
           <Heading text={t("tst_title")} />
-          <ul className="mt-12 grid gap-5 md:grid-cols-2">
-            {range(2).map((n) => <li key={n}><BlurFade inView delay={n * 0.06}>
-              <figure className="relative h-full overflow-hidden rounded-3xl border border-border bg-background/60 p-7">
-                <span className="text-xs font-semibold uppercase tracking-wider text-accent">{t(`tst${n}_label`)}</span>
-                <blockquote className="mt-3 text-lg leading-relaxed">“{t(`tst${n}_q`)}”</blockquote>
-                <figcaption className="mt-4 text-sm text-muted-foreground">{t(`tst${n}_role`)}</figcaption>
-                {n === 1 && <BorderBeam size={180} duration={10} colorFrom="#3cc1da" colorTo="#0892b1" />}
-              </figure>
-            </BlurFade></li>)}
-          </ul>
+          <BlurFade inView><div dir="ltr" className="relative mt-10 overflow-hidden">
+            <Marquee pauseOnHover repeat={2} className="[--duration:40s] [--gap:1.25rem] p-0 py-1">
+              {range(4).map((n) => (
+                <figure key={n} dir={lang === "ar" ? "rtl" : "ltr"} className="relative h-full w-[300px] shrink-0 overflow-hidden rounded-3xl border border-accent/40 bg-background/60 p-5 text-start sm:w-[350px]">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-accent">{t(`tst${n}_label`)}</span>
+                  <blockquote className="mt-2 text-[15px] leading-relaxed">“{t(`tst${n}_q`)}”</blockquote>
+                  <figcaption className="mt-3 text-xs text-muted-foreground">{t(`tst${n}_role`)}</figcaption>
+                  <BorderBeam size={140} duration={10} colorFrom="#3cc1da" colorTo="#0892b1" />
+                </figure>
+              ))}
+            </Marquee>
+            <div className="pointer-events-none absolute inset-y-0 left-0 w-14 bg-gradient-to-r from-background to-transparent" />
+            <div className="pointer-events-none absolute inset-y-0 right-0 w-14 bg-gradient-to-l from-background to-transparent" />
+          </div></BlurFade>
         </Section>
 
         {/* CONTACT */}
