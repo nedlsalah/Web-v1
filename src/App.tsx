@@ -9,12 +9,10 @@ import { BorderBeam } from "@/components/ui/border-beam"
 import { DotPattern } from "@/components/ui/dot-pattern"
 import { MagicCard } from "@/components/ui/magic-card"
 import { Marquee } from "@/components/ui/marquee"
-import { NumberTicker } from "@/components/ui/number-ticker"
 import { OrbitingCircles } from "@/components/ui/orbiting-circles"
 import { ScrollProgress } from "@/components/ui/scroll-progress"
 import { ShimmerButton } from "@/components/ui/shimmer-button"
 import { TextAnimate } from "@/components/ui/text-animate"
-import { WordRotate } from "@/components/ui/word-rotate"
 
 type Lang = "en" | "ar"
 const D = dict as unknown as Record<Lang, Record<string, string | string[]>>
@@ -43,12 +41,12 @@ const WORK = [
   { id: "video", url: VIDEO, cat: "video", img: "video.webp", ti: "wk_video_title" },
 ] as const
 const FILTERS = [["all", "filter_all"], ["web", "filter_web"], ["design", "filter_design"], ["photo", "filter_photo"], ["video", "filter_video"]] as const
-const CHIPS = ["SEO", "Meta Ads", "WordPress", "Google Ads", "Video", "Branding"]
+const CHIPS = ["Digital Marketing", "Social Media", "Content", "Design & Branding", "Websites", "Ads"]
 const SKILLS: [string, string[]][] = [
   ["sk_marketing", ["Meta Ads", "Google Ads", "SEO", "Google Analytics"]],
   ["sk_web", ["WordPress", "WooCommerce", "HTML", "CSS", "Responsive Design"]],
   ["sk_design", ["Adobe Photoshop", "Adobe Illustrator", "Adobe Lightroom", "Canva"]],
-  ["sk_content", ["Photography", "Video Editing", "Short-Form Video Production"]],
+  ["sk_content", ["Motion Graphics", "Video Editing", "Short-Form Video"]],
   ["sk_workflow", ["ChatGPT", "AI Tools", "Trello", "Notion"]],
 ]
 const CERTS = [["2021", "Google"], ["2020", "Udacity"], ["2020", "OpenClassrooms"], ["2019", "Coursera"], ["2019", "Microsoft"]]
@@ -75,7 +73,6 @@ export default function App() {
   const [scrolled, setScrolled] = useState(false)
 
   const t = (k: string) => { const v = D[lang][k] ?? D.en[k]; return typeof v === "string" ? v : "" }
-  const phrases = (D[lang].phrases ?? D.en.phrases) as string[]
 
   useEffect(() => {
     const d = document.documentElement
@@ -136,20 +133,17 @@ export default function App() {
                 </div>
               </BlurFade>
               <TextAnimate key={lang} as="h1" animation="blurInUp" by="word" className="font-display text-5xl font-extrabold leading-[1.02] sm:text-7xl">{t("hero_h1")}</TextAnimate>
-              <BlurFade delay={0.35}><div className="mt-5 h-9 text-xl font-medium text-accent sm:text-2xl" aria-live="off"><WordRotate key={lang} words={phrases.slice(1)} duration={2600} className="text-xl font-medium sm:text-2xl" /></div></BlurFade>
-              <BlurFade delay={0.45}><p className="mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground">{t("hero_lead")}</p></BlurFade>
+              <BlurFade delay={0.45}><p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">{t("hero_lead")}</p></BlurFade>
               <BlurFade delay={0.55}>
                 <div className="mt-8 flex flex-wrap items-center gap-3">
-                  <a href="#services"><ShimmerButton shimmerColor="#7be3f5" background="linear-gradient(135deg,#25bddc,#0892b1 60%,#067490)" className="h-12 px-7 text-sm font-semibold shadow-xl shadow-brand/30">{t("hero_cta_services")}<ArrowUpRight className="ms-2 size-4 flip" /></ShimmerButton></a>
-                  <a href="#contact" className={cn(btn, "border border-border hover:bg-brand/15")}>{t("hero_cta_contact")}</a>
+                  <a href={WHATSAPP} target="_blank" rel="noopener noreferrer"><ShimmerButton shimmerColor="#7be3f5" background="linear-gradient(135deg,#25bddc,#0892b1 60%,#067490)" className="h-12 px-7 text-sm font-semibold shadow-xl shadow-brand/30">{t("hero_cta_services")}<ArrowUpRight className="ms-2 size-4 flip" />{ext}</ShimmerButton></a>
+                  <a href="#work" className={cn(btn, "border border-border hover:bg-brand/15")}>{t("hero_cta_contact")}</a>
                 </div>
               </BlurFade>
               <BlurFade delay={0.65}>
-                <dl className="mt-12 grid max-w-xl grid-cols-3 gap-6 border-t border-border pt-6 text-sm">
-                  <div><dt className="text-muted-foreground">{t("meta_years")}</dt><dd dir="ltr" className="font-display mt-1 text-3xl font-bold [unicode-bidi:isolate] text-start"><NumberTicker value={7} />+</dd></div>
-                  <div><dt className="text-muted-foreground">{t("meta_location")}</dt><dd className="mt-2 font-semibold">{t("meta_location_val")}</dd></div>
-                  <div><dt className="text-muted-foreground">{t("meta_langs")}</dt><dd className="mt-2 font-semibold">{t("skill_langs")}</dd></div>
-                </dl>
+                <ul className="mt-12 grid max-w-xl grid-cols-2 gap-x-6 gap-y-3 border-t border-border pt-6 text-sm font-medium">
+                  {["trust1", "trust2", "trust3", "trust4"].map((k) => <li key={k} className="flex items-center gap-2"><span className="size-1.5 rounded-full bg-accent" />{t(k)}</li>)}
+                </ul>
               </BlurFade>
             </div>
             <div className="relative mx-auto flex aspect-square w-full max-w-[460px] items-center justify-center" aria-hidden="true">
@@ -160,12 +154,26 @@ export default function App() {
           </div>
         </section>
         <div className="border-y border-border bg-surface/50 py-5" aria-hidden="true">
-          <Marquee pauseOnHover className="[--duration:30s] [--gap:2.5rem]">{["Meta Ads", "Google Ads", "SEO", "WordPress", "Photography", "Video", "Branding"].map((s) => <span key={s} className="font-display flex items-center gap-10 text-2xl font-bold text-foreground/70">{s}<span className="text-accent">✦</span></span>)}</Marquee>
+          <Marquee pauseOnHover className="[--duration:30s] [--gap:2.5rem]">{["Digital Marketing", "Social Media", "Content", "Design & Branding", "Websites", "Ads", "Strategy"].map((s) => <span key={s} className="font-display flex items-center gap-10 text-2xl font-bold text-foreground/70">{s}<span className="text-accent">✦</span></span>)}</Marquee>
         </div>
 
+        {/* WHY */}
+        <Section id="why">
+          <Eyebrow n="01">{t("why_eyebrow")}</Eyebrow>
+          <Heading text={t("why_title")} />
+          <BlurFade inView><p className="mt-5 max-w-2xl text-lg text-muted-foreground">{t("why_desc")}</p></BlurFade>
+          <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {range(4).map((n) => <li key={n}><BlurFade inView delay={n * 0.08}><div className="h-full rounded-3xl border border-border bg-surface/60 p-6">
+              <span className="font-display text-5xl font-bold text-accent/40">0{n}</span>
+              <h3 className="font-display mt-4 text-2xl font-semibold">{t(`why${n}_title`)}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t(`why${n}_desc`)}</p>
+            </div></BlurFade></li>)}
+          </ul>
+        </Section>
+
         {/* SERVICES */}
-        <Section id="services">
-          <Eyebrow n="01">{t("svc_eyebrow")}</Eyebrow>
+        <Section id="services" alt>
+          <Eyebrow n="02">{t("svc_eyebrow")}</Eyebrow>
           <Heading text={t("svc_title")} />
           <BlurFade inView><p className="mt-5 max-w-2xl text-lg text-muted-foreground">{t("svc_desc")}</p></BlurFade>
           <ol className="mt-12 divide-y divide-border border-y border-border">
@@ -186,11 +194,15 @@ export default function App() {
               </BlurFade></li>
             })}
           </ol>
+          <BlurFade inView><div className="mt-10 flex flex-wrap items-center gap-4">
+            <p className="max-w-xl text-muted-foreground">{t("svc_cta")}</p>
+            <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className={cn(btn, "bg-brand text-white hover:opacity-90")}>{t("cta_whatsapp")}<ArrowUpRight className="size-4 flip" />{ext}</a>
+          </div></BlurFade>
         </Section>
 
         {/* WORK */}
-        <Section id="work" alt>
-          <Eyebrow n="02">{t("work_eyebrow")}</Eyebrow>
+        <Section id="work">
+          <Eyebrow n="03">{t("work_eyebrow")}</Eyebrow>
           <Heading text={t("work_title")} />
           <BlurFade inView><p className="mt-5 max-w-2xl text-lg text-muted-foreground">{t("work_desc")}</p></BlurFade>
           <div role="group" aria-label={t("aria_filter")} className="mt-8 flex flex-wrap gap-2">
@@ -213,32 +225,31 @@ export default function App() {
             })}
           </div>
           <p className="mt-8 text-sm text-muted-foreground">{t("work_note")}</p>
+          <BlurFade inView><div className="mt-6 flex flex-wrap items-center gap-4">
+            <p className="font-display text-xl font-semibold">{t("work_cta")}</p>
+            <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className={cn(btn, "bg-brand text-white hover:opacity-90")}>{t("cta_whatsapp")}<ArrowUpRight className="size-4 flip" />{ext}</a>
+          </div></BlurFade>
         </Section>
 
         {/* ABOUT */}
-        <Section id="about">
+        <Section id="about" alt>
           <div className="grid items-center gap-12 lg:grid-cols-[.8fr_1.2fr]">
             <BlurFade inView><div className="relative overflow-hidden rounded-3xl border border-border">
               <picture><source type="image/webp" srcSet={`${import.meta.env.BASE_URL}img/me-640.webp 640w, ${import.meta.env.BASE_URL}img/me-1100.webp 1100w`} sizes="(min-width:1024px) 34vw, 100vw" /><img src={`${import.meta.env.BASE_URL}img/me.jpg`} alt={t("about_alt")} loading="lazy" width={1100} className="w-full object-cover" /></picture>
               <BorderBeam size={220} duration={9} colorFrom="#3cc1da" colorTo="#0892b1" />
             </div></BlurFade>
             <div>
-              <Eyebrow n="03">{t("about_eyebrow")}</Eyebrow>
+              <Eyebrow n="04">{t("about_eyebrow")}</Eyebrow>
               <Heading text={t("about_title")} />
               <BlurFade inView><p className="mt-6 text-xl leading-relaxed">{t("about_p1")}</p></BlurFade>
               <BlurFade inView><div className="mt-5 grid gap-5 text-muted-foreground sm:grid-cols-2"><p>{t("about_p2")}</p><p>{t("about_p3")}</p></div></BlurFade>
-              <BlurFade inView><dl className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-4">
-                {[[t("stat_years"), <><NumberTicker value={7} />+</>], [t("stat_based"), t("stat_uae")], [t("stat_services"), <NumberTicker value={6} />], [t("stat_langs"), <NumberTicker value={3} />]].map(([k, v], i) => (
-                  <div key={i} className="rounded-2xl border border-border bg-surface/60 p-4"><dt className="text-xs text-muted-foreground">{k}</dt><dd dir="auto" className="font-display mt-2 text-2xl font-bold [unicode-bidi:isolate]">{v}</dd></div>
-                ))}
-              </dl></BlurFade>
             </div>
           </div>
         </Section>
 
         {/* PROCESS */}
-        <Section id="process" alt>
-          <Eyebrow n="04">{t("proc_eyebrow")}</Eyebrow>
+        <Section id="process">
+          <Eyebrow n="05">{t("proc_eyebrow")}</Eyebrow>
           <Heading text={t("proc_title")} />
           <BlurFade inView><p className="mt-5 max-w-2xl text-lg text-muted-foreground">{t("proc_desc")}</p></BlurFade>
           <ol className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -251,22 +262,22 @@ export default function App() {
         </Section>
 
         {/* EXPERIENCE */}
-        <Section id="experience">
+        <Section id="experience" alt>
           <div className="grid gap-12 lg:grid-cols-[.8fr_1.2fr]">
             <div className="lg:sticky lg:top-28 lg:self-start">
-              <Eyebrow n="05">{t("exp_eyebrow")}</Eyebrow>
+              <Eyebrow n="06">{t("exp_eyebrow")}</Eyebrow>
               <Heading text={t("exp_title")} />
               <BlurFade inView><p className="mt-5 text-lg text-muted-foreground">{t("exp_desc")}</p></BlurFade>
             </div>
             <ol className="divide-y divide-border border-y border-border">
-              {range(9).map((n) => <li key={n}><BlurFade inView><div className="flex gap-5 py-5"><span className="text-sm tabular-nums text-accent">0{n}</span><p className="leading-relaxed">{t(`exp_s${n}`)}</p></div></BlurFade></li>)}
+              {range(6).map((n) => <li key={n}><BlurFade inView><div className="flex gap-5 py-5"><span className="text-sm tabular-nums text-accent">0{n}</span><p className="leading-relaxed">{t(`exp_s${n}`)}</p></div></BlurFade></li>)}
             </ol>
           </div>
         </Section>
 
         {/* SKILLS */}
-        <Section id="skills" alt>
-          <Eyebrow n="06">{t("skills_eyebrow")}</Eyebrow>
+        <Section id="skills">
+          <Eyebrow n="07">{t("skills_eyebrow")}</Eyebrow>
           <Heading text={t("skills_title")} />
           <BlurFade inView><p className="mt-5 max-w-2xl text-lg text-muted-foreground">{t("skills_desc")}</p></BlurFade>
           <div className="mt-10 divide-y divide-border border-y border-border">
@@ -280,8 +291,8 @@ export default function App() {
         </Section>
 
         {/* CERTIFICATIONS */}
-        <Section id="certifications">
-          <Eyebrow n="07">{t("certs_eyebrow")}</Eyebrow>
+        <Section id="certifications" alt>
+          <Eyebrow n="08">{t("certs_eyebrow")}</Eyebrow>
           <Heading text={t("certs_title")} />
           <BlurFade inView><p className="mt-5 max-w-2xl text-lg text-muted-foreground">{t("certs_desc")}</p></BlurFade>
           <ol className="mt-10 divide-y divide-border border-y border-border">
@@ -290,8 +301,8 @@ export default function App() {
         </Section>
 
         {/* TESTIMONIALS */}
-        <Section id="testimonials" alt>
-          <Eyebrow n="08">{t("tst_eyebrow")}</Eyebrow>
+        <Section id="testimonials">
+          <Eyebrow n="09">{t("tst_eyebrow")}</Eyebrow>
           <Heading text={t("tst_title")} />
           <ul className="mt-12 grid gap-5 md:grid-cols-2">
             {range(4).map((n) => <li key={n}><BlurFade inView delay={n * 0.06}>
@@ -310,10 +321,10 @@ export default function App() {
           <div className="relative overflow-hidden rounded-[2rem] border border-border bg-surface/70 px-4 py-16 text-center sm:px-12 sm:py-24">
             <div className="pointer-events-none absolute inset-x-0 -top-24 mx-auto size-[420px] rounded-full bg-brand/30 blur-[120px]" />
             <div className="relative">
-              <Eyebrow n="09">{t("contact_eyebrow")}</Eyebrow>
+              <Eyebrow n="10">{t("contact_eyebrow")}</Eyebrow>
               <Heading text={t("cta_title")} className="mx-auto max-w-3xl sm:text-7xl" />
               <BlurFade inView><p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">{t("cta_desc")}</p></BlurFade>
-              <BlurFade inView><a href={`mailto:${EMAIL}`} className="mt-8 inline-block"><ShimmerButton shimmerColor="#7be3f5" background="linear-gradient(135deg,#25bddc,#0892b1 60%,#067490)" className="h-14 px-10 text-base font-semibold shadow-xl shadow-brand/30">{t("cta_btn")}</ShimmerButton></a></BlurFade>
+              <BlurFade inView><a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="mt-8 inline-block"><ShimmerButton shimmerColor="#7be3f5" background="linear-gradient(135deg,#25bddc,#0892b1 60%,#067490)" className="h-14 px-10 text-base font-semibold shadow-xl shadow-brand/30">{t("cta_btn")}</ShimmerButton></a></BlurFade>
               <BlurFade inView><dl className="mx-auto mt-12 grid max-w-3xl gap-4 text-start sm:grid-cols-2">
                 {[["c_loc", t("exp_loc1")], ["c_email", EMAIL], ["c_avail", t("hero_badge")], ["c_langs", t("skill_langs")]].map(([k, v]) => <div key={k} className="rounded-2xl border border-border bg-background/60 p-4"><dt className="text-xs text-muted-foreground">{t(k)}</dt><dd className="mt-1 font-medium [overflow-wrap:anywhere] sm:[overflow-wrap:normal]">{v}</dd></div>)}
               </dl></BlurFade>
@@ -334,6 +345,8 @@ export default function App() {
             <a className="hover:text-foreground" href={PHOTOS} target="_blank" rel="noopener noreferrer">Photography{ext}</a>
             <a className="hover:text-foreground" href={VIDEO} target="_blank" rel="noopener noreferrer">Video{ext}</a>
             <a className="hover:text-foreground" href={`mailto:${EMAIL}`}>{EMAIL}</a>
+            <a className="hover:text-foreground" href={`${import.meta.env.BASE_URL}legal/privacy-policy.html`}>{t("foot_privacy")}</a>
+            <a className="hover:text-foreground" href={`${import.meta.env.BASE_URL}legal/terms-of-use.html`}>{t("foot_terms")}</a>
             <button type="button" aria-pressed={!fx} onClick={() => setFx(!fx)} className="hover:text-foreground">{t("motion_label")}: {t(fx ? "motion_on" : "motion_off")}</button>
           </div>
           <p>{t("foot_note")}</p>
