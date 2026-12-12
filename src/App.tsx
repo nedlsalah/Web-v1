@@ -38,7 +38,6 @@ const WORK = [
   { id: "video", url: VIDEO, cat: "video", img: "video.webp", ti: "wk_video_title" },
 ] as const
 const FILTERS = [["all", "filter_all"], ["web", "filter_web"], ["design", "filter_design"], ["photo", "filter_photo"], ["video", "filter_video"]] as const
-const INSTAGRAM = "https://www.instagram.com/nedlsalah"
 const CLIENTS = ["Sanhan Soiree", "Avenir Energy", "Riskonex", "Nobilis Premier", "Hakima Coaching", "Fincastra", "Napa"]
 const SKILLS: [string, string[]][] = [
   ["sk_marketing", ["Meta Ads", "Google Ads", "SEO", "Google Analytics"]],
@@ -86,6 +85,9 @@ export default function App() {
   const tstTrack = useRef<HTMLDivElement>(null)
   const tstOffset = useRef(0)
   const tstTarget = useRef<number | null>(null)
+  const tstDrag = useRef<{ id: number; startX: number; startY: number; lastX: number; lastT: number; vel: number; moved: boolean; active: boolean } | null>(null)
+  const tstMomentum = useRef(0)
+  const tstSuppressClick = useRef(false)
   useEffect(() => {
     const track = tstTrack.current
     if (!track) return
@@ -93,14 +95,21 @@ export default function App() {
     let raf = 0; let last = performance.now()
     const tick = (now: number) => {
       const dt = Math.min((now - last) / 1000, 0.05); last = now
-      if (tstTarget.current !== null) {
+      const half = (track.children[0] as HTMLElement | undefined)?.offsetWidth ?? 0
+      if (tstDrag.current?.active) {
+        // held by cursor/finger: track follows pointer 1:1 in the move handler
+      } else if (tstTarget.current !== null) {
         const diff = tstTarget.current - tstOffset.current
         tstOffset.current += diff * Math.min(1, dt * 5)
         if (Math.abs(diff) < 0.5) { tstOffset.current = tstTarget.current; tstTarget.current = null }
+      } else if (Math.abs(tstMomentum.current) > 20) {
+        tstOffset.current += tstMomentum.current * dt
+        tstMomentum.current *= Math.exp(-2.2 * dt)
       } else {
+        tstMomentum.current = 0
         tstOffset.current += 55 * dt
       }
-      const half = (track.children[0] as HTMLElement | undefined)?.offsetWidth ?? 0
+      if (half > 0 && tstTarget.current === null) tstOffset.current = ((tstOffset.current % half) + half) % half
       const x = half > 0 ? -(tstOffset.current % half) : 0
       track.style.transform = `translateX(${x}px)`
       raf = requestAnimationFrame(tick)
@@ -108,6 +117,39 @@ export default function App() {
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
   }, [])
+  const tstPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    tstDrag.current = { id: e.pointerId, startX: e.clientX, startY: e.clientY, lastX: e.clientX, lastT: performance.now(), vel: 0, moved: false, active: true }
+    tstTarget.current = null; tstMomentum.current = 0
+    e.currentTarget.setPointerCapture(e.pointerId)
+    e.currentTarget.classList.add("tst-dragging")
+  }
+  const tstPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = tstDrag.current
+    if (!d?.active || e.pointerId !== d.id) return
+    const dxTotal = e.clientX - d.startX, dyTotal = e.clientY - d.startY
+    if (!d.moved && Math.abs(dyTotal) > 10 && Math.abs(dyTotal) > Math.abs(dxTotal)) {
+      // vertical gesture: let the page scroll, abort drag
+      d.active = false; e.currentTarget.classList.remove("tst-dragging")
+      try { e.currentTarget.releasePointerCapture(e.pointerId) } catch { /* already released */ }
+      return
+    }
+    const now = performance.now(), dt = Math.max((now - d.lastT) / 1000, 0.001)
+    const dx = e.clientX - d.lastX
+    if (Math.abs(dxTotal) > 4) d.moved = true
+    tstOffset.current -= dx // track follows pointer 1:1 (dir=ltr viewport, RTL-safe)
+    d.vel = 0.8 * d.vel + 0.2 * (-dx / dt)
+    d.lastX = e.clientX; d.lastT = now
+  }
+  const tstPointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = tstDrag.current
+    e.currentTarget.classList.remove("tst-dragging")
+    if (!d || e.pointerId !== d.id) return
+    if (d.active && d.moved) {
+      tstSuppressClick.current = true
+      tstMomentum.current = Math.max(-1200, Math.min(1200, d.vel))
+    }
+    tstDrag.current = null
+  }
   const tstShift = (dir: 1 | -1) => {
     const track = tstTrack.current
     if (!track) return
@@ -348,7 +390,7 @@ export default function App() {
               <button type="button" onClick={() => tstShift(1)} aria-label={t("tst_next")} className="grid size-11 place-items-center rounded-full border border-accent/50 text-accent transition hover:bg-brand/20">{lang === "ar" ? <ChevronLeft className="size-5" /> : <ChevronRight className="size-5" />}</button>
             </div>
           </div>
-          <BlurFade inView><div dir="ltr" className="relative mt-10 overflow-hidden py-1">
+          <BlurFade inView><div dir="ltr" className="tst-viewport relative mt-10 overflow-hidden py-1" onPointerDown={tstPointerDown} onPointerMove={tstPointerMove} onPointerUp={tstPointerEnd} onPointerCancel={tstPointerEnd} onClickCapture={(e) => { if (tstSuppressClick.current) { e.preventDefault(); e.stopPropagation(); tstSuppressClick.current = false } }} onDragStart={(e) => e.preventDefault()}>
             <div ref={tstTrack} className="tst-track">
               {[0, 1].map((half) => (
                 <div key={half} aria-hidden={half === 1} className="flex shrink-0 gap-5 pe-5">
@@ -379,7 +421,6 @@ export default function App() {
               <BlurFade inView><a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="mt-8 inline-block"><ShimmerButton shimmerColor="#7be3f5" background="linear-gradient(135deg,#25bddc,#0892b1 60%,#067490)" className="h-14 px-10 text-base font-semibold shadow-xl shadow-brand/30">{t("cta_btn")}</ShimmerButton></a></BlurFade>
               <BlurFade inView><dl className="mx-auto mt-12 grid max-w-3xl gap-4 text-start sm:grid-cols-2">
                 {[["c_loc", t("exp_loc1")], ["c_email", EMAIL], ["c_avail", t("hero_badge")], ["c_langs", t("skill_langs")]].map(([k, v]) => <div key={k} className="rounded-2xl border border-border bg-background/60 p-4"><dt className="text-xs text-muted-foreground">{t(k)}</dt><dd className="mt-1 font-medium [overflow-wrap:anywhere] sm:[overflow-wrap:normal]">{v}</dd></div>)}
-                <div className="rounded-2xl border border-border bg-background/60 p-4 sm:col-span-2"><dt className="text-xs text-muted-foreground">{t("c_instagram")}</dt><dd className="mt-1 font-medium"><a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:text-accent">@nedlsalah<ArrowUpRight className="size-4 flip" />{ext}</a></dd></div>
               </dl></BlurFade>
             </div>
             <BorderBeam size={260} duration={12} colorFrom="#3cc1da" colorTo="#0892b1" />
@@ -394,7 +435,6 @@ export default function App() {
             <p>{t("footer_copy")}</p>
           </div>
           <div className="flex flex-wrap gap-x-6 gap-y-2">
-            <a className="hover:text-foreground" href={INSTAGRAM} target="_blank" rel="noopener noreferrer">Instagram{ext}</a>
             <a className="hover:text-foreground" href={BEHANCE} target="_blank" rel="noopener noreferrer">Behance{ext}</a>
             <a className="hover:text-foreground" href={PHOTOS} target="_blank" rel="noopener noreferrer">Photography{ext}</a>
             <a className="hover:text-foreground" href={VIDEO} target="_blank" rel="noopener noreferrer">Video{ext}</a>
