@@ -38,7 +38,6 @@ const WORK = [
   { id: "video", url: VIDEO, cat: "video", img: "video.webp", ti: "wk_video_title" },
 ] as const
 const FILTERS = [["all", "filter_all"], ["web", "filter_web"], ["design", "filter_design"], ["photo", "filter_photo"], ["video", "filter_video"]] as const
-const CLIENTS = ["Sanhan Soiree", "Avenir Energy", "Riskonex", "Nobilis Premier", "Hakima Coaching", "Fincastra", "Napa"]
 const SKILLS: [string, string[]][] = [
   ["sk_marketing", ["Meta Ads", "Google Ads", "SEO", "Google Analytics"]],
   ["sk_web", ["WordPress", "WooCommerce", "HTML", "CSS", "Responsive Design"]],
@@ -225,11 +224,6 @@ export default function App() {
             </BlurFade>
           </div>
         </section>
-        <div className="px-5 py-7">
-          <ul className="mx-auto flex max-w-4xl flex-wrap items-center justify-center gap-x-3 gap-y-2 text-center text-sm font-medium text-muted-foreground/80">
-            {CLIENTS.map((c, i) => <li key={c} className="flex items-center gap-3">{i > 0 && <span className="size-1 rounded-full bg-accent/60" aria-hidden="true" />}{c}</li>)}
-          </ul>
-        </div>
         <div dir="ltr" className="mq-viewport border-y border-border bg-surface/50 py-6" aria-hidden="true">
           <div className="mq-track" style={{ "--mq-duration": "22s" } as CSSProperties}>
             {[0, 1].map((half) => (
