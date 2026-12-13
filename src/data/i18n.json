@@ -253,7 +253,18 @@
     "marq4": "Design & Branding",
     "marq5": "Websites",
     "marq6": "Ads",
-    "marq7": "Strategy"
+    "marq7": "Strategy",
+    "faq_eyebrow": "Questions",
+    "faq_title": "Before you <span>message.</span>",
+    "faq_desc": "Short answers, in plain words. Anything else, ask on WhatsApp.",
+    "faq1_q": "Do you work remotely?",
+    "faq1_a": "Yes. Everything is planned, made, and delivered remotely — for businesses across the UAE and beyond. Photography and video shooting are an add-on when a project needs them.",
+    "faq2_q": "What do you need from me to start?",
+    "faq2_a": "A WhatsApp message with what your business does and what you need. Then we agree the scope and deliverables together before anything starts.",
+    "faq3_q": "Will I review the work before it launches?",
+    "faq3_a": "Yes. You see drafts early and comment on them. Nothing is published or launched without your review.",
+    "faq4_q": "Which languages do you work in?",
+    "faq4_a": "Arabic and English — for the work itself, and for our communication, deadlines, and deliverables agreed in writing."
   },
   "ar": {
     "doc_title": "NEDLSALAH — حتى آخر تفصيل",
@@ -509,6 +520,17 @@
     "marq4": "تصميم وهوية",
     "marq5": "مواقع",
     "marq6": "إعلانات",
-    "marq7": "استراتيجية"
+    "marq7": "استراتيجية",
+    "faq_eyebrow": "أسئلة",
+    "faq_title": "قبل أن <span>تراسلني.</span>",
+    "faq_desc": "إجابات قصيرة وواضحة. وأي شيء آخر، اسألني على واتساب.",
+    "faq1_q": "هل تعمل عن بُعد؟",
+    "faq1_a": "نعم. كل شيء يُخطَّط ويُصنع ويُسلَّم عن بُعد — لأعمال في الإمارات وخارجها. والتصوير الفوتوغرافي والفيديو إضافة عند حاجة المشروع.",
+    "faq2_q": "ماذا تحتاج مني للبدء؟",
+    "faq2_a": "رسالة واتساب فيها ما يفعله عملك وما تحتاجه. ثم نتفق على النطاق والمخرجات معاً قبل أن يبدأ أي شيء.",
+    "faq3_q": "هل سأراجع العمل قبل إطلاقه؟",
+    "faq3_a": "نعم. ترى المسودات مبكراً وتعلّق عليها. ولا يُنشر أو يُطلق شيء دون مراجعتك.",
+    "faq4_q": "بأي لغات تعمل؟",
+    "faq4_a": "العربية والإنجليزية — في العمل نفسه، وفي تواصلنا والمواعيد والمخرجات المتفق عليها كتابةً."
   }
 }

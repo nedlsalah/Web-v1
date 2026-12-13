@@ -57,3 +57,9 @@ body{background:var(--background);color:var(--foreground);font-family:var(--font
 .tst-viewport.tst-dragging{cursor:grabbing}
 .tst-viewport img{-webkit-user-drag:none}
 /* Marquee + testimonial movement is always on: intentionally no prefers-reduced-motion gate */
+
+/* v10 full redesign */
+.hero-orb{background:radial-gradient(circle at 35% 30%,#7be3f5,#25bddc 45%,#0892b1 75%,#067490);box-shadow:0 0 80px rgba(37,189,220,.55),0 30px 60px rgba(8,146,177,.35);animation:orb-float 5s ease-in-out infinite}
+@keyframes orb-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.route-line{height:2px;background:repeating-linear-gradient(90deg,var(--accent) 0 10px,transparent 10px 20px);opacity:.45;animation:route-move 1.2s linear infinite}
+@keyframes route-move{to{background-position:20px 0}}
