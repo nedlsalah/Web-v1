@@ -16,18 +16,6 @@
   --color-muted-foreground:var(--muted-foreground);--color-border:var(--border);--color-accent:var(--accent);--color-brand:var(--brand);
   --font-display:"Bricolage Grotesque","IBM Plex Sans Arabic",system-ui,sans-serif;
   --font-sans:"Geist","IBM Plex Sans Arabic",system-ui,sans-serif;
-  --animate-marquee:marquee var(--duration) infinite linear;
-  --animate-marquee-vertical:marquee-vertical var(--duration) linear infinite;
-  --animate-orbit:orbit calc(var(--duration)*1s) linear infinite;
-  --animate-shimmer-slide:shimmer-slide var(--speed) ease-in-out infinite alternate;
-  --animate-spin-around:spin-around calc(var(--speed)*2) infinite linear;
-  --animate-shiny-text:shiny-text 8s infinite;
-  @keyframes marquee{from{transform:translateX(0)}to{transform:translateX(calc(-100% - var(--gap)))}}
-  @keyframes marquee-vertical{from{transform:translateY(0)}to{transform:translateY(calc(-100% - var(--gap)))}}
-  @keyframes orbit{0%{transform:rotate(calc(var(--angle)*1deg)) translateY(calc(var(--radius)*1px)) rotate(calc(var(--angle)*-1deg))}100%{transform:rotate(calc(var(--angle)*1deg + 360deg)) translateY(calc(var(--radius)*1px)) rotate(calc((var(--angle)*-1deg) - 360deg))}}
-  @keyframes shimmer-slide{to{transform:translate(calc(100cqw - 100%),0)}}
-  @keyframes spin-around{0%{transform:translateZ(0) rotate(0)}15%,35%{transform:translateZ(0) rotate(90deg)}65%,85%{transform:translateZ(0) rotate(270deg)}100%{transform:translateZ(0) rotate(360deg)}}
-  @keyframes shiny-text{0%,90%,100%{background-position:calc(-100% - var(--shiny-width)) 0}30%,60%{background-position:calc(100% + var(--shiny-width)) 0}}
 }
 
 html{scroll-behavior:smooth;scroll-padding-top:5rem}
@@ -42,9 +30,7 @@ html,body{overflow-x:clip}img{max-width:100%}body{background:var(--background);c
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.animate-ping,.animate-bounce{animation:none!important}}
 
 /* Floating WhatsApp button: pulsing green glow */
-.wa-glow{box-shadow:0 0 0 0 rgba(37,211,102,.55),0 8px 28px rgba(37,211,102,.45);animation:wa-pulse 2.4s ease-out infinite}
-@keyframes wa-pulse{0%{box-shadow:0 0 0 0 rgba(37,211,102,.6),0 8px 28px rgba(37,211,102,.45)}70%{box-shadow:0 0 0 16px rgba(37,211,102,0),0 8px 28px rgba(37,211,102,.45)}100%{box-shadow:0 0 0 0 rgba(37,211,102,0),0 8px 28px rgba(37,211,102,.45)}}
-@media (prefers-reduced-motion:reduce){.wa-glow{animation:none}}
+.wa-glow{box-shadow:0 8px 28px rgba(37,211,102,.45)}
 
 /* Bulletproof marquees: plain CSS, exempt from .no-fx, no hover pause */
 .mq-viewport{overflow:hidden}
@@ -58,8 +44,10 @@ html,body{overflow-x:clip}img{max-width:100%}body{background:var(--background);c
 .tst-viewport img{-webkit-user-drag:none}
 /* Marquee + testimonial movement is always on: intentionally no prefers-reduced-motion gate */
 
-/* v10 full redesign */
-.hero-orb{background:radial-gradient(circle at 35% 30%,#7be3f5,#25bddc 45%,#0892b1 75%,#067490);box-shadow:0 0 55px rgba(37,189,220,.45),0 24px 45px rgba(8,146,177,.28);animation:orb-float 5s ease-in-out infinite}
-@keyframes orb-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
-.route-line{height:2px;background:repeating-linear-gradient(90deg,var(--accent) 0 10px,transparent 10px 20px);opacity:.45;animation:route-move 1.2s linear infinite}
-@keyframes route-move{to{background-position:20px 0}}
+/* Hero orb: pure CSS gradients + transform float, no blur filters */
+.hero-glow{background:radial-gradient(circle,rgba(37,189,220,.28),rgba(8,146,177,.12) 45%,transparent 70%)}
+.hero-orb{background:radial-gradient(circle at 35% 30%,#bdf0fa,#7be3f5 22%,#25bddc 52%,#0892b1 78%,#067490);box-shadow:0 0 55px rgba(37,189,220,.45),0 24px 45px rgba(8,146,177,.28);animation:orb-float 5s ease-in-out infinite}
+.hero-ring{border:1.5px solid rgba(60,193,218,.55);border-radius:50%;transform:rotate(-18deg) scaleY(.38);animation:orb-float 5s ease-in-out infinite}
+.hero-ring-2{border-color:rgba(123,227,245,.3);transform:rotate(24deg) scaleY(.42);animation-delay:-2.5s}
+@keyframes orb-float{0%,100%{translate:0 0}50%{translate:0 -12px}}
+.route-line{height:2px;background:repeating-linear-gradient(90deg,var(--accent) 0 10px,transparent 10px 20px);opacity:.45}
