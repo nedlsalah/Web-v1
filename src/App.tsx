@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import { MotionConfig } from "motion/react"
 import {
   ArrowUpRight, Award, CalendarCheck, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, Clapperboard,
-  CodeXml, Ear, Handshake, Languages, Layers, Mail, MapPin, Megaphone, Menu, MonitorSmartphone, Moon,
+  CodeXml, Ear, Languages, Layers, Mail, MapPin, Megaphone, Menu, MonitorSmartphone, Moon,
   MousePointerClick, Palette, PenTool, Plus, Route, SearchCheck, Sun, Target, TrendingUp, Video, X,
 } from "lucide-react"
 import dict from "@/data/i18n.json"
@@ -82,14 +82,14 @@ function DeferredHairline({ name, label, plate, className }: { name: HairlineNam
 }
 
 function Eyebrow({ n, children }: { n: string; children: ReactNode }) {
-  return <BlurFade inView><p className="mb-4 flex items-center gap-3 text-sm font-medium tracking-wide text-accent"><span className="tabular-nums opacity-70">{n}</span><span className="h-px w-8 bg-accent/50" />{children}</p></BlurFade>
+  return <BlurFade inView><p className="mb-2 flex items-center gap-2.5 text-[13px] sm:text-sm font-medium tracking-wide text-accent"><span className="tabular-nums opacity-70">{n}</span><span className="h-px w-8 bg-accent/50" />{children}</p></BlurFade>
 }
 function Heading({ text, className }: { text: string; className?: string }) {
   const [a, ...rest] = text.split(/<span>|<\/span>/).filter(Boolean)
-  return <BlurFade inView><h2 className={cn("font-display text-4xl font-bold leading-[1.05] sm:text-6xl", className)}>{a}<span className="text-accent">{rest.join("")}</span></h2></BlurFade>
+  return <BlurFade inView><h2 className={cn("font-display text-[2rem] font-bold leading-[1.05] sm:text-5xl", className)}>{a}<span className="text-accent">{rest.join("")}</span></h2></BlurFade>
 }
 const Section = ({ id, alt, children }: { id: string; alt?: boolean; children: ReactNode }) => (
-  <section id={id} className={cn("relative overflow-hidden py-16 sm:py-20 lg:py-24", alt && "bg-surface/60")}><div className="relative mx-auto w-full max-w-[1200px] px-5 sm:px-8">{children}</div></section>
+  <section id={id} className={cn("relative overflow-hidden py-10 sm:py-12 lg:py-14", alt && "bg-surface/60")}><div className="relative mx-auto w-full max-w-[1200px] px-5 sm:px-8">{children}</div></section>
 )
 
 /* One glowing 3D floating object — Three.js glass icosahedron, cursor parallax */
@@ -181,7 +181,7 @@ function Hero3D({ theme }: { theme: "dark" | "light" }) {
     return () => { disposed = true; cleanup(); clearTimeout(timer); if (idle && "cancelIdleCallback" in window) cancelIdleCallback(idle) }
   }, [theme])
   return (
-    <div ref={mount} aria-hidden="true" className="relative mx-auto grid aspect-square w-full max-w-[250px] place-items-center overflow-visible sm:max-w-[380px] lg:max-w-[490px] [&>canvas]:relative [&>canvas]:overflow-visible">
+    <div ref={mount} aria-hidden="true" className="relative mx-auto grid aspect-square w-full max-w-[205px] place-items-center overflow-visible sm:max-w-[320px] lg:max-w-[430px] [&>canvas]:relative [&>canvas]:overflow-visible">
       <div className="hero-orb absolute size-[52%] rounded-full" />
       <div className="pointer-events-none absolute inset-[14%] rounded-full bg-brand/25 blur-[70px]" />
     </div>
@@ -194,8 +194,8 @@ export default function App() {
   const [fx, setFx] = useState(true)
   const [menu, setMenu] = useState(false)
   const [filter, setFilter] = useState<string>("all")
-  const [open, setOpen] = useState(0)
-  const [faq, setFaq] = useState(0)
+  const [open, setOpen] = useState(-1)
+  const [faq, setFaq] = useState(-1)
   const [scrolled, setScrolled] = useState(false)
   const [active, setActive] = useState("")
 
@@ -307,13 +307,13 @@ export default function App() {
       <ScrollProgress className="top-0 z-[60] h-[3px] from-[#7be3f5] via-[#25bddc] to-[#0892b1] shadow-[0_0_12px_rgba(37,189,220,.65)]" />
 
       <header className="fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3">
-        <div className="flex h-14 w-full max-w-[1200px] items-center justify-between gap-4 rounded-full border border-border bg-background/60 px-5 shadow-2xl shadow-black/20 backdrop-blur-xl">
-          <a href="#hero" className="font-display text-lg font-extrabold" aria-label="NEDLSALAH">NEDL<span className="text-accent">SALAH</span></a>
+        <div className="flex h-14 w-full max-w-[1200px] items-center justify-between gap-2 rounded-full border border-border bg-background/60 px-3 sm:gap-4 sm:px-5 shadow-2xl shadow-black/20 backdrop-blur-xl">
+          <a href="#hero" className="font-display shrink-0 text-base font-extrabold sm:text-lg" aria-label="NEDLSALAH">NEDL<span className="text-accent">SALAH</span></a>
           <nav aria-label={t("aria_main")} className="hidden lg:block"><ul className="flex gap-1">
             {NAV.map(([id, k]) => <li key={id}><a href={`#${id}`} aria-current={active === id ? "true" : undefined} className={cn("rounded-full px-3 py-1.5 text-sm font-medium transition hover:bg-brand/20 hover:text-foreground", active === id ? "bg-brand/25 text-foreground" : "text-muted-foreground")}>{t(k)}</a></li>)}
           </ul></nav>
           <div className="flex items-center gap-1">
-            <button type="button" onClick={() => setLang(lang === "en" ? "ar" : "en")} aria-label={t("aria_lang")} className="rounded-full px-3 py-1.5 text-xs font-semibold tracking-wider hover:bg-brand/20">
+            <button type="button" onClick={() => setLang(lang === "en" ? "ar" : "en")} aria-label={t("aria_lang")} className="rounded-full px-2 py-1.5 text-xs sm:px-3 font-semibold tracking-wider hover:bg-brand/20">
               <span className={lang === "en" ? "text-accent" : "opacity-50"}>EN</span> / <span className={lang === "ar" ? "text-accent" : "opacity-50"}>AR</span>
             </button>
             <button type="button" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label={t(theme === "dark" ? "aria_light" : "aria_dark")} className="grid size-9 place-items-center rounded-full text-accent hover:bg-brand/20">
@@ -332,46 +332,46 @@ export default function App() {
 
       <main id="main">
         {/* HERO — split, one glowing 3D object, no logo/collage */}
-        <section id="hero" className="relative flex min-h-svh flex-col justify-center overflow-x-clip pb-8 pt-24 sm:pb-10 sm:pt-28">
+        <section id="hero" className="relative flex min-h-svh flex-col justify-center overflow-x-clip pb-5 pt-[5.5rem] sm:pb-6 sm:pt-24">
           <div className="pointer-events-none absolute -top-48 end-0 size-[560px] rounded-full bg-brand/15 blur-[150px]" />
-          <div className="relative mx-auto grid w-full max-w-[1200px] items-center gap-4 px-5 sm:gap-6 sm:px-8 lg:grid-cols-[1.15fr_.85fr]">
+          <div className="relative mx-auto grid w-full max-w-[1200px] items-center gap-2 px-5 sm:gap-4 sm:px-8 lg:grid-cols-[1.15fr_.85fr]">
             <div className="text-center lg:text-start">
               <BlurFade delay={0.05}>
-                <div className="relative mb-5 inline-flex items-center gap-2 rounded-full border border-border bg-surface/70 px-4 py-1.5 text-sm">
+                <div className="relative mb-4 inline-flex items-center gap-2 rounded-full border border-border bg-surface/70 px-4 py-1.5 text-sm">
                   <span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-70" /><span className="relative inline-flex size-2 rounded-full bg-accent" /></span>
                   <AnimatedShinyText className="mx-0 max-w-none">{t("hero_badge")}</AnimatedShinyText>
                 </div>
               </BlurFade>
-              <h1 key={lang} className="font-display text-[clamp(2.35rem,min(10vw,12vh),5.6rem)] font-extrabold leading-[0.95] tracking-[-0.03em]">
+              <h1 key={lang} className="font-display text-[clamp(2.2rem,min(9vw,11vh),4.9rem)] font-extrabold leading-[0.95] tracking-[-0.03em]">
                 <TextAnimate as="span" animation="blurInUp" by="word" className="inline">{t("hero_h1").split(" ").slice(0, -1).join(" ") + " "}</TextAnimate>
                 <TextAnimate as="span" animation="blurInUp" by="word" delay={0.22} className="inline text-accent">{t("hero_h1").split(" ").slice(-1)[0]}</TextAnimate>
               </h1>
               <BlurFade delay={0.45}>
-                <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg lg:mx-0">{t("hero_lead1")}<br />{t("hero_lead2")}</p>
+                <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-muted-foreground sm:text-base lg:mx-0">{t("hero_lead1")}<br />{t("hero_lead2")}</p>
               </BlurFade>
               <BlurFade delay={0.55}>
-                <div className="mt-7 flex flex-wrap items-center justify-center gap-4 lg:justify-start">
+                <div className="mt-5 flex flex-wrap items-center justify-center gap-3 sm:gap-4 lg:justify-start">
                   <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="transition-transform hover:-translate-y-0.5"><ShimmerButton shimmerColor="#7be3f5" background="linear-gradient(135deg,#25bddc,#0892b1 60%,#067490)" className="h-13 px-8 text-sm font-semibold shadow-xl shadow-brand/30">{t("hero_cta_services")}<ArrowUpRight className="ms-2 size-4 flip" />{ext}</ShimmerButton></a>
                   <a href="#work" className="group inline-flex items-center gap-1.5 text-sm font-semibold hover:text-accent">{t("hero_cta_contact")}<ArrowUpRight className="size-4 flip transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" /></a>
                 </div>
               </BlurFade>
               <BlurFade delay={0.65}>
-                <ul className="mt-7 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm font-medium text-muted-foreground lg:justify-start">
+                <ul className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm font-medium text-muted-foreground lg:justify-start">
                   {["trust1", "trust2", "trust3", "trust4"].map((k, i) => <li key={k} className="flex items-center gap-3">{i > 0 && <span className="size-1 rounded-full bg-accent" aria-hidden="true" />}{t(k)}</li>)}
                 </ul>
               </BlurFade>
             </div>
             <BlurFade delay={0.35}><Hero3D theme={theme} /></BlurFade>
           </div>
-          <div className="relative mt-4 flex justify-center">
-            <a href="#why" aria-label={t("cur_explore")} className="inline-grid size-10 place-items-center rounded-full border border-border text-accent transition hover:bg-brand/15"><ChevronDown className="size-5 animate-bounce motion-reduce:animate-none" /></a>
+          <div className="relative mt-2 flex justify-center">
+            <a href="#why" aria-label={t("cur_explore")} className="inline-grid size-9 place-items-center rounded-full border border-border text-accent transition hover:bg-brand/15"><ChevronDown className="size-5 animate-bounce motion-reduce:animate-none" /></a>
           </div>
         </section>
-        <div dir="ltr" className="mq-viewport border-y border-border bg-surface/50 py-6" aria-hidden="true">
+        <div dir="ltr" className="mq-viewport border-y border-border bg-surface/50 py-3.5" aria-hidden="true">
           <div className="mq-track" style={{ "--mq-duration": "22s" } as CSSProperties}>
             {[0, 1].map((half) => (
               <div key={half} className="mq-half gap-10 pe-10">
-                {range(7).map((n) => <span key={n} className="font-display flex items-center gap-10 text-2xl font-bold text-foreground/70 sm:text-3xl">{t(`marq${n}`)}<span aria-hidden="true" className="size-2 shrink-0 rotate-45 bg-accent" /></span>)}
+                {range(7).map((n) => <span key={n} className="font-display flex items-center gap-10 text-xl font-bold text-foreground/70 sm:text-2xl">{t(`marq${n}`)}<span aria-hidden="true" className="size-2 shrink-0 rotate-45 bg-accent" /></span>)}
               </div>
             ))}
           </div>
@@ -381,16 +381,15 @@ export default function App() {
         <Section id="why">
           <Eyebrow n="01">{t("why_eyebrow")}</Eyebrow>
           <Heading text={t("why_title")} />
-          <BlurFade inView><p className="mt-5 max-w-2xl text-lg text-muted-foreground">{t("why_desc")}</p></BlurFade>
-          <ul className="mt-10 grid auto-rows-fr gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <BlurFade inView><p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">{t("why_desc")}</p></BlurFade>
+          <ul className="mt-6 grid auto-rows-fr grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             {range(4).map((n, i) => {
               const Icon = WHY_ICONS[i]
               return <li key={n} className="h-full">
-                <BlurFade inView delay={n * 0.08} className="h-full"><MagicCard className="h-full rounded-3xl transition-transform duration-300 hover:-translate-y-1" gradientFrom="#3cc1da" gradientTo="#0892b1" gradientColor={theme === "dark" ? "#0892b126" : "#0892b114"}><div className="flex h-full flex-col p-6">
-                  <span className="grid size-12 place-items-center rounded-2xl bg-brand/15 text-accent"><Icon className="size-6" /></span>
-                  <h3 className="font-display mt-5 text-2xl font-semibold">{t(`why${n}_title`)}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t(`why${n}_desc`)}</p>
-                  <span className="font-display mt-auto pt-6 text-4xl font-bold text-accent/30">0{n}</span>
+                <BlurFade inView delay={n * 0.08} className="h-full"><MagicCard className="h-full rounded-3xl transition-transform duration-300 hover:-translate-y-1" gradientFrom="#3cc1da" gradientTo="#0892b1" gradientColor={theme === "dark" ? "#0892b126" : "#0892b114"}><div className="flex h-full flex-col p-4 sm:p-5">
+                  <span className="grid size-10 place-items-center rounded-2xl bg-brand/15 text-accent"><Icon className="size-5" /></span>
+                  <h3 className="font-display mt-3 text-base font-semibold leading-snug sm:mt-3.5 sm:text-xl">{t(`why${n}_title`)}</h3>
+                  <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground sm:mt-2 sm:text-sm">{t(`why${n}_desc`)}</p>
                 </div></MagicCard></BlurFade>
               </li>
             })}
@@ -399,13 +398,13 @@ export default function App() {
 
         {/* SERVICES — accordion + sticky Hairline rail */}
         <Section id="services" alt>
-          <div className="grid gap-10 lg:grid-cols-[.85fr_1.15fr]">
-            <div className="lg:sticky lg:top-28 lg:self-start">
+          <div className="grid gap-6 lg:grid-cols-[.85fr_1.15fr] lg:gap-10">
+            <div className="lg:sticky lg:top-24 lg:self-start">
               <Eyebrow n="02">{t("svc_eyebrow")}</Eyebrow>
               <Heading text={t("svc_title")} />
-              <BlurFade inView><p className="mt-5 max-w-md text-lg text-muted-foreground">{t("svc_desc")}</p></BlurFade>
-              <BlurFade inView><DeferredHairline name="Exploded" label={t("svc_eyebrow")} plate={theme === "dark" ? "#15141a" : "#f1efe9"} className="mt-8 hidden max-w-[340px] lg:block" /></BlurFade>
-              <BlurFade inView><div className="mt-8 flex flex-wrap items-center gap-4">
+              <BlurFade inView><p className="mt-3 max-w-md text-[15px] leading-relaxed text-muted-foreground sm:text-base">{t("svc_desc")}</p></BlurFade>
+              <BlurFade inView><DeferredHairline name="Exploded" label={t("svc_eyebrow")} plate={theme === "dark" ? "#15141a" : "#f1efe9"} className="mt-5 hidden max-w-[280px] lg:block" /></BlurFade>
+              <BlurFade inView><div className="mt-5 flex flex-wrap items-center gap-3">
                 <p className="max-w-md text-muted-foreground">{t("svc_cta")}</p>
                 <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className={cn(btn, "bg-brand text-white hover:opacity-90")}>{t("cta_whatsapp")}<ArrowUpRight className="size-4 flip" />{ext}</a>
               </div></BlurFade>
@@ -415,16 +414,16 @@ export default function App() {
                 const isOpen = open === i
                 const Icon = SVC_ICONS[i]
                 return <li key={n}><BlurFade inView delay={i * 0.04}>
-                  <h3><button type="button" onClick={() => setOpen(isOpen ? -1 : i)} aria-expanded={isOpen} aria-controls={`svc${n}`} className="flex w-full items-center gap-4 py-6 text-start">
-                    <span className={cn("grid size-11 shrink-0 place-items-center rounded-2xl transition", isOpen ? "bg-brand text-white" : "bg-brand/15 text-accent")}><Icon className="size-5" /></span>
-                    <span className="font-display flex-1 text-xl font-semibold sm:text-3xl">{t(`svc${n}_title`)}</span>
+                  <h3><button type="button" onClick={() => setOpen(isOpen ? -1 : i)} aria-expanded={isOpen} aria-controls={`svc${n}`} className="flex w-full items-center gap-3 py-4 text-start sm:gap-4">
+                    <span className={cn("grid size-10 shrink-0 place-items-center rounded-2xl transition", isOpen ? "bg-brand text-white" : "bg-brand/15 text-accent")}><Icon className="size-5" /></span>
+                    <span className="font-display flex-1 text-lg font-semibold sm:text-2xl">{t(`svc${n}_title`)}</span>
                     <span className="text-sm tabular-nums text-accent">0{n}</span>
                     <Plus className={cn("size-6 shrink-0 text-accent transition-transform", isOpen && "rotate-45")} />
                   </button></h3>
                   <div id={`svc${n}`} role="region" inert={!isOpen} className={cn("grid transition-[grid-template-rows] duration-500", isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
-                    <div className="overflow-hidden"><div className="grid gap-6 pb-8 ps-0 sm:ps-[3.75rem] sm:grid-cols-2">
+                    <div className="overflow-hidden"><div className="grid gap-4 pb-5 ps-0 text-[15px] sm:ps-[3.5rem] sm:grid-cols-2">
                       <p className="text-muted-foreground">{t(`svc${n}_desc`)}</p>
-                      <ul className="space-y-2 text-sm">{range(4).map((l) => <li key={l} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-accent" />{t(`svc${n}_li${l}`)}</li>)}</ul>
+                      <ul className="space-y-1.5 text-sm">{range(4).map((l) => <li key={l} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-accent" />{t(`svc${n}_li${l}`)}</li>)}</ul>
                     </div></div>
                   </div>
                 </BlurFade></li>
@@ -437,109 +436,93 @@ export default function App() {
         <Section id="work">
           <Eyebrow n="03">{t("work_eyebrow")}</Eyebrow>
           <Heading text={t("work_title")} />
-          <BlurFade inView><p className="mt-5 max-w-2xl text-lg text-muted-foreground">{t("work_desc")}</p></BlurFade>
-          <div role="group" aria-label={t("aria_filter")} className="mt-8 flex flex-wrap gap-2">
+          <BlurFade inView><p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">{t("work_desc")}</p></BlurFade>
+          <div role="group" aria-label={t("aria_filter")} className="mt-5 flex flex-wrap gap-2">
             {FILTERS.map(([f, k]) => <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={cn("rounded-full border px-4 py-2 text-sm font-medium transition hover:-translate-y-0.5", filter === f ? "border-transparent bg-brand text-white" : "border-border hover:bg-brand/15")}>{t(k)}</button>)}
           </div>
-          <div className="mt-8 grid auto-rows-fr gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div key={filter} className="-mx-5 mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:auto-rows-fr sm:snap-none sm:overflow-visible sm:px-0 sm:pb-0 sm:grid-cols-2 lg:grid-cols-4">
             {shown.map((w, i) => {
               const title = "name" in w ? w.name : t(w.ti)
-              return <BlurFade key={w.id} inView delay={Math.min(i, 5) * 0.05} className="h-full">
+              return <BlurFade key={w.id} inView delay={Math.min(i, 5) * 0.05} className="h-full w-[78%] shrink-0 snap-start sm:w-auto sm:shrink">
                 <a href={w.url} target="_blank" rel="noopener noreferrer" className="group block h-full">
                   <MagicCard className="flex h-full flex-col rounded-3xl transition-transform duration-300 hover:-translate-y-1" gradientFrom="#3cc1da" gradientTo="#0892b1" gradientColor={theme === "dark" ? "#0892b126" : "#0892b114"}>
-                    <div className="overflow-hidden rounded-t-3xl"><img src={`${import.meta.env.BASE_URL}img/work/${w.img}`} alt="" loading="lazy" decoding="async" fetchPriority="low" sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" width={1280} height={800} className="aspect-[16/10] w-full object-cover transition duration-700 group-hover:scale-105" /></div>
-                    <div className="flex flex-1 flex-col p-5">
+                    <div className="overflow-hidden rounded-t-3xl"><img src={`${import.meta.env.BASE_URL}img/work/${w.img}`} alt="" loading="lazy" decoding="async" fetchPriority="low" sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 78vw" width={1280} height={800} className="aspect-[16/9] w-full object-cover transition duration-700 group-hover:scale-105" /></div>
+                    <div className="flex flex-1 flex-col p-4">
                       <span className="text-xs font-semibold uppercase tracking-wider text-accent">{t(FILTERS.find((f) => f[0] === w.cat)![1])}</span>
-                      <p className="font-display mt-1 flex items-center justify-between text-xl font-semibold">{title}<ArrowUpRight className="size-5 flip transition group-hover:-translate-y-1 group-hover:text-accent" />{ext}</p>
-                      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t("name" in w ? `wk_${w.id}` : `wk_${w.id}_desc`)}</p>
+                      <p className="font-display mt-1 flex items-center justify-between text-lg font-semibold leading-snug">{title}<ArrowUpRight className="size-5 flip transition group-hover:-translate-y-1 group-hover:text-accent" />{ext}</p>
+                      <p className="mt-1.5 line-clamp-3 text-[13px] leading-relaxed text-muted-foreground">{t("name" in w ? `wk_${w.id}` : `wk_${w.id}_desc`)}</p>
                     </div>
                   </MagicCard>
                 </a>
               </BlurFade>
             })}
           </div>
-          <p className="mt-8 text-sm text-muted-foreground">{t("work_note")}</p>
-          <BlurFade inView><div className="mt-6 flex flex-wrap items-center gap-4">
-            <p className="font-display text-xl font-semibold">{t("work_cta")}</p>
+          <BlurFade inView><div className="mt-4 flex flex-wrap items-center gap-3">
+            <p className="font-display text-lg font-semibold">{t("work_cta")}</p>
             <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className={cn(btn, "bg-brand text-white hover:opacity-90")}>{t("cta_whatsapp")}<ArrowUpRight className="size-4 flip" />{ext}</a>
           </div></BlurFade>
         </Section>
 
         {/* ABOUT — logo clean, no icon over it */}
         <Section id="about" alt>
-          <div className="grid items-center gap-10 lg:grid-cols-[.8fr_1.2fr]">
+          <div className="grid items-center gap-6 lg:grid-cols-[.8fr_1.2fr] lg:gap-10">
             <BlurFade inView><div className="relative overflow-hidden rounded-3xl border border-border transition-transform duration-500 hover:scale-[1.01]">
-              <picture><source type="image/webp" srcSet={`${import.meta.env.BASE_URL}img/me-640.webp 640w, ${import.meta.env.BASE_URL}img/me-1100.webp 1100w`} sizes="(min-width:1024px) 34vw, 100vw" /><img src={`${import.meta.env.BASE_URL}img/me.jpg`} alt={t("about_alt")} loading="lazy" decoding="async" fetchPriority="low" width={1100} height={1100} className="w-full object-cover" /></picture>
+              <picture><source type="image/webp" srcSet={`${import.meta.env.BASE_URL}img/me-640.webp 640w, ${import.meta.env.BASE_URL}img/me-1100.webp 1100w`} sizes="(min-width:1024px) 34vw, 100vw" /><img src={`${import.meta.env.BASE_URL}img/me.jpg`} alt={t("about_alt")} loading="lazy" decoding="async" fetchPriority="low" width={1100} height={1100} className="aspect-[16/10] w-full object-cover lg:aspect-square" /></picture>
               <BorderBeam size={220} duration={9} colorFrom="#3cc1da" colorTo="#0892b1" />
             </div></BlurFade>
             <div>
               <Eyebrow n="04">{t("about_eyebrow")}</Eyebrow>
               <Heading text={t("about_title")} />
-              <BlurFade inView><p className="mt-6 text-xl leading-relaxed">{t("about_p1")}</p></BlurFade>
-              <BlurFade inView><p className="mt-5 leading-relaxed text-muted-foreground">{t("about_p2")}</p></BlurFade>
-              <BlurFade inView><ul className="mt-7 flex flex-wrap gap-2">
-                {["trust1", "trust2", "trust3", "trust4"].map((k) => <li key={k} className="flex items-center gap-2 rounded-full border border-border bg-background/60 px-3.5 py-1.5 text-sm"><Check className="size-4 text-accent" />{t(k)}</li>)}
-              </ul></BlurFade>
+              <BlurFade inView><p className="mt-4 text-lg leading-relaxed">{t("about_p1")}</p></BlurFade>
+              <BlurFade inView><p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">{t("about_p2")}</p></BlurFade>
             </div>
           </div>
         </Section>
 
         {/* PROCESS — route cards + Hairline */}
         <Section id="process">
-          <div className="grid items-end gap-8 lg:grid-cols-[1.2fr_.8fr]">
+          <div className="grid items-end gap-4 lg:grid-cols-[1.2fr_.8fr] lg:gap-8">
             <div>
               <Eyebrow n="05">{t("proc_eyebrow")}</Eyebrow>
               <Heading text={t("proc_title")} />
-              <BlurFade inView><p className="mt-5 max-w-2xl text-lg text-muted-foreground">{t("proc_desc")}</p></BlurFade>
+              <BlurFade inView><p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">{t("proc_desc")}</p></BlurFade>
             </div>
-            <BlurFade inView><DeferredHairline name="Branches" label={t("proc_eyebrow")} plate={plate} className="mx-auto hidden w-full max-w-[320px] lg:block" /></BlurFade>
+            <BlurFade inView><DeferredHairline name="Branches" label={t("proc_eyebrow")} plate={plate} className="mx-auto hidden w-full max-w-[260px] lg:block" /></BlurFade>
           </div>
-          <ol className="relative mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            <span aria-hidden="true" className="route-line absolute inset-x-6 top-10 hidden lg:block" />
-            {range(4).map((n) => <li key={n} className="relative h-full"><BlurFade inView delay={n * 0.1} className="h-full"><div className="h-full rounded-3xl border border-border bg-background/60 p-6 transition duration-300 hover:-translate-y-1 hover:border-accent/50">
-              <span className="relative z-10 grid size-12 place-items-center rounded-full bg-brand font-display text-lg font-bold text-white shadow-lg shadow-brand/40">{n}</span>
-              <h3 className="font-display mt-5 text-2xl font-semibold">{t(`proc${n}_title`)}</h3>
+          <ol className="relative mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            <span aria-hidden="true" className="route-line absolute inset-x-6 top-8 hidden lg:block" />
+            {range(4).map((n) => <li key={n} className="relative h-full"><BlurFade inView delay={n * 0.1} className="h-full"><div className="h-full rounded-3xl border border-border bg-background/60 p-5 transition duration-300 hover:-translate-y-1 hover:border-accent/50">
+              <span className="relative z-10 grid size-10 place-items-center rounded-full bg-brand font-display text-lg font-bold text-white shadow-lg shadow-brand/40">{n}</span>
+              <h3 className="font-display mt-3.5 text-xl font-semibold">{t(`proc${n}_title`)}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t(`proc${n}_desc`)}</p>
             </div></BlurFade></li>)}
           </ol>
-          <BlurFade inView><div className="mt-10 grid gap-10 border-t border-border pt-10 lg:grid-cols-[.8fr_1.2fr]">
-            <div>
-              <p className="mb-3 flex items-center gap-2 text-sm font-medium tracking-wide text-accent"><Handshake className="size-4" />{t("exp_eyebrow")}</p>
-              <h3 className="font-display text-3xl font-bold leading-tight sm:text-4xl">{t("exp_title").replace(/<\/?span>/g, "")}</h3>
-              <p className="mt-4 text-muted-foreground">{t("exp_desc")}</p>
-            </div>
-            <ol className="divide-y divide-border border-y border-border">
-              {range(6).map((n) => <li key={n}><div className="flex gap-5 py-4 transition hover:bg-brand/5"><span className="text-sm tabular-nums text-accent">0{n}</span><p className="leading-relaxed">{t(`exp_s${n}`)}</p></div></li>)}
-            </ol>
-          </div></BlurFade>
         </Section>
 
         {/* SKILLS */}
         <Section id="skills">
           <Eyebrow n="06">{t("skills_eyebrow")}</Eyebrow>
           <Heading text={t("skills_title")} />
-          <BlurFade inView><p className="mt-5 max-w-2xl text-lg text-muted-foreground">{t("skills_desc")}</p></BlurFade>
-          <div className="mt-10 grid gap-5 sm:grid-cols-2">
+          <BlurFade inView><p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">{t("skills_desc")}</p></BlurFade>
+          <div className="mt-6 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
             {[...SKILLS, ["sk_languages", [t("skill_langs")]] as [string, string[]]].map(([k, items], i) => (
-              <BlurFade key={k} inView delay={i * 0.05} className="h-full"><div className="h-full rounded-3xl border border-border bg-background/60 p-6 transition duration-300 hover:-translate-y-1 hover:border-accent/50">
+              <BlurFade key={k} inView delay={i * 0.05} className="h-full"><div className="h-full rounded-3xl border border-border bg-background/60 p-5 transition duration-300 hover:-translate-y-1 hover:border-accent/50">
                 {(() => { const SkillIcon = SKILL_ICONS[k] ?? Target; return <h3 className="flex items-center gap-2 font-semibold"><SkillIcon className="size-5 text-accent" />{t(k)}</h3> })()}
-                <ul className="mt-4 flex flex-wrap gap-2">{items.map((s) => <li key={s} className="rounded-full border border-border bg-surface/70 px-3.5 py-1.5 text-sm transition hover:border-accent/60 hover:text-accent">{s}</li>)}</ul>
+                <ul className="mt-3 flex flex-wrap gap-1.5">{items.map((s) => <li key={s} className="rounded-full border border-border bg-surface/70 px-3 py-1 text-[13px] transition hover:border-accent/60 hover:text-accent">{s}</li>)}</ul>
               </div></BlurFade>
             ))}
           </div>
-        </Section>
-
-        {/* CERTIFICATIONS */}
-        <Section id="certifications" alt>
+          <div id="certifications" className="mt-10 border-t border-border pt-8">
           <Eyebrow n="07">{t("certs_eyebrow")}</Eyebrow>
-          <Heading text={t("certs_title")} />
-          <BlurFade inView><p className="mt-5 max-w-2xl text-lg text-muted-foreground">{t("certs_desc")}</p></BlurFade>
-          <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {CERTS.map((p, i) => <li key={i} className="h-full"><BlurFade inView delay={i * 0.05} className="h-full"><div className="flex h-full items-start gap-4 rounded-3xl border border-border bg-background/60 p-6 transition duration-300 hover:-translate-y-1 hover:border-accent/50">
-              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand/15 text-accent"><Award className="size-6" /></span>
-              <div><h3 className="font-display text-lg font-semibold leading-snug">{t(`cert${i + 1}_title`)}</h3><p className="mt-1 text-sm text-muted-foreground">{p}</p></div>
+          <Heading text={t("certs_title")} className="text-3xl sm:text-4xl" />
+          <BlurFade inView><p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">{t("certs_desc")}</p></BlurFade>
+          <ol className="mt-5 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-5">
+            {CERTS.map((p, i) => <li key={i} className="h-full"><BlurFade inView delay={i * 0.05} className="h-full"><div className="flex h-full items-start gap-3.5 rounded-3xl border border-border bg-background/60 p-5 transition duration-300 hover:-translate-y-1 hover:border-accent/50">
+              <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-brand/15 text-accent"><Award className="size-5" /></span>
+              <div><h3 className="font-display text-base font-semibold leading-snug">{t(`cert${i + 1}_title`)}</h3><p className="mt-1 text-sm text-muted-foreground">{p}</p></div>
             </div></BlurFade></li>)}
           </ol>
+          </div>
         </Section>
 
         {/* TESTIMONIALS */}
@@ -548,16 +531,16 @@ export default function App() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <Heading text={t("tst_title")} />
             <div className="flex gap-2 pb-1">
-              <button type="button" onClick={() => tstShift(-1)} aria-label={t("tst_prev")} className="grid size-11 place-items-center rounded-full border border-accent/50 text-accent transition hover:bg-brand/20">{lang === "ar" ? <ChevronRight className="size-5" /> : <ChevronLeft className="size-5" />}</button>
-              <button type="button" onClick={() => tstShift(1)} aria-label={t("tst_next")} className="grid size-11 place-items-center rounded-full border border-accent/50 text-accent transition hover:bg-brand/20">{lang === "ar" ? <ChevronLeft className="size-5" /> : <ChevronRight className="size-5" />}</button>
+              <button type="button" onClick={() => tstShift(-1)} aria-label={t("tst_prev")} className="grid size-10 place-items-center rounded-full border border-accent/50 text-accent transition hover:bg-brand/20">{lang === "ar" ? <ChevronRight className="size-5" /> : <ChevronLeft className="size-5" />}</button>
+              <button type="button" onClick={() => tstShift(1)} aria-label={t("tst_next")} className="grid size-10 place-items-center rounded-full border border-accent/50 text-accent transition hover:bg-brand/20">{lang === "ar" ? <ChevronLeft className="size-5" /> : <ChevronRight className="size-5" />}</button>
             </div>
           </div>
-          <BlurFade inView><div dir="ltr" className="tst-viewport relative mt-10 overflow-hidden py-1" onPointerDown={tstPointerDown} onPointerMove={tstPointerMove} onPointerUp={tstPointerEnd} onPointerCancel={tstPointerEnd} onClickCapture={(e) => { if (tstSuppressClick.current) { e.preventDefault(); e.stopPropagation(); tstSuppressClick.current = false } }} onDragStart={(e) => e.preventDefault()}>
+          <BlurFade inView><div dir="ltr" className="tst-viewport relative mt-6 overflow-hidden py-1" onPointerDown={tstPointerDown} onPointerMove={tstPointerMove} onPointerUp={tstPointerEnd} onPointerCancel={tstPointerEnd} onClickCapture={(e) => { if (tstSuppressClick.current) { e.preventDefault(); e.stopPropagation(); tstSuppressClick.current = false } }} onDragStart={(e) => e.preventDefault()}>
             <div ref={tstTrack} className="tst-track">
               {[0, 1].map((half) => (
                 <div key={half} aria-hidden={half === 1} className="flex shrink-0 gap-5 pe-5">
                   {range(4).map((n) => (
-                    <figure key={n} dir={lang === "ar" ? "rtl" : "ltr"} className="relative w-[82vw] max-w-[300px] shrink-0 overflow-hidden rounded-3xl border border-accent/40 bg-background/60 p-5 text-start sm:w-[350px]">
+                    <figure key={n} dir={lang === "ar" ? "rtl" : "ltr"} className="relative w-[82vw] max-w-[290px] shrink-0 overflow-hidden rounded-3xl border border-accent/40 bg-background/60 p-4 text-start sm:w-[330px] sm:max-w-none">
                       <span className="text-[11px] font-semibold uppercase tracking-wider text-accent">{t(`tst${n}_label`)}</span>
                       <blockquote className="mt-2 text-[15px] leading-relaxed">“{t(`tst${n}_q`)}”</blockquote>
                       <figcaption className="mt-3 text-xs text-muted-foreground">{t(`tst${n}_role`)}</figcaption>
@@ -574,24 +557,24 @@ export default function App() {
 
         {/* FAQ + Hairline */}
         <Section id="faq" alt>
-          <div className="grid gap-10 lg:grid-cols-[.85fr_1.15fr]">
-            <div className="lg:sticky lg:top-28 lg:self-start">
+          <div className="grid gap-6 lg:grid-cols-[.85fr_1.15fr] lg:gap-10">
+            <div className="lg:sticky lg:top-24 lg:self-start">
               <Eyebrow n="09">{t("faq_eyebrow")}</Eyebrow>
               <Heading text={t("faq_title")} />
-              <BlurFade inView><p className="mt-5 max-w-md text-lg text-muted-foreground">{t("faq_desc")}</p></BlurFade>
-              <BlurFade inView><DeferredHairline name="Query" label={t("faq_eyebrow")} plate={theme === "dark" ? "#15141a" : "#f1efe9"} className="mt-8 hidden max-w-[320px] lg:block" /></BlurFade>
+              <BlurFade inView><p className="mt-3 max-w-md text-[15px] leading-relaxed text-muted-foreground sm:text-base">{t("faq_desc")}</p></BlurFade>
+              <BlurFade inView><DeferredHairline name="Query" label={t("faq_eyebrow")} plate={theme === "dark" ? "#15141a" : "#f1efe9"} className="mt-5 hidden max-w-[260px] lg:block" /></BlurFade>
             </div>
             <div className="divide-y divide-border border-y border-border">
               {range(4).map((n, i) => {
                 const isOpen = faq === i
                 return <div key={n}><BlurFade inView delay={i * 0.04}>
-                  <h3><button type="button" onClick={() => setFaq(isOpen ? -1 : i)} aria-expanded={isOpen} aria-controls={`faq${n}`} className="flex w-full items-center gap-4 py-6 text-start">
+                  <h3><button type="button" onClick={() => setFaq(isOpen ? -1 : i)} aria-expanded={isOpen} aria-controls={`faq${n}`} className="flex w-full items-center gap-3 py-4 text-start sm:gap-4">
                     <span className="text-sm tabular-nums text-accent">0{n}</span>
-                    <span className="font-display flex-1 text-xl font-semibold sm:text-2xl">{t(`faq${n}_q`)}</span>
+                    <span className="font-display flex-1 text-lg font-semibold sm:text-xl">{t(`faq${n}_q`)}</span>
                     <Plus className={cn("size-6 shrink-0 text-accent transition-transform", isOpen && "rotate-45")} />
                   </button></h3>
                   <div id={`faq${n}`} role="region" inert={!isOpen} className={cn("grid transition-[grid-template-rows] duration-500", isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
-                    <div className="overflow-hidden"><p className="max-w-2xl pb-7 ps-8 sm:ps-10 leading-relaxed text-muted-foreground">{t(`faq${n}_a`)}</p></div>
+                    <div className="overflow-hidden"><p className="max-w-2xl pb-5 ps-8 text-[15px] sm:ps-10 leading-relaxed text-muted-foreground">{t(`faq${n}_a`)}</p></div>
                   </div>
                 </BlurFade></div>
               })}
@@ -601,28 +584,27 @@ export default function App() {
 
         {/* CONTACT + Hairline */}
         <Section id="contact">
-          <div className="relative overflow-hidden rounded-[2rem] border border-border bg-surface/70 px-5 py-12 sm:px-10 sm:py-16">
+          <div className="relative overflow-hidden rounded-[2rem] border border-border bg-surface/70 px-5 py-8 sm:px-8 sm:py-10">
             <div className="pointer-events-none absolute inset-x-0 -top-24 mx-auto size-[420px] rounded-full bg-brand/30 blur-[120px]" />
-            <div className="relative grid items-center gap-10 lg:grid-cols-[1.15fr_.85fr]">
+            <div className="relative grid items-center gap-6 lg:grid-cols-[1.15fr_.85fr] lg:gap-10">
               <div className="text-center lg:text-start">
                 <Eyebrow n="10">{t("contact_eyebrow")}</Eyebrow>
-                <Heading text={t("cta_title")} className="sm:text-6xl" />
-                <BlurFade inView><p className="mx-auto mt-6 max-w-xl text-lg text-muted-foreground lg:mx-0">{t("cta_desc")}</p></BlurFade>
-                <BlurFade inView><a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="mt-8 inline-block transition-transform hover:-translate-y-0.5"><ShimmerButton shimmerColor="#7be3f5" background="linear-gradient(135deg,#25bddc,#0892b1 60%,#067490)" className="h-14 px-10 text-base font-semibold shadow-xl shadow-brand/30">{t("cta_btn")}</ShimmerButton></a></BlurFade>
-                <BlurFade inView><dl className="mx-auto mt-10 grid max-w-xl gap-4 text-start sm:grid-cols-2 lg:mx-0">
-                  {([["c_loc", t("exp_loc1"), MapPin], ["c_email", EMAIL, Mail], ["c_avail", t("hero_badge"), CalendarCheck], ["c_langs", t("skill_langs"), Languages]] as const).map(([k, v, Icon]) => <div key={k} className="rounded-2xl border border-border bg-background/60 p-4 transition hover:border-accent/50"><dt className="flex items-center gap-2 text-xs text-muted-foreground"><Icon className="size-4 text-accent" />{t(k)}</dt><dd className="mt-1 font-medium [overflow-wrap:anywhere] sm:[overflow-wrap:normal]">{v}</dd></div>)}
+                <Heading text={t("cta_title")} className="sm:text-5xl" />
+                <BlurFade inView><p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-muted-foreground sm:text-base lg:mx-0">{t("cta_desc")}</p></BlurFade>
+                <BlurFade inView><a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="mt-6 inline-block transition-transform hover:-translate-y-0.5"><ShimmerButton shimmerColor="#7be3f5" background="linear-gradient(135deg,#25bddc,#0892b1 60%,#067490)" className="h-12 px-8 text-base font-semibold shadow-xl shadow-brand/30">{t("cta_btn")}</ShimmerButton></a></BlurFade>
+                <BlurFade inView><dl className="mx-auto mt-7 grid max-w-xl gap-3 text-start sm:grid-cols-2 lg:mx-0">
+                  {([["c_loc", t("exp_loc1"), MapPin], ["c_email", EMAIL, Mail], ["c_avail", t("hero_badge"), CalendarCheck], ["c_langs", t("skill_langs"), Languages]] as const).map(([k, v, Icon]) => <div key={k} className="rounded-2xl border border-border bg-background/60 p-3.5 transition hover:border-accent/50"><dt className="flex items-center gap-2 text-xs text-muted-foreground"><Icon className="size-4 text-accent" />{t(k)}</dt><dd className="mt-1 font-medium [overflow-wrap:anywhere] sm:[overflow-wrap:normal]">{v}</dd></div>)}
                 </dl></BlurFade>
               </div>
-              <BlurFade inView><DeferredHairline name="Router" label={t("contact_eyebrow")} plate={theme === "dark" ? "#15141a" : "#f1efe9"} className="mx-auto hidden w-full max-w-[360px] lg:block" /></BlurFade>
+              <BlurFade inView><DeferredHairline name="Router" label={t("contact_eyebrow")} plate={theme === "dark" ? "#15141a" : "#f1efe9"} className="mx-auto hidden w-full max-w-[300px] lg:block" /></BlurFade>
             </div>
             <BorderBeam size={260} duration={12} colorFrom="#3cc1da" colorTo="#0892b1" />
           </div>
-          <DeferredHairline name="Terrain" label="" plate={plate} className="mx-auto mt-10 hidden max-w-[280px] opacity-80 lg:block" />
         </Section>
       </main>
 
-      <footer className="border-t border-border py-10">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-5 text-sm text-muted-foreground sm:px-8">
+      <footer className="border-t border-border py-6">
+        <div className="mx-auto flex max-w-[1200px] flex-col gap-4 px-5 text-sm text-muted-foreground sm:px-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <a href="#hero" className="font-display text-lg font-extrabold text-foreground">NEDL<span className="text-accent">SALAH</span></a>
             <p>{t("footer_copy")}</p>
