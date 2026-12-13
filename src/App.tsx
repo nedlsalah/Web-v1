@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react"
 import { MotionConfig } from "motion/react"
 import {
-  ArrowUpRight, Award, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, Ear, Globe, Handshake,
-  Layers, Mail, MapPin, Megaphone, Menu, MonitorSmartphone, Moon, MousePointerClick, Palette, Plus,
-  Route, SearchCheck, Sparkles, Sun, Target, Video, X,
+  ArrowUpRight, Award, CalendarCheck, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, Clapperboard,
+  CodeXml, Ear, Handshake, Languages, Layers, Mail, MapPin, Megaphone, Menu, MonitorSmartphone, Moon,
+  MousePointerClick, Palette, PenTool, Plus, Route, SearchCheck, Sun, Target, TrendingUp, Video, X,
 } from "lucide-react"
 import dict from "@/data/i18n.json"
 import { cn } from "@/lib/utils"
@@ -49,6 +49,9 @@ const SKILLS: [string, string[]][] = [
   ["sk_content", ["Motion Graphics", "CapCut"]],
 ]
 const CERTS = ["Google", "Udacity", "OpenClassrooms", "Coursera", "Microsoft"]
+const SKILL_ICONS: Record<string, typeof TrendingUp> = {
+  sk_marketing: TrendingUp, sk_web: CodeXml, sk_design: PenTool, sk_content: Clapperboard, sk_languages: Languages,
+}
 const WHY_ICONS = [Ear, SearchCheck, Layers, Target]
 const SVC_ICONS = [Megaphone, Palette, Video, MousePointerClick, MonitorSmartphone, Camera]
 const range = (n: number) => Array.from({ length: n }, (_, i) => i + 1)
@@ -362,7 +365,7 @@ export default function App() {
           <div className="mq-track" style={{ "--mq-duration": "22s" } as CSSProperties}>
             {[0, 1].map((half) => (
               <div key={half} className="mq-half gap-10 pe-10">
-                {range(7).map((n) => <span key={n} className="font-display flex items-center gap-10 text-2xl font-bold text-foreground/70 sm:text-3xl">{t(`marq${n}`)}<Sparkles className="size-5 shrink-0 text-accent" /></span>)}
+                {range(7).map((n) => <span key={n} className="font-display flex items-center gap-10 text-2xl font-bold text-foreground/70 sm:text-3xl">{t(`marq${n}`)}<span aria-hidden="true" className="size-2 shrink-0 rotate-45 bg-accent" /></span>)}
               </div>
             ))}
           </div>
@@ -513,7 +516,7 @@ export default function App() {
           <div className="mt-10 grid gap-5 sm:grid-cols-2">
             {[...SKILLS, ["sk_languages", [t("skill_langs")]] as [string, string[]]].map(([k, items], i) => (
               <BlurFade key={k} inView delay={i * 0.05} className="h-full"><div className="h-full rounded-3xl border border-border bg-background/60 p-6 transition duration-300 hover:-translate-y-1 hover:border-accent/50">
-                <h3 className="flex items-center gap-2 font-semibold">{k === "sk_languages" ? <Globe className="size-5 text-accent" /> : <Sparkles className="size-5 text-accent" />}{t(k)}</h3>
+                {(() => { const SkillIcon = SKILL_ICONS[k] ?? Target; return <h3 className="flex items-center gap-2 font-semibold"><SkillIcon className="size-5 text-accent" />{t(k)}</h3> })()}
                 <ul className="mt-4 flex flex-wrap gap-2">{items.map((s) => <li key={s} className="rounded-full border border-border bg-surface/70 px-3.5 py-1.5 text-sm transition hover:border-accent/60 hover:text-accent">{s}</li>)}</ul>
               </div></BlurFade>
             ))}
@@ -601,7 +604,7 @@ export default function App() {
                 <BlurFade inView><p className="mx-auto mt-6 max-w-xl text-lg text-muted-foreground lg:mx-0">{t("cta_desc")}</p></BlurFade>
                 <BlurFade inView><a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="mt-8 inline-block transition-transform hover:-translate-y-0.5"><ShimmerButton shimmerColor="#7be3f5" background="linear-gradient(135deg,#25bddc,#0892b1 60%,#067490)" className="h-14 px-10 text-base font-semibold shadow-xl shadow-brand/30">{t("cta_btn")}</ShimmerButton></a></BlurFade>
                 <BlurFade inView><dl className="mx-auto mt-10 grid max-w-xl gap-4 text-start sm:grid-cols-2 lg:mx-0">
-                  {([["c_loc", t("exp_loc1"), MapPin], ["c_email", EMAIL, Mail], ["c_avail", t("hero_badge"), Sparkles], ["c_langs", t("skill_langs"), Globe]] as const).map(([k, v, Icon]) => <div key={k} className="rounded-2xl border border-border bg-background/60 p-4 transition hover:border-accent/50"><dt className="flex items-center gap-2 text-xs text-muted-foreground"><Icon className="size-4 text-accent" />{t(k)}</dt><dd className="mt-1 font-medium [overflow-wrap:anywhere] sm:[overflow-wrap:normal]">{v}</dd></div>)}
+                  {([["c_loc", t("exp_loc1"), MapPin], ["c_email", EMAIL, Mail], ["c_avail", t("hero_badge"), CalendarCheck], ["c_langs", t("skill_langs"), Languages]] as const).map(([k, v, Icon]) => <div key={k} className="rounded-2xl border border-border bg-background/60 p-4 transition hover:border-accent/50"><dt className="flex items-center gap-2 text-xs text-muted-foreground"><Icon className="size-4 text-accent" />{t(k)}</dt><dd className="mt-1 font-medium [overflow-wrap:anywhere] sm:[overflow-wrap:normal]">{v}</dd></div>)}
                 </dl></BlurFade>
               </div>
               <BlurFade inView><DeferredHairline name="Router" label={t("contact_eyebrow")} plate={theme === "dark" ? "#15141a" : "#f1efe9"} className="mx-auto hidden w-full max-w-[360px] lg:block" /></BlurFade>
