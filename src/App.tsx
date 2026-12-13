@@ -42,7 +42,7 @@ const SKILLS: [string, string[]][] = [
   ["sk_marketing", ["Meta Ads", "Google Ads", "SEO", "Google Analytics"]],
   ["sk_web", ["WordPress", "WooCommerce", "HTML", "CSS", "Responsive Design"]],
   ["sk_design", ["Adobe Photoshop", "Adobe Illustrator", "Adobe Lightroom", "Canva"]],
-  ["sk_content", ["After Effects", "Premiere Pro", "CapCut", "Motion Graphics"]],
+  ["sk_content", ["Motion Graphics", "CapCut"]],
 ]
 const CERTS = ["Google", "Udacity", "OpenClassrooms", "Coursera", "Microsoft"]
 const range = (n: number) => Array.from({ length: n }, (_, i) => i + 1)
