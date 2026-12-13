@@ -8,4 +8,17 @@ export default defineConfig({
   base: "/Web-v1/",
   plugins: [react(), tailwindcss()],
   resolve: { alias: { "@": path.resolve(__dirname, "./src") } },
+  build: {
+    modulePreload: false,
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: "hairline", test: /@lucasmarkes[\\/]hairline/ },
+            { name: "three", test: /node_modules[\\/]three[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
 })

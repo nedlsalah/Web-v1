@@ -31,7 +31,7 @@
 }
 
 html{scroll-behavior:smooth;scroll-padding-top:5rem}
-body{background:var(--background);color:var(--foreground);font-family:var(--font-sans);-webkit-font-smoothing:antialiased}
+html,body{overflow-x:clip}img{max-width:100%}body{background:var(--background);color:var(--foreground);font-family:var(--font-sans);-webkit-font-smoothing:antialiased}
 [dir=rtl] body{font-family:"IBM Plex Sans Arabic","Geist",system-ui,sans-serif}
 ::selection{background:var(--brand);color:#fff}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:.5rem}
