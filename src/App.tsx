@@ -105,11 +105,17 @@ function Hero3D({ theme }: { theme: "dark" | "light" }) {
         const THREE = await import("three")
         if (disposed || !mount.current) return
         const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
+        renderer.setClearColor(0x000000, 0)
         renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 640 ? 1.25 : 1.5))
+        renderer.domElement.style.display = "block"
+        renderer.domElement.style.overflow = "visible"
         el.appendChild(renderer.domElement)
         const scene = new THREE.Scene()
         const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100)
-        camera.position.z = 6.2
+        // Ring radius 2.35 + float 0.16 must stay inside the frustum with
+        // padding: at z=7.8 the visible half-height is ~3.0 (was 2.38 at
+        // z=6.2, which clipped the ring/glow at the canvas edges).
+        camera.position.z = 7.8
         const group = new THREE.Group()
         scene.add(group)
         const core = new THREE.Mesh(
@@ -175,9 +181,9 @@ function Hero3D({ theme }: { theme: "dark" | "light" }) {
     return () => { disposed = true; cleanup(); clearTimeout(timer); if (idle && "cancelIdleCallback" in window) cancelIdleCallback(idle) }
   }, [theme])
   return (
-    <div ref={mount} aria-hidden="true" className="relative mx-auto grid aspect-square w-full max-w-[250px] place-items-center sm:max-w-[340px] lg:max-w-[440px]">
-      <div className="hero-orb absolute size-[62%] rounded-full" />
-      <div className="pointer-events-none absolute inset-0 rounded-full bg-brand/25 blur-[90px]" />
+    <div ref={mount} aria-hidden="true" className="relative mx-auto grid aspect-square w-full max-w-[250px] place-items-center overflow-visible sm:max-w-[380px] lg:max-w-[490px] [&>canvas]:relative [&>canvas]:overflow-visible">
+      <div className="hero-orb absolute size-[52%] rounded-full" />
+      <div className="pointer-events-none absolute inset-[14%] rounded-full bg-brand/25 blur-[70px]" />
     </div>
   )
 }
@@ -326,7 +332,7 @@ export default function App() {
 
       <main id="main">
         {/* HERO — split, one glowing 3D object, no logo/collage */}
-        <section id="hero" className="relative flex min-h-svh flex-col justify-center overflow-hidden pb-8 pt-24 sm:pb-10 sm:pt-28">
+        <section id="hero" className="relative flex min-h-svh flex-col justify-center overflow-x-clip pb-8 pt-24 sm:pb-10 sm:pt-28">
           <div className="pointer-events-none absolute -top-48 end-0 size-[560px] rounded-full bg-brand/15 blur-[150px]" />
           <div className="relative mx-auto grid w-full max-w-[1200px] items-center gap-4 px-5 sm:gap-6 sm:px-8 lg:grid-cols-[1.15fr_.85fr]">
             <div className="text-center lg:text-start">
