@@ -48,12 +48,20 @@ const WHY_ICONS = [Ear, SearchCheck, Layers, Target]
 const SVC_ICONS = [Megaphone, Palette, Video, MousePointerClick, MonitorSmartphone, Camera]
 const range = (n: number) => Array.from({ length: n }, (_, i) => i + 1)
 
+/* Lightweight scroll reveal: plain div + one IntersectionObserver (in App).
+   Hidden state only applies under html.rv-on, which JS adds after mount —
+   no JS / no observer / fx-off => content simply visible.
+   No prefers-reduced-motion gate (owner requirement, same as marquee):
+   owner's Windows Chrome reports reduced-motion and must still see it. */
+function R({ children, className, d = 0 }: { children: ReactNode; className?: string; d?: number }) {
+  return <div className={cn("rv", className)} style={d ? { transitionDelay: `${d}ms` } : undefined}>{children}</div>
+}
 function Eyebrow({ n, children }: { n: string; children: ReactNode }) {
-  return <div><p className="mb-1.5 flex items-center gap-2.5 text-[13px] sm:text-sm font-medium tracking-wide text-accent"><span className="tabular-nums opacity-70">{n}</span><span className="h-px w-8 bg-accent/50" />{children}</p></div>
+  return <div className="rv"><p className="mb-1.5 flex items-center gap-2.5 text-[13px] sm:text-sm font-medium tracking-wide text-accent"><span className="tabular-nums opacity-70">{n}</span><span className="h-px w-8 bg-accent/50" />{children}</p></div>
 }
 function Heading({ text, className }: { text: string; className?: string }) {
   const [a, ...rest] = text.split(/<span>|<\/span>/).filter(Boolean)
-  return <div><h2 className={cn("font-display text-[1.75rem] font-bold leading-[1.05] sm:text-4xl", className)}>{a}<span className="text-accent">{rest.join("")}</span></h2></div>
+  return <div className="rv" style={{ transitionDelay: "60ms" }}><h2 className={cn("font-display text-[1.75rem] font-bold leading-[1.05] sm:text-4xl", className)}>{a}<span className="text-accent">{rest.join("")}</span></h2></div>
 }
 const Section = ({ id, alt, children }: { id: string; alt?: boolean; children: ReactNode }) => (
   <section id={id} className={cn("relative overflow-hidden py-8 sm:py-10 lg:py-11", alt && "bg-surface/60")}><div className="relative mx-auto w-full max-w-[1200px] px-5 sm:px-8">{children}</div></section>
@@ -126,6 +134,19 @@ export default function App() {
     NAV.forEach(([id]) => { const el = document.getElementById(id); if (el) io.observe(el) })
     return () => io.disconnect()
   }, [])
+
+  /* Scroll blur-up reveal, once per element. No reduced-motion gate
+     (owner requirement, same as marquee/testimonials). */
+  useEffect(() => {
+    if (!("IntersectionObserver" in window)) return
+    document.documentElement.classList.add("rv-on")
+    const io = new IntersectionObserver(
+      (es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("rv-in"); io.unobserve(e.target) } }),
+      { threshold: 0.12, rootMargin: "0px 0px -8% 0px" },
+    )
+    document.querySelectorAll(".rv:not(.rv-in)").forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  }, [filter])
 
   const tstTrack = useRef<HTMLDivElement>(null)
   const tstOffset = useRef(0)
@@ -209,7 +230,7 @@ export default function App() {
     const i = n - 1
     const isOpen = open === i
     const Icon = SVC_ICONS[i]
-    return <li key={n} className="border-b border-border">
+    return <li key={n} className="rv border-b border-border" style={{ transitionDelay: `${i * 50}ms` }}>
       <h3><button type="button" onClick={() => setOpen(isOpen ? -1 : i)} aria-expanded={isOpen} aria-controls={`svc${n}`} className="flex w-full items-center gap-3 py-3 text-start">
         <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl transition", isOpen ? "bg-brand text-white" : "bg-brand/15 text-accent")}><Icon className="size-5" /></span>
         <span className="font-display flex-1 text-base font-semibold sm:text-lg">{t(`svc${n}_title`)}</span>
@@ -227,7 +248,7 @@ export default function App() {
   const faqItem = (n: number) => {
     const i = n - 1
     const isOpen = faq === i
-    return <div key={n} className="border-b border-border">
+    return <div key={n} className="rv border-b border-border" style={{ transitionDelay: `${i * 50}ms` }}>
       <h3><button type="button" onClick={() => setFaq(isOpen ? -1 : i)} aria-expanded={isOpen} aria-controls={`faq${n}`} className="flex w-full items-center gap-3 py-3 text-start">
         <span className="text-sm tabular-nums text-accent">0{n}</span>
         <span className="font-display flex-1 text-base font-semibold sm:text-lg">{t(`faq${n}_q`)}</span>
@@ -275,35 +296,35 @@ export default function App() {
           <div className="hero-glow pointer-events-none absolute -top-48 end-0 size-[560px] rounded-full" />
           <div className="relative mx-auto grid w-full max-w-[1200px] items-center gap-2 px-5 sm:gap-4 sm:px-8 lg:grid-cols-[1.15fr_.85fr]">
             <div className="text-center lg:text-start">
-              <div>
+              <div className="hero-rv">
                 <div className="relative mb-4 inline-flex items-center gap-2 rounded-full border border-border bg-surface/70 px-4 py-1.5 text-sm">
                   <span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-70" /><span className="relative inline-flex size-2 rounded-full bg-accent" /></span>
                   <span>{t("hero_badge")}</span>
                 </div>
               </div>
-              <h1 key={lang} className="font-display text-[clamp(2.2rem,min(9vw,11vh),4.9rem)] font-extrabold leading-[0.95] tracking-[-0.03em]">
+              <h1 key={lang} style={{ "--d": "80ms" } as CSSProperties} className="hero-rv font-display text-[clamp(2.2rem,min(9vw,11vh),4.9rem)] font-extrabold leading-[0.95] tracking-[-0.03em]">
                 <span className="inline">{t("hero_h1").split(" ").slice(0, -1).join(" ") + " "}</span>
                 <span className="inline text-accent">{t("hero_h1").split(" ").slice(-1)[0]}</span>
               </h1>
-              <div>
+              <div className="hero-rv" style={{ "--d": "160ms" } as CSSProperties}>
                 <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-muted-foreground sm:text-base lg:mx-0">{t("hero_lead1")}<br />{t("hero_lead2")}</p>
               </div>
-              <div>
+              <div className="hero-rv" style={{ "--d": "240ms" } as CSSProperties}>
                 <div className="mt-5 flex flex-wrap items-center justify-center gap-3 sm:gap-4 lg:justify-start">
                   <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="transition-transform hover:-translate-y-0.5"><span className="inline-flex items-center justify-center rounded-full bg-gradient-to-br from-[#25bddc] via-[#0892b1] to-[#067490] text-white h-13 px-8 text-sm font-semibold shadow-xl shadow-brand/30 ">{t("hero_cta_services")}<ArrowUpRight className="ms-2 size-4 flip" />{ext}</span></a>
                   <a href="#work" className="group inline-flex items-center gap-1.5 text-sm font-semibold hover:text-accent">{t("hero_cta_contact")}<ArrowUpRight className="size-4 flip transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" /></a>
                 </div>
               </div>
-              <div>
+              <div className="hero-rv" style={{ "--d": "320ms" } as CSSProperties}>
                 <ul className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm font-medium text-muted-foreground lg:justify-start">
                   {["trust1", "trust2", "trust3", "trust4"].map((k, i) => <li key={k} className="flex items-center gap-3">{i > 0 && <span className="size-1 rounded-full bg-accent" aria-hidden="true" />}{t(k)}</li>)}
                 </ul>
               </div>
             </div>
-            <div><HeroOrb /></div>
+            <div className="hero-rv" style={{ "--d": "200ms" } as CSSProperties}><HeroOrb /></div>
           </div>
           <div className="relative mt-2 flex justify-center">
-            <a href="#why" aria-label={t("cur_explore")} className="inline-grid size-9 place-items-center rounded-full border border-border text-accent transition hover:bg-brand/15"><ChevronDown className="size-5 animate-bounce motion-reduce:animate-none" /></a>
+            <a href="#why" aria-label={t("cur_explore")} className="inline-grid size-9 place-items-center rounded-full border border-border text-accent transition hover:bg-brand/15"><ChevronDown className="size-5 animate-bounce" /></a>
           </div>
         </section>
         <div dir="ltr" className="mq-viewport border-y border-border bg-surface/50 py-2.5" aria-hidden="true">
@@ -320,16 +341,16 @@ export default function App() {
         <Section id="why">
           <Eyebrow n="01">{t("why_eyebrow")}</Eyebrow>
           <Heading text={t("why_title")} />
-          <div><p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">{t("why_desc")}</p></div>
+          <R d={120}><p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">{t("why_desc")}</p></R>
           <ul className="mt-5 grid auto-rows-fr grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             {range(4).map((n, i) => {
               const Icon = WHY_ICONS[i]
               return <li key={n} className="h-full">
-                <div className="h-full"><div className="h-full rounded-3xl transition-transform duration-300 hover:-translate-y-1 overflow-hidden border border-border bg-surface/60 hover:border-accent/50"><div className="flex h-full flex-col p-3.5 sm:p-4">
+                <R className="h-full" d={i * 70}><div className="h-full rounded-3xl transition-transform duration-300 hover:-translate-y-1 overflow-hidden border border-border bg-surface/60 hover:border-accent/50"><div className="flex h-full flex-col p-3.5 sm:p-4">
                   <span className="grid size-9 place-items-center rounded-xl bg-brand/15 text-accent"><Icon className="size-5" /></span>
                   <h3 className="font-display mt-2.5 text-base font-semibold leading-snug sm:mt-3.5 sm:text-xl">{t(`why${n}_title`)}</h3>
                   <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground sm:mt-2 sm:text-sm">{t(`why${n}_desc`)}</p>
-                </div></div></div>
+                </div></div></R>
               </li>
             })}
           </ul>
@@ -341,12 +362,12 @@ export default function App() {
             <div>
               <Eyebrow n="02">{t("svc_eyebrow")}</Eyebrow>
               <Heading text={t("svc_title")} />
-              <div><p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted-foreground">{t("svc_desc")}</p></div>
+              <R d={120}><p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted-foreground">{t("svc_desc")}</p></R>
             </div>
-            <div><div className="flex flex-wrap items-center gap-3 pb-0.5">
+            <R d={160}><div className="flex flex-wrap items-center gap-3 pb-0.5">
               <p className="max-w-xs text-sm text-muted-foreground">{t("svc_cta")}</p>
               <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className={cn(btn, "bg-brand text-white hover:opacity-90")}>{t("cta_whatsapp")}<ArrowUpRight className="size-4 flip" />{ext}</a>
-            </div></div>
+            </div></R>
           </div>
           <div className="mt-5 grid items-start border-t border-border lg:grid-cols-2 lg:gap-x-10">
             {[range(3), [4, 5, 6]].map((col, ci) => <ol key={ci}>{col.map(svcItem)}</ol>)}
@@ -357,14 +378,14 @@ export default function App() {
         <Section id="work">
           <Eyebrow n="03">{t("work_eyebrow")}</Eyebrow>
           <Heading text={t("work_title")} />
-          <div><p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">{t("work_desc")}</p></div>
-          <div role="group" aria-label={t("aria_filter")} className="mt-4 flex flex-wrap gap-2">
+          <R d={120}><p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">{t("work_desc")}</p></R>
+          <div role="group" aria-label={t("aria_filter")} className="rv mt-4 flex flex-wrap gap-2" style={{ transitionDelay: "140ms" }}>
             {FILTERS.map(([f, k]) => <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={cn("rounded-full border px-4 py-2 text-sm font-medium transition hover:-translate-y-0.5", filter === f ? "border-transparent bg-brand text-white" : "border-border hover:bg-brand/15")}>{t(k)}</button>)}
           </div>
           <div key={filter} className="-mx-5 mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:auto-rows-fr sm:snap-none sm:overflow-visible sm:px-0 sm:pb-0 sm:grid-cols-2 lg:grid-cols-4">
-            {shown.map((w) => {
+            {shown.map((w, wi) => {
               const title = "name" in w ? w.name : t(w.ti)
-              return <div key={w.id} className="h-full w-[78%] shrink-0 snap-start sm:w-auto sm:shrink">
+              return <div key={w.id} className="rv h-full w-[78%] shrink-0 snap-start sm:w-auto sm:shrink" style={{ transitionDelay: `${(wi % 4) * 70}ms` }}>
                 <a href={w.url} target="_blank" rel="noopener noreferrer" className="group block h-full">
                   <div className="flex h-full flex-col rounded-3xl transition-transform duration-300 hover:-translate-y-1 overflow-hidden border border-border bg-surface/60 hover:border-accent/50">
                     <div className="overflow-hidden rounded-t-3xl"><img src={`${import.meta.env.BASE_URL}img/work/${w.img}`} alt="" loading="lazy" decoding="async" fetchPriority="low" sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 78vw" width={1280} height={800} className="aspect-[16/9] w-full object-cover transition duration-300 group-hover:scale-105" /></div>
@@ -378,23 +399,23 @@ export default function App() {
               </div>
             })}
           </div>
-          <div><div className="mt-3.5 flex flex-wrap items-center gap-3">
+          <R><div className="mt-3.5 flex flex-wrap items-center gap-3">
             <p className="font-display text-base font-semibold">{t("work_cta")}</p>
             <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className={cn(btn, "bg-brand text-white hover:opacity-90")}>{t("cta_whatsapp")}<ArrowUpRight className="size-4 flip" />{ext}</a>
-          </div></div>
+          </div></R>
         </Section>
 
         {/* ABOUT — logo clean, no icon over it */}
         <Section id="about" alt>
           <div className="grid items-center gap-5 lg:grid-cols-[.75fr_1.25fr] lg:gap-8">
-            <div><div className="relative overflow-hidden rounded-3xl border border-border bg-[#100f14] transition-transform duration-300 hover:scale-[1.01]">
+            <R><div className="relative overflow-hidden rounded-3xl border border-border bg-[#100f14] transition-transform duration-300 hover:scale-[1.01]">
               <picture><source type="image/webp" srcSet={`${import.meta.env.BASE_URL}img/me-640.webp 640w, ${import.meta.env.BASE_URL}img/me-1100.webp 1100w`} sizes="(min-width:1024px) 34vw, 100vw" /><img src={`${import.meta.env.BASE_URL}img/me.jpg`} alt={t("about_alt")} loading="lazy" decoding="async" fetchPriority="low" width={1100} height={1100} className="aspect-[16/10] w-full object-contain" /></picture>
-            </div></div>
+            </div></R>
             <div>
               <Eyebrow n="04">{t("about_eyebrow")}</Eyebrow>
               <Heading text={t("about_title")} />
-              <div><p className="mt-3 text-base leading-relaxed sm:text-lg">{t("about_p1")}</p></div>
-              <div><p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{t("about_p2")}</p></div>
+              <R d={120}><p className="mt-3 text-base leading-relaxed sm:text-lg">{t("about_p1")}</p></R>
+              <R d={180}><p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{t("about_p2")}</p></R>
             </div>
           </div>
         </Section>
@@ -404,15 +425,15 @@ export default function App() {
           <Eyebrow n="05">{t("proc_eyebrow")}</Eyebrow>
           <div className="flex flex-wrap items-end gap-x-8 gap-y-1">
             <Heading text={t("proc_title")} />
-            <div><p className="pb-0.5 text-[15px] leading-relaxed text-muted-foreground">{t("proc_desc")}</p></div>
+            <R d={120}><p className="pb-0.5 text-[15px] leading-relaxed text-muted-foreground">{t("proc_desc")}</p></R>
           </div>
           <ol className="relative mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             <span aria-hidden="true" className="route-line absolute inset-x-6 top-7 hidden lg:block" />
-            {range(4).map((n) => <li key={n} className="relative h-full"><div className="h-full"><div className="h-full rounded-3xl border border-border bg-background/60 p-4 transition duration-300 hover:-translate-y-1 hover:border-accent/50">
+            {range(4).map((n) => <li key={n} className="relative h-full"><R className="h-full" d={(n - 1) * 70}><div className="h-full rounded-3xl border border-border bg-background/60 p-4 transition duration-300 hover:-translate-y-1 hover:border-accent/50">
               <span className="relative z-10 grid size-9 place-items-center rounded-full bg-brand font-display text-lg font-bold text-white shadow-lg shadow-brand/40">{n}</span>
               <h3 className="font-display mt-2.5 text-lg font-semibold">{t(`proc${n}_title`)}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{t(`proc${n}_desc`)}</p>
-            </div></div></li>)}
+            </div></R></li>)}
           </ol>
         </Section>
 
@@ -421,17 +442,17 @@ export default function App() {
           <Eyebrow n="06">{t("skills_eyebrow")}</Eyebrow>
           <div className="flex flex-wrap items-end gap-x-8 gap-y-1">
             <Heading text={t("skills_title")} />
-            <div><p className="pb-0.5 text-[15px] leading-relaxed text-muted-foreground">{t("skills_desc")}</p></div>
+            <R d={120}><p className="pb-0.5 text-[15px] leading-relaxed text-muted-foreground">{t("skills_desc")}</p></R>
           </div>
           <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {[...SKILLS, ["sk_languages", [t("skill_langs")]] as [string, string[]]].map(([k, items]) => (
-              <div className="h-full"><div className="h-full rounded-3xl border border-border bg-background/60 p-4 transition duration-300 hover:-translate-y-1 hover:border-accent/50">
+            {[...SKILLS, ["sk_languages", [t("skill_langs")]] as [string, string[]]].map(([k, items], si) => (
+              <R className="h-full" d={si * 60}><div className="h-full rounded-3xl border border-border bg-background/60 p-4 transition duration-300 hover:-translate-y-1 hover:border-accent/50">
                 {(() => { const SkillIcon = SKILL_ICONS[k] ?? Target; return <h3 className="flex items-center gap-2 font-semibold"><SkillIcon className="size-5 text-accent" />{t(k)}</h3> })()}
                 <ul className="mt-2.5 flex flex-wrap gap-1.5">{items.map((s) => <li key={s} className="rounded-full border border-border bg-surface/70 px-3 py-1 text-[13px] transition hover:border-accent/60 hover:text-accent">{s}</li>)}</ul>
-              </div></div>
+              </div></R>
             ))}
           </div>
-          <div id="certifications" className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border pt-4">
+          <div id="certifications" className="rv mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border pt-4">
             <h3 className="flex items-center gap-2 text-sm font-semibold"><Award className="size-4 text-accent" />{t("certs_title")}</h3>
             <ul className="flex flex-wrap gap-1.5">
               {CERTS.map((prov, i) => <li key={prov} className="rounded-full border border-border bg-surface/70 px-3 py-1 text-[13px]">{t(`cert${i + 1}_title`)} <span className="text-muted-foreground">· {prov}</span></li>)}
@@ -449,7 +470,7 @@ export default function App() {
               <button type="button" onClick={() => tstShift(1)} aria-label={t("tst_next")} className="grid size-10 place-items-center rounded-full border border-accent/50 text-accent transition hover:bg-brand/20">{lang === "ar" ? <ChevronLeft className="size-5" /> : <ChevronRight className="size-5" />}</button>
             </div>
           </div>
-          <div><div dir="ltr" className="tst-viewport relative mt-4 overflow-hidden py-1" onPointerDown={tstPointerDown} onPointerMove={tstPointerMove} onPointerUp={tstPointerEnd} onPointerCancel={tstPointerEnd} onClickCapture={(e) => { if (tstSuppressClick.current) { e.preventDefault(); e.stopPropagation(); tstSuppressClick.current = false } }} onDragStart={(e) => e.preventDefault()}>
+          <R><div dir="ltr" className="tst-viewport relative mt-4 overflow-hidden py-1" onPointerDown={tstPointerDown} onPointerMove={tstPointerMove} onPointerUp={tstPointerEnd} onPointerCancel={tstPointerEnd} onClickCapture={(e) => { if (tstSuppressClick.current) { e.preventDefault(); e.stopPropagation(); tstSuppressClick.current = false } }} onDragStart={(e) => e.preventDefault()}>
             <div ref={tstTrack} className="tst-track">
               {[0, 1].map((half) => (
                 <div key={half} aria-hidden={half === 1} className="flex shrink-0 gap-4 pe-4">
@@ -465,7 +486,7 @@ export default function App() {
             </div>
             <div className="pointer-events-none absolute inset-y-0 left-0 w-14 bg-gradient-to-r from-background to-transparent" />
             <div className="pointer-events-none absolute inset-y-0 right-0 w-14 bg-gradient-to-l from-background to-transparent" />
-          </div></div>
+          </div></R>
         </Section>
 
         {/* FAQ — compact header + two-column accordion */}
@@ -473,7 +494,7 @@ export default function App() {
           <Eyebrow n="08">{t("faq_eyebrow")}</Eyebrow>
           <div className="flex flex-wrap items-end gap-x-8 gap-y-1">
             <Heading text={t("faq_title")} />
-            <div><p className="pb-0.5 text-[15px] leading-relaxed text-muted-foreground">{t("faq_desc")}</p></div>
+            <R d={120}><p className="pb-0.5 text-[15px] leading-relaxed text-muted-foreground">{t("faq_desc")}</p></R>
           </div>
           <div className="mt-5 grid items-start border-t border-border lg:grid-cols-2 lg:gap-x-10">
             {[range(2), [3, 4]].map((col, ci) => <div key={ci}>{col.map(faqItem)}</div>)}
@@ -488,12 +509,12 @@ export default function App() {
               <div className="text-center lg:text-start">
                 <Eyebrow n="09">{t("contact_eyebrow")}</Eyebrow>
                 <Heading text={t("cta_title")} />
-                <div><p className="mx-auto mt-2.5 max-w-xl text-[15px] leading-relaxed text-muted-foreground lg:mx-0">{t("cta_desc")}</p></div>
-                <div><a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block transition-transform hover:-translate-y-0.5"><span className="inline-flex items-center justify-center rounded-full bg-gradient-to-br from-[#25bddc] via-[#0892b1] to-[#067490] text-white h-11 px-7 text-sm font-semibold shadow-xl shadow-brand/30 ">{t("cta_btn")}</span></a></div>
+                <R d={120}><p className="mx-auto mt-2.5 max-w-xl text-[15px] leading-relaxed text-muted-foreground lg:mx-0">{t("cta_desc")}</p></R>
+                <R d={180}><a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block transition-transform hover:-translate-y-0.5"><span className="inline-flex items-center justify-center rounded-full bg-gradient-to-br from-[#25bddc] via-[#0892b1] to-[#067490] text-white h-11 px-7 text-sm font-semibold shadow-xl shadow-brand/30 ">{t("cta_btn")}</span></a></R>
               </div>
-              <div><dl className="grid gap-2.5 text-start sm:grid-cols-2">
+              <R d={140}><dl className="grid gap-2.5 text-start sm:grid-cols-2">
                 {([["c_loc", t("exp_loc1"), MapPin], ["c_email", EMAIL, Mail], ["c_avail", t("hero_badge"), CalendarCheck], ["c_langs", t("skill_langs"), Languages]] as const).map(([k, v, Icon]) => <div key={k} className="rounded-2xl border border-border bg-background/60 p-3 transition hover:border-accent/50"><dt className="flex items-center gap-2 text-xs text-muted-foreground"><Icon className="size-4 text-accent" />{t(k)}</dt><dd className="mt-0.5 text-sm font-medium [overflow-wrap:anywhere] sm:[overflow-wrap:normal]">{v}</dd></div>)}
-              </dl></div>
+              </dl></R>
             </div>
           </div>
         </Section>

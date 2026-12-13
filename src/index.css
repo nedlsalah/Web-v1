@@ -27,7 +27,7 @@ html,body{overflow-x:clip}img{max-width:100%}body{background:var(--background);c
 [dir=rtl] .font-display{letter-spacing:0}
 [dir=rtl] .flip{transform:scaleX(-1)}
 .no-fx *,.no-fx *::before,.no-fx *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.animate-ping,.animate-bounce{animation:none!important}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}} /* hero ping/bounce + reveal: no reduced-motion gate (owner requirement) */
 
 /* Floating WhatsApp button: pulsing green glow */
 .wa-glow{box-shadow:0 8px 28px rgba(37,211,102,.45)}
@@ -51,3 +51,16 @@ html,body{overflow-x:clip}img{max-width:100%}body{background:var(--background);c
 .hero-ring-2{border-color:rgba(123,227,245,.3);transform:rotate(24deg) scaleY(.42);animation-delay:-2.5s}
 @keyframes orb-float{0%,100%{translate:0 0}50%{translate:0 -12px}}
 .route-line{height:2px;background:repeating-linear-gradient(90deg,var(--accent) 0 10px,transparent 10px 20px);opacity:.45}
+
+/* Scroll blur-up reveal (v17): tiny, library-free. Hidden state exists only
+   under html.rv-on (added by JS when IntersectionObserver is available);
+   .rv-in is added once on first intersection.
+   No JS / observer failure / fx-off => content is simply visible.
+   No prefers-reduced-motion gate (owner requirement, same as marquee). */
+.rv-on .rv{opacity:0;transform:translateY(18px);filter:blur(6px);transition:opacity .5s cubic-bezier(.22,1,.36,1),transform .5s cubic-bezier(.22,1,.36,1),filter .5s cubic-bezier(.22,1,.36,1)}
+.rv-on .rv.rv-in{opacity:1;transform:none;filter:none}
+.no-fx .rv{opacity:1!important;transform:none!important;filter:none!important}
+/* Hero load-in stagger: pure CSS, runs at first paint, no JS/flash */
+.hero-rv{animation:hero-rv .6s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--d,0ms)}
+@keyframes hero-rv{from{opacity:0;transform:translateY(18px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+/* hero-rv: intentionally no prefers-reduced-motion gate (owner requirement) */
