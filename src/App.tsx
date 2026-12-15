@@ -18,12 +18,13 @@ const EMAIL = "nedlsalah@gmail.com"
    Public by design: it only routes mail to that inbox, it is not a secret. */
 const WEB3FORMS_KEY = "4c0ffb45-2512-4bef-ad61-73d131bedf59"
 const WHATSAPP = "https://wa.me/971588546363"
+const wa = (t: (k: string) => string) => `${WHATSAPP}?text=${encodeURIComponent(t("wa_msg"))}`
 const WA_PATH = "M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"
 const BEHANCE = "https://www.behance.net/nedlsalah"
 const PHOTOS = "https://photos.app.goo.gl/fsxX5cDCLViCtxLZ7"
 const VIDEO = "https://photos.app.goo.gl/USEzX2LLwj4FP4Q19"
 
-const NAV = [["services", "nav_services"], ["work", "nav_work"], ["about", "nav_about"], ["skills", "nav_skills"], ["contact", "nav_contact"]] as const
+const NAV = [["work", "nav_work"], ["services", "nav_services"], ["about", "nav_about"], ["skills", "nav_skills"], ["contact", "nav_contact"]] as const
 const WORK = [
   { id: "sanhansoiree", name: "Sanhan Soiree", url: "https://sanhansoiree.com/", cat: "web", img: "sanhansoiree.webp" },
   { id: "avenirenergy", name: "Avenir Energy", url: "https://avenirenergy.me/", cat: "web", img: "avenirenergy.webp" },
@@ -43,7 +44,7 @@ const SKILLS: [string, string[]][] = [
   ["sk_design", ["Adobe Photoshop", "Adobe Illustrator", "Adobe Lightroom", "Canva"]],
   ["sk_content", ["Motion Graphics", "CapCut"]],
 ]
-const CERTS = ["Google", "Udacity", "OpenClassrooms", "Coursera", "Microsoft"]
+const CERTS = ["Google", "Udacity", "OpenClassrooms", "Coursera"]
 const SKILL_ICONS: Record<string, typeof TrendingUp> = {
   sk_marketing: TrendingUp, sk_web: CodeXml, sk_design: PenTool, sk_content: Clapperboard, sk_languages: Languages,
 }
@@ -94,7 +95,7 @@ function ScrollProgress() {
    Honeypot "botcheck" field for spam; native required/type validation. */
 function ContactForm({ t }: { t: (k: string) => string }) {
   const [state, setState] = useState<"idle" | "sending" | "success" | "error">("idle")
-  const field = "w-full rounded-xl border border-border bg-background/60 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 transition focus:border-accent focus:outline-none"
+  const field = "w-full rounded-xl border border-border bg-background/60 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground transition focus:border-accent focus:outline-none"
   const label = "mb-1.5 block text-xs font-medium text-muted-foreground"
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -124,21 +125,21 @@ function ContactForm({ t }: { t: (k: string) => string }) {
       <p className="font-display text-base font-semibold">{t("form_title")}</p>
       <div className="mt-4 grid gap-3.5 sm:grid-cols-2">
         <div>
-          <label htmlFor="cf-name" className={label}>{t("form_name")}</label>
+          <label htmlFor="cf-name" className={label}>{t("form_name")} <span aria-hidden="true" className="text-accent">*</span></label>
           <input id="cf-name" name="name" required autoComplete="name" placeholder={t("form_name_ph")} className={field} />
         </div>
         <div>
-          <label htmlFor="cf-email" className={label}>{t("form_email")}</label>
+          <label htmlFor="cf-email" className={label}>{t("form_email")} <span aria-hidden="true" className="text-accent">*</span></label>
           <input id="cf-email" name="email" type="email" required autoComplete="email" dir="ltr" placeholder={t("form_email_ph")} className={cn(field, "text-start")} />
         </div>
       </div>
       <div className="mt-3.5 grid gap-3.5 sm:grid-cols-2">
         <div>
-          <label htmlFor="cf-phone" className={label}>{t("form_phone")}</label>
+          <label htmlFor="cf-phone" className={label}>{t("form_phone")} <span aria-hidden="true" className="text-accent">*</span></label>
           <input id="cf-phone" name="phone" type="tel" required autoComplete="tel" inputMode="tel" dir="ltr" placeholder={t("form_phone_ph")} className={cn(field, "text-start")} />
         </div>
         <div>
-          <label htmlFor="cf-service" className={label}>{t("form_service")}</label>
+          <label htmlFor="cf-service" className={label}>{t("form_service")} <span aria-hidden="true" className="text-accent">*</span></label>
           <select id="cf-service" name="service" required defaultValue="" className={field}>
             <option value="" disabled>{t("form_service_ph")}</option>
             {range(6).map((n) => <option key={n} value={t(`svc${n}_title`)}>{t(`svc${n}_title`)}</option>)}
@@ -147,7 +148,7 @@ function ContactForm({ t }: { t: (k: string) => string }) {
         </div>
       </div>
       <div className="mt-3.5">
-        <label htmlFor="cf-message" className={label}>{t("form_message")}</label>
+        <label htmlFor="cf-message" className={label}>{t("form_message")} <span aria-hidden="true" className="text-accent">*</span></label>
         <textarea id="cf-message" name="message" required rows={3} placeholder={t("form_message_ph")} className={cn(field, "resize-none")} />
       </div>
       {/* Honeypot: hidden from people, bots fill it and get rejected */}
@@ -155,9 +156,10 @@ function ContactForm({ t }: { t: (k: string) => string }) {
       <button type="submit" disabled={state === "sending"}
         title={state === "sending" ? t("form_sending") : t("form_send")}
         aria-label={state === "sending" ? t("form_sending") : t("form_send")}
-        className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-br from-[#25bddc] via-[#0892b1] to-[#067490] px-7 text-sm font-semibold text-white shadow-xl shadow-brand/30 transition hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-70 sm:w-auto">
+        className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-br from-[#0892b1] via-[#067490] to-[#055a70] px-7 text-sm font-semibold text-white shadow-xl shadow-brand/30 transition hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-70 sm:w-auto">
         {state === "sending" ? t("form_sending") : t("form_send")}<Send aria-hidden="true" className="size-4 flip" />
       </button>
+      <p className="mt-3 text-[13px] leading-relaxed text-muted-foreground">{t("form_note")}</p>
       {state === "success" && <p role="status" className="mt-2.5 flex items-center gap-1.5 text-sm font-medium text-accent"><Check className="size-4 shrink-0" />{t("form_success")}</p>}
       {state === "error" && <p role="alert" className="mt-2.5 text-sm font-medium text-red-400">{t("form_error")}</p>}
     </form>
@@ -214,6 +216,7 @@ export default function App() {
   const tstDrag = useRef<{ id: number; startX: number; startY: number; lastX: number; lastT: number; vel: number; moved: boolean; active: boolean } | null>(null)
   const tstMomentum = useRef(0)
   const tstSuppressClick = useRef(false)
+  const tstPaused = useRef(false)
   useEffect(() => {
     const track = tstTrack.current
     if (!track) return
@@ -231,7 +234,7 @@ export default function App() {
       } else if (Math.abs(tstMomentum.current) > 20) {
         tstOffset.current += tstMomentum.current * dt
         tstMomentum.current *= Math.exp(-2.2 * dt)
-      } else {
+      } else if (!tstPaused.current) {
         tstMomentum.current = 0
         tstOffset.current += 55 * dt
       }
@@ -284,6 +287,8 @@ export default function App() {
   }
 
   const shown = useMemo(() => WORK.filter((w) => filter === "all" || w.cat === filter), [filter])
+  const featured = WORK.slice(0, 3)
+  const gridItems = filter === "all" ? WORK.slice(3) : shown
   const ext = <span className="sr-only">{t("ext_new")}</span>
 
   const svcItem = (n: number) => {
@@ -292,7 +297,7 @@ export default function App() {
     const Icon = SVC_ICONS[i]
     return <li key={n} className="rv border-b border-border" style={{ transitionDelay: `${i * 50}ms` }}>
       <h3><button type="button" onClick={() => setOpen(isOpen ? -1 : i)} aria-expanded={isOpen} aria-controls={`svc${n}`} className="flex w-full items-center gap-3 py-3 text-start">
-        <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl transition", isOpen ? "bg-brand text-white" : "bg-brand/15 text-accent")}><Icon className="size-5" /></span>
+        <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl transition", isOpen ? "bg-[#067490] text-white" : "bg-brand/15 text-accent")}><Icon className="size-5" /></span>
         <span className="font-display flex-1 text-base font-semibold sm:text-lg">{t(`svc${n}_title`)}</span>
         <span className="text-sm tabular-nums text-accent">0{n}</span>
         <Plus className={cn("size-5 shrink-0 text-accent transition-transform", isOpen && "rotate-45")} />
@@ -327,19 +332,19 @@ export default function App() {
       <ScrollProgress />
 
       <header className="fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3">
-        <div className="flex h-14 w-full max-w-[1120px] items-center justify-between gap-2 rounded-full border border-border bg-background/95 px-3 sm:gap-4 sm:px-5 shadow-2xl shadow-black/20">
+        <div className="flex h-14 w-full max-w-[1120px] items-center justify-between gap-2 rounded-full border border-border bg-background px-3 sm:gap-4 sm:px-5 shadow-2xl shadow-black/20">
           <a href="#hero" className="font-display shrink-0 text-base font-extrabold sm:text-lg" aria-label="NEDLSALAH">NEDL<span className="text-accent">SALAH</span></a>
           <nav aria-label={t("aria_main")} className="hidden lg:block"><ul className="flex gap-1">
-            {NAV.map(([id, k]) => <li key={id}><a href={`#${id}`} aria-current={active === id ? "true" : undefined} className={cn("rounded-full px-3 py-1.5 text-sm font-medium transition hover:bg-brand/20 hover:text-foreground", active === id ? "bg-brand/25 text-foreground" : "text-muted-foreground")}>{t(k)}</a></li>)}
+            {NAV.map(([id, k]) => <li key={id}><a href={`#${id}`} aria-current={active === id ? "true" : undefined} className={cn("inline-flex min-h-11 items-center rounded-full px-3 py-1.5 text-sm font-medium transition hover:bg-brand/20 hover:text-foreground", active === id ? "bg-brand/25 text-foreground" : "text-muted-foreground")}>{t(k)}</a></li>)}
           </ul></nav>
           <div className="flex items-center gap-1">
-            <button type="button" onClick={() => setLang(lang === "en" ? "ar" : "en")} aria-label={t("aria_lang")} className="rounded-full px-2 py-1.5 text-xs sm:px-3 font-semibold tracking-wider hover:bg-brand/20">
+            <button type="button" onClick={() => setLang(lang === "en" ? "ar" : "en")} aria-label={t("aria_lang")} className="min-h-11 rounded-full px-2 py-1.5 text-xs sm:px-3 font-semibold tracking-wider hover:bg-brand/20">
               <span className={lang === "en" ? "text-accent" : "opacity-50"}>EN</span> / <span className={lang === "ar" ? "text-accent" : "opacity-50"}>AR</span>
             </button>
-            <button type="button" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label={t(theme === "dark" ? "aria_light" : "aria_dark")} className="grid size-9 place-items-center rounded-full text-accent hover:bg-brand/20">
+            <button type="button" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label={t(theme === "dark" ? "aria_light" : "aria_dark")} className="grid size-11 place-items-center rounded-full text-accent hover:bg-brand/20">
               {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
             </button>
-            <button type="button" onClick={() => setMenu(!menu)} aria-expanded={menu} aria-controls="mobile-menu" aria-label={t(menu ? "aria_menu_close" : "aria_menu_open")} className="grid size-9 place-items-center rounded-full text-accent hover:bg-brand/20 lg:hidden">
+            <button type="button" onClick={() => setMenu(!menu)} aria-expanded={menu} aria-controls="mobile-menu" aria-label={t(menu ? "aria_menu_close" : "aria_menu_open")} className="grid size-11 place-items-center rounded-full text-accent hover:bg-brand/20 lg:hidden">
               {menu ? <X className="size-5" /> : <Menu className="size-5" />}
             </button>
           </div>
@@ -347,7 +352,8 @@ export default function App() {
       </header>
       <div id="mobile-menu" inert={!menu} aria-hidden={!menu} className={cn("fixed inset-0 z-40 flex flex-col justify-center gap-2 bg-background px-8 transition lg:hidden", menu ? "opacity-100" : "pointer-events-none opacity-0")}>
         {NAV.map(([id, k], i) => <a key={id} href={`#${id}`} onClick={() => setMenu(false)} className="font-display flex items-baseline gap-4 py-2 text-4xl font-bold"><span className="text-sm text-accent">0{i + 1}</span>{t(k)}</a>)}
-        <a href={`mailto:${EMAIL}`} className="mt-6 text-muted-foreground">{EMAIL}</a>
+        <a href={wa(t)} target="_blank" rel="noopener noreferrer" onClick={() => setMenu(false)} className="mt-6 inline-flex min-h-11 w-fit items-center gap-2 rounded-full bg-[#067490] px-6 text-base font-semibold text-white">{t("cta_whatsapp")}<ArrowUpRight className="size-4 flip" />{ext}</a>
+        <a href={`mailto:${EMAIL}`} className="mt-4 inline-flex min-h-11 items-center text-muted-foreground">{EMAIL}</a>
       </div>
 
       <main id="main">
@@ -370,7 +376,7 @@ export default function App() {
               </div>
               <div className="hero-rv" style={{ "--d": "240ms" } as CSSProperties}>
                 <div className="mt-7 flex flex-wrap items-center justify-center gap-3 sm:gap-5">
-                  <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="transition-transform hover:-translate-y-0.5"><span className="inline-flex items-center justify-center rounded-full bg-gradient-to-br from-[#25bddc] via-[#0892b1] to-[#067490] text-white h-13 px-8 text-sm font-semibold shadow-xl shadow-brand/30 ">{t("hero_cta_services")}<ArrowUpRight className="ms-2 size-4 flip" />{ext}</span></a>
+                  <a href={wa(t)} target="_blank" rel="noopener noreferrer" className="transition-transform hover:-translate-y-0.5"><span className="inline-flex items-center justify-center rounded-full bg-gradient-to-br from-[#0892b1] via-[#067490] to-[#055a70] text-white h-13 px-8 text-sm font-semibold shadow-xl shadow-brand/30 ">{t("hero_cta_services")}<ArrowUpRight className="ms-2 size-4 flip" />{ext}</span></a>
                   <a href="#work" className="group inline-flex items-center gap-1.5 text-sm font-semibold hover:text-accent">{t("hero_cta_contact")}<ArrowUpRight className="size-4 flip transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" /></a>
                 </div>
               </div>
@@ -391,9 +397,86 @@ export default function App() {
           </div>
         </div>
 
+        {/* WORK, bento gallery */}
+        <Section id="work" alt>
+          <Eyebrow n="01">{t("work_eyebrow")}</Eyebrow>
+          <Heading text={t("work_title")} />
+          <R d={120}><p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">{t("work_desc")}</p></R>
+          <div role="group" aria-label={t("aria_filter")} className="rv mt-5 flex flex-wrap gap-2" style={{ transitionDelay: "140ms" }}>
+            {FILTERS.map(([f, k]) => <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={cn("min-h-11 rounded-full border px-4 py-2 text-sm font-medium transition hover:-translate-y-0.5", filter === f ? "border-transparent bg-[#067490] text-white" : "border-border hover:bg-brand/15")}>{t(k)}</button>)}
+          </div>
+          {filter === "all" && (
+            <div className="mt-6 grid gap-4 sm:gap-5 lg:grid-cols-3">
+              {featured.map((w, wi) => (
+                <div key={w.id} className="rv h-full" style={{ transitionDelay: `${wi * 70}ms` }}>
+                  <a href={w.url} target="_blank" rel="noopener noreferrer" className="group block h-full">
+                    <div className="flex h-full flex-col overflow-hidden rounded-3xl border border-accent/40 bg-background/60 transition duration-300 hover:-translate-y-1 hover:border-accent/70">
+                      <div className="overflow-hidden"><img src={`${import.meta.env.BASE_URL}img/work/${w.img}`} alt="" loading="lazy" decoding="async" fetchPriority="low" sizes="(min-width:1024px) 33vw, 100vw" width={1280} height={800} className="aspect-[16/9] w-full object-cover transition duration-300 group-hover:scale-105" /></div>
+                      <div className="flex flex-1 flex-col p-5">
+                        <span className="text-xs font-semibold uppercase tracking-wider text-accent">{t(`wk_role_${w.id}`)}</span>
+                        <p className="font-display mt-1 flex items-center justify-between text-xl font-semibold leading-snug">{"name" in w ? w.name : ""}<ArrowUpRight className="size-5 shrink-0 flip transition group-hover:-translate-y-1 group-hover:text-accent" />{ext}</p>
+                        <dl className="mt-3 space-y-2.5 text-sm leading-relaxed">
+                          {(["needed", "handled", "delivered"] as const).map((k) => (
+                            <div key={k}><dt className="font-semibold text-accent">{t(`case_${k}`)}</dt><dd className="text-muted-foreground">{t(`wk_${w.id}_${k}`)}</dd></div>
+                          ))}
+                        </dl>
+                      </div>
+                    </div>
+                  </a>
+                </div>
+              ))}
+            </div>
+          )}
+          <div key={filter} className="-mx-5 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:auto-rows-fr sm:snap-none sm:overflow-visible sm:px-0 sm:pb-0 sm:grid-cols-2 lg:grid-cols-4">
+            {gridItems.map((w, wi) => {
+              const title = "name" in w ? w.name : t(w.ti)
+              return <div key={w.id} className="rv h-full w-[78%] shrink-0 snap-start sm:w-auto sm:shrink" style={{ transitionDelay: `${(wi % 4) * 70}ms` }}>
+                <a href={w.url} target="_blank" rel="noopener noreferrer" className="group block h-full">
+                  <div className="flex h-full flex-col rounded-3xl transition-transform duration-300 hover:-translate-y-1 overflow-hidden border border-border bg-surface/60 hover:border-accent/50">
+                    <div className="overflow-hidden rounded-t-3xl"><img src={`${import.meta.env.BASE_URL}img/work/${w.img}`} alt="" loading="lazy" decoding="async" fetchPriority="low" sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 78vw" width={1280} height={800} className="aspect-[16/9] w-full object-cover transition duration-300 group-hover:scale-105" /></div>
+                    <div className="flex flex-1 flex-col p-4">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-accent">{t(`wk_role_${w.id}`)}</span>
+                      <p className="font-display mt-1 flex items-center justify-between text-lg font-semibold leading-snug">{title}<ArrowUpRight className="size-5 flip transition group-hover:-translate-y-1 group-hover:text-accent" />{ext}</p>
+                      <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">{t("name" in w ? `wk_${w.id}` : `wk_${w.id}_desc`)}</p>
+                    </div>
+                  </div>
+                </a>
+              </div>
+            })}
+          </div>
+        </Section>
+
+        {/* SERVICES, compact header + two-column accordion */}
+        <Section id="services">
+          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+            <div>
+              <Eyebrow n="02">{t("svc_eyebrow")}</Eyebrow>
+              <Heading text={t("svc_title")} />
+              <R d={120}><p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted-foreground">{t("svc_desc")}</p></R>
+            </div>
+            <R d={160}><div className="flex flex-wrap items-center gap-3 pb-0.5">
+              <a href={wa(t)} target="_blank" rel="noopener noreferrer" className={cn(btn, "bg-[#067490] text-white hover:opacity-90")}>{t("cta_whatsapp")}<ArrowUpRight className="size-4 flip" />{ext}</a>
+            </div></R>
+          </div>
+          <div className="mt-7 grid items-start border-t border-border lg:grid-cols-2 lg:gap-x-12">
+            {[range(3), [4, 5, 6]].map((col, ci) => <ol key={ci}>{col.map(svcItem)}</ol>)}
+          </div>
+          <R d={100}><h3 className="font-display mt-9 text-xl font-semibold sm:text-2xl">{t("eng_title")}</h3></R>
+          <div className="mt-4 grid gap-4 sm:gap-5 lg:grid-cols-3">
+            {range(3).map((n, i) => (
+              <R key={n} className="h-full" d={i * 70}><div className="flex h-full flex-col rounded-3xl border border-border bg-surface/60 p-5 transition duration-300 hover:-translate-y-1 hover:border-accent/50">
+                <h4 className="font-display text-lg font-semibold">{t(`eng${n}_title`)}</h4>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{t(`eng${n}_desc`)}</p>
+                <ul className="mt-3 space-y-1.5 text-sm">{range(3).map((l) => <li key={l} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-accent" />{t(`eng${n}_li${l}`)}</li>)}</ul>
+              </div></R>
+            ))}
+          </div>
+          <R d={160}><p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">{t("eng_note")}</p></R>
+        </Section>
+
         {/* WHY, bento */}
         <Section id="why">
-          <Eyebrow n="01">{t("why_eyebrow")}</Eyebrow>
+          <Eyebrow n="03">{t("why_eyebrow")}</Eyebrow>
           <Heading text={t("why_title")} />
           <R d={120}><p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">{t("why_desc")}</p></R>
           <ul className="mt-7 grid auto-rows-fr grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
@@ -410,61 +493,18 @@ export default function App() {
           </ul>
         </Section>
 
-        {/* SERVICES, compact header + two-column accordion */}
-        <Section id="services" alt>
-          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-            <div>
-              <Eyebrow n="02">{t("svc_eyebrow")}</Eyebrow>
-              <Heading text={t("svc_title")} />
-              <R d={120}><p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted-foreground">{t("svc_desc")}</p></R>
-            </div>
-            <R d={160}><div className="flex flex-wrap items-center gap-3 pb-0.5">
-              <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className={cn(btn, "bg-brand text-white hover:opacity-90")}>{t("cta_whatsapp")}<ArrowUpRight className="size-4 flip" />{ext}</a>
-            </div></R>
-          </div>
-          <div className="mt-7 grid items-start border-t border-border lg:grid-cols-2 lg:gap-x-12">
-            {[range(3), [4, 5, 6]].map((col, ci) => <ol key={ci}>{col.map(svcItem)}</ol>)}
-          </div>
-        </Section>
-
-        {/* WORK, bento gallery */}
-        <Section id="work">
-          <Eyebrow n="03">{t("work_eyebrow")}</Eyebrow>
-          <Heading text={t("work_title")} />
-          <R d={120}><p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">{t("work_desc")}</p></R>
-          <div role="group" aria-label={t("aria_filter")} className="rv mt-5 flex flex-wrap gap-2" style={{ transitionDelay: "140ms" }}>
-            {FILTERS.map(([f, k]) => <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={cn("rounded-full border px-4 py-2 text-sm font-medium transition hover:-translate-y-0.5", filter === f ? "border-transparent bg-brand text-white" : "border-border hover:bg-brand/15")}>{t(k)}</button>)}
-          </div>
-          <div key={filter} className="-mx-5 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:auto-rows-fr sm:snap-none sm:overflow-visible sm:px-0 sm:pb-0 sm:grid-cols-2 lg:grid-cols-4">
-            {shown.map((w, wi) => {
-              const title = "name" in w ? w.name : t(w.ti)
-              return <div key={w.id} className="rv h-full w-[78%] shrink-0 snap-start sm:w-auto sm:shrink" style={{ transitionDelay: `${(wi % 4) * 70}ms` }}>
-                <a href={w.url} target="_blank" rel="noopener noreferrer" className="group block h-full">
-                  <div className="flex h-full flex-col rounded-3xl transition-transform duration-300 hover:-translate-y-1 overflow-hidden border border-border bg-surface/60 hover:border-accent/50">
-                    <div className="overflow-hidden rounded-t-3xl"><img src={`${import.meta.env.BASE_URL}img/work/${w.img}`} alt="" loading="lazy" decoding="async" fetchPriority="low" sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 78vw" width={1280} height={800} className="aspect-[16/9] w-full object-cover transition duration-300 group-hover:scale-105" /></div>
-                    <div className="flex flex-1 flex-col p-4">
-                      <span className="text-xs font-semibold uppercase tracking-wider text-accent">{t(FILTERS.find((f) => f[0] === w.cat)![1])}</span>
-                      <p className="font-display mt-1 flex items-center justify-between text-lg font-semibold leading-snug">{title}<ArrowUpRight className="size-5 flip transition group-hover:-translate-y-1 group-hover:text-accent" />{ext}</p>
-                      <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-muted-foreground">{t("name" in w ? `wk_${w.id}` : `wk_${w.id}_desc`)}</p>
-                    </div>
-                  </div>
-                </a>
-              </div>
-            })}
-          </div>
-        </Section>
-
         {/* ABOUT, logo clean, no icon over it */}
         <Section id="about" alt>
-          <div className="grid items-center gap-5 lg:grid-cols-[.75fr_1.25fr] lg:gap-8">
+          <div className="grid items-center gap-5 lg:grid-cols-[.5fr_1.5fr] lg:gap-8">
             <R><div className="relative overflow-hidden rounded-3xl border border-border bg-[#100f14] transition-transform duration-300 hover:scale-[1.01]">
-              <picture><source type="image/webp" srcSet={`${import.meta.env.BASE_URL}img/me-640.webp 640w, ${import.meta.env.BASE_URL}img/me-1100.webp 1100w`} sizes="(min-width:1024px) 34vw, 100vw" /><img src={`${import.meta.env.BASE_URL}img/me.jpg`} alt={t("about_alt")} loading="lazy" decoding="async" fetchPriority="low" width={1100} height={1100} className="aspect-[16/10] w-full object-contain" /></picture>
+              <picture><source type="image/webp" srcSet={`${import.meta.env.BASE_URL}img/me-640.webp 640w, ${import.meta.env.BASE_URL}img/me-1100.webp 1100w`} sizes="(min-width:1024px) 34vw, 100vw" /><img src={`${import.meta.env.BASE_URL}img/me.jpg`} alt={t("about_alt")} loading="lazy" decoding="async" fetchPriority="low" width={1100} height={1100} className="mx-auto aspect-[4/3] max-h-64 w-full object-contain lg:max-h-none" /></picture>
             </div></R>
             <div>
               <Eyebrow n="04">{t("about_eyebrow")}</Eyebrow>
               <Heading text={t("about_title")} />
               <R d={120}><p className="mt-3 text-base leading-relaxed sm:text-lg">{t("about_p1")}</p></R>
               <R d={180}><p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{t("about_p2")}</p></R>
+              <R d={220}><ul className="mt-4 space-y-2 text-sm">{range(3).map((n) => <li key={n} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-accent" />{t(`about_c${n}`)}</li>)}</ul></R>
             </div>
           </div>
         </Section>
@@ -493,8 +533,8 @@ export default function App() {
             <Heading text={t("skills_title")} />
             <R d={120}><p className="pb-0.5 text-[15px] leading-relaxed text-muted-foreground">{t("skills_desc")}</p></R>
           </div>
-          <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {[...SKILLS, ["sk_languages", [t("skill_langs")]] as [string, string[]]].map(([k, items], si) => (
+          <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {SKILLS.map(([k, items], si) => (
               <R className="h-full" d={si * 60}><div className="h-full rounded-3xl border border-border bg-background/60 p-5 transition duration-300 hover:-translate-y-1 hover:border-accent/50">
                 {(() => { const SkillIcon = SKILL_ICONS[k] ?? Target; return <h3 className="flex items-center gap-2 font-semibold"><SkillIcon className="size-5 text-accent" />{t(k)}</h3> })()}
                 <ul className="mt-2.5 flex flex-wrap gap-1.5">{items.map((s) => <li key={s} className="rounded-full border border-border bg-surface/70 px-3 py-1 text-[13px] transition hover:border-accent/60 hover:text-accent">{s}</li>)}</ul>
@@ -515,11 +555,11 @@ export default function App() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <Heading text={t("tst_title")} />
             <div className="flex gap-2 pb-1">
-              <button type="button" onClick={() => tstShift(-1)} aria-label={t("tst_prev")} className="grid size-10 place-items-center rounded-full border border-accent/50 text-accent transition hover:bg-brand/20">{lang === "ar" ? <ChevronRight className="size-5" /> : <ChevronLeft className="size-5" />}</button>
-              <button type="button" onClick={() => tstShift(1)} aria-label={t("tst_next")} className="grid size-10 place-items-center rounded-full border border-accent/50 text-accent transition hover:bg-brand/20">{lang === "ar" ? <ChevronLeft className="size-5" /> : <ChevronRight className="size-5" />}</button>
+              <button type="button" onClick={() => tstShift(-1)} aria-label={t("tst_prev")} className="grid size-11 place-items-center rounded-full border border-accent/50 text-accent transition hover:bg-brand/20">{lang === "ar" ? <ChevronRight className="size-5" /> : <ChevronLeft className="size-5" />}</button>
+              <button type="button" onClick={() => tstShift(1)} aria-label={t("tst_next")} className="grid size-11 place-items-center rounded-full border border-accent/50 text-accent transition hover:bg-brand/20">{lang === "ar" ? <ChevronLeft className="size-5" /> : <ChevronRight className="size-5" />}</button>
             </div>
           </div>
-          <R><div dir="ltr" className="tst-viewport relative mt-4 overflow-hidden py-1" onPointerDown={tstPointerDown} onPointerMove={tstPointerMove} onPointerUp={tstPointerEnd} onPointerCancel={tstPointerEnd} onClickCapture={(e) => { if (tstSuppressClick.current) { e.preventDefault(); e.stopPropagation(); tstSuppressClick.current = false } }} onDragStart={(e) => e.preventDefault()}>
+          <R><div dir="ltr" className="tst-viewport relative mt-4 overflow-hidden py-1" onMouseEnter={() => { tstPaused.current = true }} onMouseLeave={() => { tstPaused.current = false }} onFocus={() => { tstPaused.current = true }} onBlur={() => { tstPaused.current = false }} onPointerDown={tstPointerDown} onPointerMove={tstPointerMove} onPointerUp={tstPointerEnd} onPointerCancel={tstPointerEnd} onClickCapture={(e) => { if (tstSuppressClick.current) { e.preventDefault(); e.stopPropagation(); tstSuppressClick.current = false } }} onDragStart={(e) => e.preventDefault()}>
             <div ref={tstTrack} className="tst-track">
               {[0, 1].map((half) => (
                 <div key={half} aria-hidden={half === 1} className="flex shrink-0 gap-4 pe-4">
@@ -533,8 +573,8 @@ export default function App() {
                 </div>
               ))}
             </div>
-            <div className="pointer-events-none absolute inset-y-0 left-0 w-14 bg-gradient-to-r from-background to-transparent" />
-            <div className="pointer-events-none absolute inset-y-0 right-0 w-14 bg-gradient-to-l from-background to-transparent" />
+            <div className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-20 bg-gradient-to-r from-background to-transparent" />
+            <div className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-20 bg-gradient-to-l from-background to-transparent" />
           </div></R>
         </Section>
 
@@ -546,7 +586,7 @@ export default function App() {
             <R d={120}><p className="pb-0.5 text-[15px] leading-relaxed text-muted-foreground">{t("faq_desc")}</p></R>
           </div>
           <div className="mt-7 grid items-start border-t border-border lg:grid-cols-2 lg:gap-x-12">
-            {[range(2), [3, 4]].map((col, ci) => <div key={ci}>{col.map(faqItem)}</div>)}
+            {[range(4), [5, 6, 7, 8]].map((col, ci) => <div key={ci}>{col.map(faqItem)}</div>)}
           </div>
         </Section>
 
@@ -559,7 +599,7 @@ export default function App() {
                 <Eyebrow n="09">{t("contact_eyebrow")}</Eyebrow>
                 <Heading text={t("cta_title")} />
                 <R d={120}><p className="mx-auto mt-2.5 max-w-xl text-[15px] leading-relaxed text-muted-foreground lg:mx-0">{t("cta_desc")}</p></R>
-                <R d={180}><a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block transition-transform hover:-translate-y-0.5"><span className="inline-flex items-center justify-center rounded-full bg-gradient-to-br from-[#25bddc] via-[#0892b1] to-[#067490] text-white h-11 px-7 text-sm font-semibold shadow-xl shadow-brand/30 ">{t("cta_btn")}</span></a></R>
+                <R d={180}><a href={wa(t)} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block transition-transform hover:-translate-y-0.5"><span className="inline-flex items-center justify-center rounded-full bg-gradient-to-br from-[#0892b1] via-[#067490] to-[#055a70] text-white h-11 px-7 text-sm font-semibold shadow-xl shadow-brand/30 ">{t("cta_btn")}</span></a></R>
                 <R d={220}><p className="mt-6 text-sm text-muted-foreground"><a href={`mailto:${EMAIL}`} className="font-medium text-foreground hover:text-accent">{EMAIL}</a><span aria-hidden="true"> · </span>{t("skill_langs")}<span aria-hidden="true"> · </span>{t("exp_loc1")}</p></R>
               </div>
               <R d={140}><ContactForm t={t} /></R>
@@ -582,10 +622,10 @@ export default function App() {
           </div>
         </div>
       </footer>
-      <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" aria-label={lang === "ar" ? "تواصل عبر واتساب" : "Chat on WhatsApp"} className="wa-glow fixed bottom-6 left-6 z-40 grid size-10 shadow-lg place-items-center rounded-full bg-[#25D366] text-white transition-transform hover:scale-110 focus-visible:scale-110">
+      <a href={wa(t)} target="_blank" rel="noopener noreferrer" aria-label={lang === "ar" ? "تواصل عبر واتساب" : "Chat on WhatsApp"} className="wa-glow fixed bottom-6 left-6 z-40 grid size-11 shadow-lg place-items-center rounded-full bg-[#25D366] text-white transition-transform hover:scale-110 focus-visible:scale-110">
         <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden="true"><path d={WA_PATH} /></svg><span className="sr-only">{t("ext_new")}</span>
       </a>
-      <a href="#hero" aria-label={t("aria_top")} title={t("aria_top")} className={cn("fixed bottom-6 right-6 z-40 grid size-10 place-items-center rounded-full border border-border bg-surface text-accent shadow-lg transition", scrolled ? "opacity-100" : "pointer-events-none opacity-0")}><ArrowUp className="size-5" strokeWidth={2.5} aria-hidden="true" /></a>
+      <a href="#hero" aria-label={t("aria_top")} title={t("aria_top")} className={cn("fixed bottom-6 right-6 z-40 grid size-11 place-items-center rounded-full border border-border bg-surface text-accent shadow-lg transition", scrolled ? "visible opacity-100" : "pointer-events-none invisible opacity-0")}><ArrowUp className="size-5" strokeWidth={2.5} aria-hidden="true" /></a>
     </>
   )
 }
