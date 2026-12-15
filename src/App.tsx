@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import {
   ArrowUpRight, Award, CalendarCheck, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, Clapperboard,
   CodeXml, Ear, Languages, Layers, Mail, MapPin, Megaphone, Menu, MonitorSmartphone, Moon,
-  MousePointerClick, Palette, PenTool, Plus, Route, SearchCheck, Sun, Target, TrendingUp, Video, X,
+  MousePointerClick, Palette, PenTool, Plus, Route, SearchCheck, Send, Sun, Target, TrendingUp, Video, X,
 } from "lucide-react"
 import dict from "@/data/i18n.json"
 import { cn } from "@/lib/utils"
@@ -14,6 +14,9 @@ const store = {
   set: (k: string, v: string) => { try { localStorage.setItem(k, v) } catch { /* storage unavailable */ } },
 }
 const EMAIL = "nedlsalah@gmail.com"
+/* Web3Forms public access key (free plan) — submissions land in EMAIL above.
+   Public by design: it only routes mail to that inbox, it is not a secret. */
+const WEB3FORMS_KEY = "4c0ffb45-2512-4bef-ad61-73d131bedf59"
 const WHATSAPP = "https://wa.me/971588546363"
 const WA_PATH = "M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"
 const BEHANCE = "https://www.behance.net/nedlsalah"
@@ -100,6 +103,72 @@ function ScrollProgress() {
     return () => { removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); if (raf) cancelAnimationFrame(raf) }
   }, [])
   return <div ref={ref} aria-hidden="true" className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left scale-x-0 bg-gradient-to-r from-[#7be3f5] via-[#25bddc] to-[#0892b1]" />
+}
+
+/* Compact contact form -> Web3Forms (fetch JSON, no library).
+   Honeypot "botcheck" field for spam; native required/type validation. */
+function ContactForm({ t }: { t: (k: string) => string }) {
+  const [state, setState] = useState<"idle" | "sending" | "success" | "error">("idle")
+  const field = "w-full rounded-xl border border-border bg-background/60 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/70 transition focus:border-accent focus:outline-none"
+  const label = "mb-1 block text-xs font-medium text-muted-foreground"
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    if (state === "sending") return
+    const form = e.currentTarget
+    const data = Object.fromEntries(new FormData(form).entries())
+    setState("sending")
+    try {
+      const res = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_KEY,
+          subject: `New website enquiry — ${data.service || "General"}`,
+          from_name: "NEDLSALAH Website",
+          ...data,
+          botcheck: Boolean(data.botcheck),
+        }),
+      })
+      const json = await res.json().catch(() => null)
+      if (res.ok && json?.success) { setState("success"); form.reset() }
+      else setState("error")
+    } catch { setState("error") }
+  }
+  return (
+    <form onSubmit={submit} className="text-start" noValidate={false}>
+      <p className="font-display text-base font-semibold">{t("form_title")}</p>
+      <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+        <div>
+          <label htmlFor="cf-name" className={label}>{t("form_name")}</label>
+          <input id="cf-name" name="name" required autoComplete="name" placeholder={t("form_name_ph")} className={field} />
+        </div>
+        <div>
+          <label htmlFor="cf-email" className={label}>{t("form_email")}</label>
+          <input id="cf-email" name="email" type="email" required autoComplete="email" dir="ltr" placeholder={t("form_email_ph")} className={cn(field, "text-start")} />
+        </div>
+      </div>
+      <div className="mt-2.5">
+        <label htmlFor="cf-service" className={label}>{t("form_service")}</label>
+        <select id="cf-service" name="service" required defaultValue="" className={field}>
+          <option value="" disabled>{t("form_service_ph")}</option>
+          {range(6).map((n) => <option key={n} value={t(`svc${n}_title`)}>{t(`svc${n}_title`)}</option>)}
+          <option value={t("form_other")}>{t("form_other")}</option>
+        </select>
+      </div>
+      <div className="mt-2.5">
+        <label htmlFor="cf-message" className={label}>{t("form_message")}</label>
+        <textarea id="cf-message" name="message" required rows={3} placeholder={t("form_message_ph")} className={cn(field, "resize-none")} />
+      </div>
+      {/* Honeypot: hidden from people, bots fill it and get rejected */}
+      <input type="checkbox" name="botcheck" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
+      <button type="submit" disabled={state === "sending"}
+        className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-br from-[#25bddc] via-[#0892b1] to-[#067490] px-7 text-sm font-semibold text-white shadow-xl shadow-brand/30 transition hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-70 sm:w-auto">
+        {state === "sending" ? t("form_sending") : t("form_send")}<Send className="size-4 flip" />
+      </button>
+      {state === "success" && <p role="status" className="mt-2.5 flex items-center gap-1.5 text-sm font-medium text-accent"><Check className="size-4 shrink-0" />{t("form_success")}</p>}
+      {state === "error" && <p role="alert" className="mt-2.5 text-sm font-medium text-red-400">{t("form_error")}</p>}
+    </form>
+  )
 }
 
 export default function App() {
@@ -505,16 +574,17 @@ export default function App() {
         <Section id="contact">
           <div className="relative overflow-hidden rounded-[2rem] border border-border bg-surface/70 px-5 py-6 sm:px-8 sm:py-7">
             <div className="hero-glow pointer-events-none absolute inset-x-0 -top-24 mx-auto size-[420px] rounded-full" />
-            <div className="relative grid items-center gap-5 lg:grid-cols-[1.05fr_.95fr] lg:gap-8">
+            <div className="relative grid gap-6 lg:grid-cols-[1.05fr_.95fr] lg:gap-10">
               <div className="text-center lg:text-start">
                 <Eyebrow n="09">{t("contact_eyebrow")}</Eyebrow>
                 <Heading text={t("cta_title")} />
                 <R d={120}><p className="mx-auto mt-2.5 max-w-xl text-[15px] leading-relaxed text-muted-foreground lg:mx-0">{t("cta_desc")}</p></R>
                 <R d={180}><a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block transition-transform hover:-translate-y-0.5"><span className="inline-flex items-center justify-center rounded-full bg-gradient-to-br from-[#25bddc] via-[#0892b1] to-[#067490] text-white h-11 px-7 text-sm font-semibold shadow-xl shadow-brand/30 ">{t("cta_btn")}</span></a></R>
+                <R d={220}><dl className="mt-5 grid gap-2.5 text-start sm:grid-cols-2">
+                  {([["c_loc", t("exp_loc1"), MapPin], ["c_email", EMAIL, Mail], ["c_avail", t("hero_badge"), CalendarCheck], ["c_langs", t("skill_langs"), Languages]] as const).map(([k, v, Icon]) => <div key={k} className="rounded-2xl border border-border bg-background/60 p-3 transition hover:border-accent/50"><dt className="flex items-center gap-2 text-xs text-muted-foreground"><Icon className="size-4 text-accent" />{t(k)}</dt><dd className="mt-0.5 text-sm font-medium [overflow-wrap:anywhere] sm:[overflow-wrap:normal]">{v}</dd></div>)}
+                </dl></R>
               </div>
-              <R d={140}><dl className="grid gap-2.5 text-start sm:grid-cols-2">
-                {([["c_loc", t("exp_loc1"), MapPin], ["c_email", EMAIL, Mail], ["c_avail", t("hero_badge"), CalendarCheck], ["c_langs", t("skill_langs"), Languages]] as const).map(([k, v, Icon]) => <div key={k} className="rounded-2xl border border-border bg-background/60 p-3 transition hover:border-accent/50"><dt className="flex items-center gap-2 text-xs text-muted-foreground"><Icon className="size-4 text-accent" />{t(k)}</dt><dd className="mt-0.5 text-sm font-medium [overflow-wrap:anywhere] sm:[overflow-wrap:normal]">{v}</dd></div>)}
-              </dl></R>
+              <R d={140}><ContactForm t={t} /></R>
             </div>
           </div>
         </Section>
