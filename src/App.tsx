@@ -147,13 +147,19 @@ function ContactForm({ t }: { t: (k: string) => string }) {
           <input id="cf-email" name="email" type="email" required autoComplete="email" dir="ltr" placeholder={t("form_email_ph")} className={cn(field, "text-start")} />
         </div>
       </div>
-      <div className="mt-2.5">
-        <label htmlFor="cf-service" className={label}>{t("form_service")}</label>
-        <select id="cf-service" name="service" required defaultValue="" className={field}>
-          <option value="" disabled>{t("form_service_ph")}</option>
-          {range(6).map((n) => <option key={n} value={t(`svc${n}_title`)}>{t(`svc${n}_title`)}</option>)}
-          <option value={t("form_other")}>{t("form_other")}</option>
-        </select>
+      <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2">
+        <div>
+          <label htmlFor="cf-phone" className={label}>{t("form_phone")}</label>
+          <input id="cf-phone" name="phone" type="tel" required autoComplete="tel" inputMode="tel" dir="ltr" placeholder={t("form_phone_ph")} className={cn(field, "text-start")} />
+        </div>
+        <div>
+          <label htmlFor="cf-service" className={label}>{t("form_service")}</label>
+          <select id="cf-service" name="service" required defaultValue="" className={field}>
+            <option value="" disabled>{t("form_service_ph")}</option>
+            {range(6).map((n) => <option key={n} value={t(`svc${n}_title`)}>{t(`svc${n}_title`)}</option>)}
+            <option value={t("form_other")}>{t("form_other")}</option>
+          </select>
+        </div>
       </div>
       <div className="mt-2.5">
         <label htmlFor="cf-message" className={label}>{t("form_message")}</label>
