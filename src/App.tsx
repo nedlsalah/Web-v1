@@ -492,11 +492,11 @@ export default function App() {
             <h1 className="font-display mt-3 text-3xl font-extrabold leading-tight sm:text-5xl">{i >= 0 ? t(`gal_d${i + 1}`) : t("nav_work")}</h1>
             <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">{t("work_design_desc")}</p>
             <h2 className="sr-only">{t("work_project_images")}</h2>
-            <div className="mt-7 grid gap-5 sm:gap-7">
+            <div className="mt-7 columns-1 gap-5 sm:columns-2 sm:gap-6">
               {imgs === undefined && <span className="block aspect-[16/10] w-full animate-pulse rounded-3xl bg-surface" aria-hidden="true" />}
-              {imgs !== undefined && imgs.length === 0 && cover && <img src={cover} alt={i >= 0 ? t(`gal_d${i + 1}`) : ""} decoding="async" className="w-full rounded-3xl border border-border object-cover" />}
+              {imgs !== undefined && imgs.length === 0 && cover && <img src={cover} alt={i >= 0 ? t(`gal_d${i + 1}`) : ""} decoding="async" className="mb-5 w-full break-inside-avoid rounded-3xl border border-border object-cover sm:mb-6" />}
               {imgs !== undefined && imgs.length > 0 && <span className="sr-only" role="status">{t("work_loading")}</span>}
-              {imgs?.map((src, n) => <button key={n} type="button" onClick={() => setLightbox({ src, cap: i >= 0 ? t(`gal_d${i + 1}`) : "" })} className="group relative block overflow-hidden rounded-3xl border border-border shadow-sm transition duration-500 hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/20" aria-label={t("work_project_images")}><img src={src} alt={i >= 0 ? t(`gal_d${i + 1}`) : ""} loading="lazy" decoding="async" className="w-full object-cover transition duration-700 group-hover:scale-[1.015]" /></button>)}
+              {imgs?.map((src, n) => <button key={n} type="button" onClick={() => setLightbox({ src, thumb: cover, loading: true, cap: i >= 0 ? t(`gal_d${i + 1}`) : "" })} className="group relative mb-5 block w-full break-inside-avoid overflow-hidden rounded-3xl border border-border shadow-sm transition duration-500 hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/20 sm:mb-6" aria-label={t("work_project_images")}><img src={src} alt={i >= 0 ? t(`gal_d${i + 1}`) : ""} loading="lazy" decoding="async" className="w-full object-cover transition duration-700 group-hover:scale-[1.015]" /></button>)}
             </div>
             <h2 className="font-display mt-12 text-2xl font-bold">{t("work_more_design")}</h2>
             {designGrid(DESIGN_WORK.filter((x) => x !== route.project).slice(0, 3))}
@@ -735,7 +735,7 @@ export default function App() {
       {lightbox && (
         <div role="dialog" aria-modal="true" aria-label={lightbox.cap} className="fixed inset-0 z-[70] grid place-items-center bg-black/85 p-5" onClick={() => setLightbox(null)}>
           <figure className="max-h-full" onClick={(e) => e.stopPropagation()}>
-            <span className="relative block">{lightbox.loading && lightbox.thumb && <img src={lightbox.thumb} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-105 rounded-2xl object-contain blur-xl" />}<img src={lightbox.src} alt={lightbox.cap} className={cn("relative max-h-[82svh] w-auto rounded-2xl object-contain transition-opacity duration-500", lightbox.loading && "opacity-0")} onLoad={() => {}} /></span>{lightbox.loading && <span role="status" className="mt-2 block animate-pulse text-center text-sm text-white/80">{t("work_loading")}</span>}
+            <span className="relative block">{lightbox.loading && lightbox.thumb && <img src={lightbox.thumb} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-105 rounded-2xl object-contain blur-xl" />}<img src={lightbox.src} alt={lightbox.cap} className={cn("relative max-h-[82svh] w-auto rounded-2xl object-contain transition-opacity duration-500", lightbox.loading && "opacity-0")} onLoad={() => setLightbox((lb) => lb && lb.src !== lb.thumb ? { ...lb, loading: false } : lb)} /></span>{lightbox.loading && <span role="status" className="mt-2 block animate-pulse text-center text-sm text-white/80">{t("work_loading")}</span>}
             <figcaption className="mt-3 flex items-center justify-between gap-4 text-sm font-medium text-white">{lightbox.cap}
               <button type="button" onClick={() => setLightbox(null)} aria-label={t("gal_close")} className="grid size-11 shrink-0 place-items-center rounded-full border border-white/30 text-white transition hover:bg-white/10"><X className="size-5" aria-hidden="true" /></button>
             </figcaption>
