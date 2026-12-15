@@ -385,7 +385,7 @@ export default function App() {
                 <span className="inline text-accent">{t("hero_h1").split(" ").slice(-1)[0]}</span>
               </h1>
               <div className="hero-rv" style={{ "--d": "160ms" } as CSSProperties}>
-                <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-muted-foreground sm:text-base lg:mx-0">{t("hero_lead1")}<br />{t("hero_lead2")}</p>
+                <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-muted-foreground sm:text-base lg:mx-0">{t("hero_lead1")}</p>
               </div>
               <div className="hero-rv" style={{ "--d": "240ms" } as CSSProperties}>
                 <div className="mt-5 flex flex-wrap items-center justify-center gap-3 sm:gap-4 lg:justify-start">
