@@ -18,6 +18,7 @@ const EMAIL = "nedlsalah@gmail.com"
    Public by design: it only routes mail to that inbox, it is not a secret. */
 const WEB3FORMS_KEY = "4c0ffb45-2512-4bef-ad61-73d131bedf59"
 const WHATSAPP = "https://wa.me/971588546363"
+const wa = (lang: Lang) => `${WHATSAPP}?text=${encodeURIComponent(String(D[lang].wa_msg ?? ""))}`
 const WA_PATH = "M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"
 const BEHANCE = "https://www.behance.net/nedlsalah"
 const PHOTOS = "https://photos.app.goo.gl/fsxX5cDCLViCtxLZ7"
@@ -180,8 +181,8 @@ function ContactForm({ t }: { t: (k: string) => string }) {
 }
 
 export default function App() {
-  const [lang, setLang] = useState<Lang>(() => (store.get("site-lang") === "ar" ? "ar" : "en"))
-  const [theme, setTheme] = useState<"dark" | "light">("dark")
+  const [lang, setLang] = useState<Lang>(() => { const q = new URLSearchParams(location.search).get("lang"); return q === "ar" || q === "en" ? q : store.get("site-lang") === "ar" ? "ar" : "en" })
+  const [theme, setTheme] = useState<"dark" | "light">(() => (store.get("site-theme") === "light" ? "light" : "dark"))
   const [menu, setMenu] = useState(false)
   const [filter, setFilter] = useState<string>("all")
   const [open, setOpen] = useState(-1)
@@ -195,19 +196,21 @@ export default function App() {
     const d = document.documentElement
     d.lang = lang; d.dir = lang === "ar" ? "rtl" : "ltr"; d.dataset.theme = theme
     document.title = t("doc_title")
-    store.set("site-lang", lang)
+    store.set("site-lang", lang); store.set("site-theme", theme)
   }, [lang, theme])
   useEffect(() => {
     const f = () => setScrolled(scrollY > 600)
     addEventListener("scroll", f, { passive: true }); return () => removeEventListener("scroll", f)
   }, [])
   useEffect(() => {
-    const io = new IntersectionObserver(
-      (es) => es.forEach((e) => { if (e.isIntersecting) setActive(e.target.id) }),
-      { rootMargin: "-40% 0px -55% 0px" },
-    )
-    NAV.forEach(([id]) => { const el = document.getElementById(id); if (el) io.observe(el) })
-    return () => io.disconnect()
+    const f = () => {
+      const y = scrollY + innerHeight * 0.35
+      let cur = ""
+      NAV.forEach(([id]) => { const el = document.getElementById(id); if (el && el.offsetTop <= y) cur = id })
+      setActive(cur)
+    }
+    f(); addEventListener("scroll", f, { passive: true }); addEventListener("resize", f)
+    return () => { removeEventListener("scroll", f); removeEventListener("resize", f) }
   }, [])
 
   /* Scroll blur-up reveal, once per element. No reduced-motion gate
@@ -342,7 +345,7 @@ export default function App() {
       <ScrollProgress />
 
       <header className="fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3">
-        <div className="flex h-14 w-full max-w-[1120px] items-center justify-between gap-2 rounded-full border border-border bg-background/95 px-3 sm:gap-4 sm:px-5 shadow-2xl shadow-black/20">
+        <div className="flex h-14 w-full max-w-[1120px] items-center justify-between gap-2 rounded-full border border-border bg-background px-3 sm:gap-4 sm:px-5 shadow-2xl shadow-black/20">
           <a href="#hero" className="font-display shrink-0 text-base font-extrabold sm:text-lg" aria-label="NEDLSALAH">NEDL<span className="text-accent">SALAH</span></a>
           <nav aria-label={t("aria_main")} className="hidden lg:block"><ul className="flex gap-1">
             {NAV.map(([id, k]) => <li key={id}><a href={`#${id}`} aria-current={active === id ? "true" : undefined} className={cn("rounded-full px-3 py-1.5 text-sm font-medium transition hover:bg-brand/20 hover:text-foreground", active === id ? "bg-brand/25 text-foreground" : "text-muted-foreground")}>{t(k)}</a></li>)}
@@ -377,7 +380,7 @@ export default function App() {
                   <span>{t("hero_badge")}</span>
                 </div>
               </div>
-              <h1 key={lang} style={{ "--d": "80ms" } as CSSProperties} className="hero-rv font-display text-[clamp(2.2rem,min(9vw,11vh),4.9rem)] font-extrabold leading-[0.95] tracking-[-0.03em]">
+              <h1 key={lang} style={{ "--d": "80ms" } as CSSProperties} className="hero-rv font-display text-[clamp(2rem,min(7.5vw,9vh),3.9rem)] font-extrabold leading-[1.02] tracking-[-0.03em]">
                 <span className="inline">{t("hero_h1").split(" ").slice(0, -1).join(" ") + " "}</span>
                 <span className="inline text-accent">{t("hero_h1").split(" ").slice(-1)[0]}</span>
               </h1>
@@ -386,7 +389,7 @@ export default function App() {
               </div>
               <div className="hero-rv" style={{ "--d": "240ms" } as CSSProperties}>
                 <div className="mt-5 flex flex-wrap items-center justify-center gap-3 sm:gap-4 lg:justify-start">
-                  <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="transition-transform hover:-translate-y-0.5"><span className="inline-flex items-center justify-center rounded-full bg-gradient-to-br from-[#25bddc] via-[#0892b1] to-[#067490] text-white h-13 px-8 text-sm font-semibold shadow-xl shadow-brand/30 ">{t("hero_cta_services")}<ArrowUpRight className="ms-2 size-4 flip" />{ext}</span></a>
+                  <a href={wa(lang)} target="_blank" rel="noopener noreferrer" className="transition-transform hover:-translate-y-0.5"><span className="inline-flex items-center justify-center rounded-full bg-gradient-to-br from-[#25bddc] via-[#0892b1] to-[#067490] text-white h-13 px-8 text-sm font-semibold shadow-xl shadow-brand/30 ">{t("hero_cta_services")}<ArrowUpRight className="ms-2 size-4 flip" />{ext}</span></a>
                   <a href="#work" className="group inline-flex items-center gap-1.5 text-sm font-semibold hover:text-accent">{t("hero_cta_contact")}<ArrowUpRight className="size-4 flip transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" /></a>
                 </div>
               </div>
@@ -437,7 +440,7 @@ export default function App() {
               <R d={120}><p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted-foreground">{t("svc_desc")}</p></R>
             </div>
             <R d={160}><div className="flex flex-wrap items-center gap-3 pb-0.5">
-              <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className={cn(btn, "bg-brand text-white hover:opacity-90")}>{t("cta_whatsapp")}<ArrowUpRight className="size-4 flip" />{ext}</a>
+              <a href={wa(lang)} target="_blank" rel="noopener noreferrer" className={cn(btn, "bg-brand text-white hover:opacity-90")}>{t("cta_whatsapp")}<ArrowUpRight className="size-4 flip" />{ext}</a>
             </div></R>
           </div>
           <div className="mt-7 grid items-start border-t border-border lg:grid-cols-2 lg:gap-x-12">
@@ -463,13 +466,14 @@ export default function App() {
                     <div className="flex flex-1 flex-col p-4">
                       <span className="text-xs font-semibold uppercase tracking-wider text-accent">{t(FILTERS.find((f) => f[0] === w.cat)![1])}</span>
                       <p className="font-display mt-1 flex items-center justify-between text-lg font-semibold leading-snug">{title}<ArrowUpRight className="size-5 flip transition group-hover:-translate-y-1 group-hover:text-accent" />{ext}</p>
-                      <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-muted-foreground">{t("name" in w ? `wk_${w.id}` : `wk_${w.id}_desc`)}</p>
+                      <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">{t("name" in w ? `wk_${w.id}` : `wk_${w.id}_desc`)}</p>
                     </div>
                   </div>
                 </a>
               </div>
             })}
           </div>
+          <R><p className="mt-3 text-sm text-muted-foreground">{t("work_note")}</p></R>
         </Section>
 
         {/* ABOUT — logo clean, no icon over it */}
@@ -564,7 +568,7 @@ export default function App() {
             <R d={120}><p className="pb-0.5 text-[15px] leading-relaxed text-muted-foreground">{t("faq_desc")}</p></R>
           </div>
           <div className="mt-7 grid items-start border-t border-border lg:grid-cols-2 lg:gap-x-12">
-            {[range(2), [3, 4]].map((col, ci) => <div key={ci}>{col.map(faqItem)}</div>)}
+            {[range(3), [4, 5, 6]].map((col, ci) => <div key={ci}>{col.map(faqItem)}</div>)}
           </div>
         </Section>
 
@@ -577,7 +581,7 @@ export default function App() {
                 <Eyebrow n="09">{t("contact_eyebrow")}</Eyebrow>
                 <Heading text={t("cta_title")} />
                 <R d={120}><p className="mx-auto mt-2.5 max-w-xl text-[15px] leading-relaxed text-muted-foreground lg:mx-0">{t("cta_desc")}</p></R>
-                <R d={180}><a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block transition-transform hover:-translate-y-0.5"><span className="inline-flex items-center justify-center rounded-full bg-gradient-to-br from-[#25bddc] via-[#0892b1] to-[#067490] text-white h-11 px-7 text-sm font-semibold shadow-xl shadow-brand/30 ">{t("cta_btn")}</span></a></R>
+                <R d={180}><a href={wa(lang)} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block transition-transform hover:-translate-y-0.5"><span className="inline-flex items-center justify-center rounded-full bg-gradient-to-br from-[#25bddc] via-[#0892b1] to-[#067490] text-white h-11 px-7 text-sm font-semibold shadow-xl shadow-brand/30 ">{t("cta_btn")}</span></a></R>
                 <R d={220}><p className="mt-6 text-sm text-muted-foreground"><a href={`mailto:${EMAIL}`} className="font-medium text-foreground hover:text-accent">{EMAIL}</a><span aria-hidden="true"> · </span>{t("skill_langs")}<span aria-hidden="true"> · </span>{t("exp_loc1")}</p></R>
               </div>
               <R d={140}><ContactForm t={t} /></R>
@@ -600,7 +604,7 @@ export default function App() {
           </div>
         </div>
       </footer>
-      <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" aria-label={lang === "ar" ? "تواصل عبر واتساب" : "Chat on WhatsApp"} className="wa-glow fixed bottom-6 left-6 z-40 grid size-10 shadow-lg place-items-center rounded-full bg-[#25D366] text-white transition-transform hover:scale-110 focus-visible:scale-110">
+      <a href={wa(lang)} target="_blank" rel="noopener noreferrer" aria-label={lang === "ar" ? "تواصل عبر واتساب" : "Chat on WhatsApp"} className="wa-glow fixed bottom-6 left-6 z-40 grid size-10 shadow-lg place-items-center rounded-full bg-[#25D366] text-white transition-transform hover:scale-110 focus-visible:scale-110">
         <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden="true"><path d={WA_PATH} /></svg><span className="sr-only">{t("ext_new")}</span>
       </a>
       <a href="#hero" aria-label={t("aria_top")} title={t("aria_top")} className={cn("fixed bottom-6 right-6 z-40 grid size-10 place-items-center rounded-full border border-border bg-surface text-accent shadow-lg transition", scrolled ? "opacity-100" : "pointer-events-none opacity-0")}><ArrowUp className="size-5" strokeWidth={2.5} aria-hidden="true" /></a>
