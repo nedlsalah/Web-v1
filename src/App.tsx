@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react"
 import {
-  ArrowUp, ArrowUpRight, Award, Camera, Check, ChevronLeft, ChevronRight, Clapperboard,
+  ArrowLeft, ArrowUp, ArrowUpRight, Award, Camera, Check, ChevronLeft, ChevronRight, Clapperboard,
   CodeXml, Ear, Languages, Layers, Megaphone, Menu, MonitorSmartphone, Moon,
   MousePointerClick, Palette, PenTool, Play, Plus, SearchCheck, Send, Sun, Target, TrendingUp, Video, X,
 } from "lucide-react"
@@ -24,14 +24,18 @@ const WA_PATH = "M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.
 const NAV = [["work", "nav_work"], ["services", "nav_services"], ["about", "nav_about"], ["skills", "nav_skills"], ["contact", "nav_contact"]] as const
 /* Selected work shown inside the site: design, photography, and video.
    No client websites, names, screenshots, or outbound work links. */
-const DESIGN_WORK = ["beni-mellal", "food-social", "robot-burger", "bonita", "social-vol1", "flyers"] as const
-const PHOTO_WORK = [1, 2, 3, 4, 5, 6, 7, 8] as const
+const DESIGN_WORK = ["beni-mellal", "food-social", "robot-burger", "bonita", "social-vol1", "flyers", "seafood", "portfolio-ui", "ns-branding", "social-media"] as const
+const PHOTO_WORK = Array.from({ length: 20 }, (_, i) => i + 1)
 const VIDEO_WORK = [
-  { id: "exterior", dur: "0:25" },
-  { id: "flame", dur: "0:19" },
-  { id: "buffet", dur: "0:30" },
-  { id: "coffee", dur: "0:14" },
+  { id: "exterior", dur: "0:25" }, { id: "flame", dur: "0:19" }, { id: "buffet", dur: "0:30" }, { id: "coffee", dur: "0:14" },
+  { id: "chef", dur: "0:26" }, { id: "terrace", dur: "0:21" }, { id: "sultan", dur: "0:09" }, { id: "tea", dur: "0:21" },
+  { id: "sweets", dur: "0:13" }, { id: "moto", dur: "0:09" }, { id: "spa", dur: "0:20" }, { id: "banquet", dur: "0:20" },
 ] as const
+const parseRoute = () => {
+  const h = location.hash
+  const m = h.match(/^#\/work(?:\/(design|photo|video)(?:\/([a-z-]+))?)?$/)
+  return m ? { page: "work" as const, cat: (m[1] ?? "design") as string, project: m[2] ?? null } : { page: "home" as const, cat: "design", project: null as string | null }
+}
 const FILTERS = [["design", "filter_design"], ["photo", "filter_photo"], ["video", "filter_video"]] as const
 const SKILLS: [string, string[]][] = [
   ["sk_marketing", ["Meta Ads", "Google Ads", "SEO", "Google Analytics"]],
@@ -166,6 +170,8 @@ export default function App() {
   const [theme, setTheme] = useState<"dark" | "light">("dark")
   const [menu, setMenu] = useState(false)
   const [filter, setFilter] = useState<string>("design")
+  const [route, setRoute] = useState(parseRoute)
+  const [projImgs, setProjImgs] = useState<Record<string, string[]>>({})
   const [playing, setPlaying] = useState<string | null>(null)
   const [gal, setGal] = useState<Record<string, Record<string, string>>>({})
   const [vid, setVid] = useState<Record<string, string>>({})
@@ -182,17 +188,52 @@ export default function App() {
   /* Gallery media: lazy data-URI chunks, design when Work nears viewport,
      photo/posters on tab click, each video only on its play click. */
   const loadGallery = (tab: string) => {
-    if (galLoads.current[tab]) return
-    galLoads.current[tab] = true
-    const p = tab === "design" ? import("@/data/gallery/design") : tab === "photo" ? import("@/data/gallery/photo") : import("@/data/gallery/video-posters")
-    p.then((m) => setGal((s) => ({ ...s, [tab]: Object.values(m)[0] as Record<string, string> }))).catch(() => { galLoads.current[tab] = false })
+    const jobs: [string, () => Promise<Record<string, string>>][] =
+      tab === "design" ? [["design", () => import("@/data/gallery/design").then((m) => m.designMedia)], ["designExtra", () => import("@/data/gallery/design-extra").then((m) => m.designExtra)]]
+      : tab === "photo" ? [["photoA", () => import("@/data/gallery/photo-a").then((m) => m.photoMedia as unknown as Record<string, string>)], ["photoB", () => import("@/data/gallery/photo-b").then((m) => m.photoMedia as unknown as Record<string, string>)]]
+      : [["video", () => import("@/data/gallery/video-posters").then((m) => m.videoPosters)], ["videoExtra", () => import("@/data/gallery/video-posters-extra").then((m) => m.videoPostersExtra)]]
+    jobs.forEach(([key, fn]) => {
+      if (galLoads.current[key]) return
+      galLoads.current[key] = true
+      fn().then((data) => setGal((s) => ({ ...s, [key]: data }))).catch(() => { galLoads.current[key] = false })
+    })
+  }
+  const loadProject = (slug: string) => {
+    if (projImgs[slug] || galLoads.current[`proj-${slug}`]) return
+    galLoads.current[`proj-${slug}`] = true
+    const loaders: Record<string, () => Promise<{ images: string[] }>> = {
+      "social-media": () => import("@/data/gallery/project-social-media"), "flyers": () => import("@/data/gallery/project-flyers"),
+      "robot-burger": () => import("@/data/gallery/project-robot-burger"), "social-vol1": () => import("@/data/gallery/project-social-vol1"),
+      "seafood": () => import("@/data/gallery/project-seafood"), "portfolio-ui": () => import("@/data/gallery/project-portfolio-ui"),
+      "ns-branding": () => import("@/data/gallery/project-ns-branding"), "food-social": () => import("@/data/gallery/project-food-social"),
+    }
+    const fn = loaders[slug]
+    if (!fn) { setProjImgs((s) => ({ ...s, [slug]: [] })); return }
+    fn().then((m) => setProjImgs((s) => ({ ...s, [slug]: m.images }))).catch(() => { galLoads.current[`proj-${slug}`] = false })
   }
   const playVideo = (id: string) => {
     if (vid[id]) return setPlaying(id)
     setLoadingVid(id)
-    const p = id === "buffet" ? import("@/data/gallery/video-buffet") : id === "coffee" ? import("@/data/gallery/video-coffee") : id === "flame" ? import("@/data/gallery/video-flame") : import("@/data/gallery/video-exterior")
-    p.then((m) => { setVid((s) => ({ ...s, [id]: m.default })); setPlaying(id) }).catch(() => {}).finally(() => setLoadingVid(null))
+    const loaders: Record<string, () => Promise<{ default: string }>> = {
+      buffet: () => import("@/data/gallery/video-buffet"), coffee: () => import("@/data/gallery/video-coffee"),
+      flame: () => import("@/data/gallery/video-flame"), exterior: () => import("@/data/gallery/video-exterior"),
+      chef: () => import("@/data/gallery/video-chef"), terrace: () => import("@/data/gallery/video-terrace"),
+      sultan: () => import("@/data/gallery/video-sultan"), tea: () => import("@/data/gallery/video-tea"),
+      sweets: () => import("@/data/gallery/video-sweets"), moto: () => import("@/data/gallery/video-moto"),
+      spa: () => import("@/data/gallery/video-spa"), banquet: () => import("@/data/gallery/video-banquet"),
+    }
+    loaders[id]().then((m) => { setVid((s) => ({ ...s, [id]: m.default })); setPlaying(id) }).catch(() => {}).finally(() => setLoadingVid(null))
   }
+  useEffect(() => {
+    const onHash = () => {
+      const r = parseRoute(); setRoute(r); setPlaying(null); setMenu(false)
+      if (r.page === "work") { loadGallery(r.cat); if (r.project) { loadGallery("design"); loadProject(r.project) } scrollTo({ top: 0 }) }
+      else if (location.hash && location.hash !== "#hero") requestAnimationFrame(() => document.querySelector(location.hash)?.scrollIntoView())
+    }
+    addEventListener("hashchange", onHash)
+    if (parseRoute().page === "work") onHash()
+    return () => removeEventListener("hashchange", onHash)
+  }, [])
   useEffect(() => {
     const el = document.getElementById("work")
     if (!el || !("IntersectionObserver" in window)) return
@@ -218,7 +259,7 @@ export default function App() {
     )
     NAV.forEach(([id]) => { const el = document.getElementById(id); if (el) io.observe(el) })
     return () => io.disconnect()
-  }, [])
+  }, [route.page])
 
   /* Scroll blur-up reveal, once per element. No reduced-motion gate
      (owner requirement, same as marquee/testimonials). */
@@ -231,7 +272,7 @@ export default function App() {
     )
     document.querySelectorAll(".rv:not(.rv-in)").forEach((el) => io.observe(el))
     return () => io.disconnect()
-  }, [filter])
+  }, [filter, route])
 
   const tstTrack = useRef<HTMLDivElement>(null)
   const tstOffset = useRef(0)
@@ -268,7 +309,7 @@ export default function App() {
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-  }, [])
+  }, [route.page])
   const tstPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     tstDrag.current = { id: e.pointerId, startX: e.clientX, startY: e.clientY, lastX: e.clientX, lastT: performance.now(), vel: 0, moved: false, active: true }
     tstTarget.current = null; tstMomentum.current = 0
@@ -344,6 +385,70 @@ export default function App() {
       </div>
     </div>
   }
+
+  const designAll = { ...gal.design, ...gal.designExtra }
+  const photoAll = { ...gal.photoA, ...gal.photoB }
+  const posterAll = { ...gal.video, ...gal.videoExtra }
+  const overlay = (title: string, cta: string) => (
+    <span className="pointer-events-none absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-[#04222b]/90 via-[#067490]/25 to-transparent p-4 opacity-0 transition duration-500 group-hover:opacity-100 group-focus-visible:opacity-100">
+      <span className="translate-y-3 transition duration-500 group-hover:translate-y-0 group-focus-visible:translate-y-0">
+        <span className="block text-sm font-semibold text-white">{title}</span>
+        <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#7be3f5]">{cta}<ArrowUpRight className="size-3.5 flip" aria-hidden="true" /></span>
+      </span>
+    </span>
+  )
+  const designGrid = (items: readonly string[]) => (
+    <div className="mt-6 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-3">
+      {items.map((id) => { const i = DESIGN_WORK.indexOf(id as typeof DESIGN_WORK[number]); return (
+        <figure key={id}>
+          <a href={`#/work/design/${id}`} className="group relative block overflow-hidden rounded-3xl border border-border shadow-sm transition duration-500 hover:-translate-y-1.5 hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/25 focus-visible:-translate-y-1.5 focus-visible:border-accent/70" aria-label={`${t("work_open_project")}: ${t(`gal_d${i + 1}`)}`}>
+            {designAll[id] ? <img src={designAll[id]} alt={t(`gal_d${i + 1}`)} loading="lazy" decoding="async" width={720} height={563} className="aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-[1.04]" /> : <span className="block aspect-[4/3] w-full animate-pulse bg-surface" aria-hidden="true" />}
+            {overlay(t(`gal_d${i + 1}`), t("work_open_project"))}
+          </a>
+          <figcaption className="mt-2 text-sm font-medium">{t(`gal_d${i + 1}`)}</figcaption>
+        </figure>) })}
+    </div>
+  )
+  const photoGrid = (items: number[]) => (
+    <div className="mt-6 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
+      {items.map((n) => (
+        <figure key={n}>
+          <button type="button" disabled={!photoAll[n]} onClick={() => photoAll[n] && setLightbox({ src: photoAll[n], cap: t("gal_photo_cap") })} className="group relative block w-full overflow-hidden rounded-3xl border border-border shadow-sm transition duration-500 hover:-translate-y-1.5 hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/25 focus-visible:-translate-y-1.5" aria-label={t("gal_photo_cap")}>
+            {photoAll[n] ? <img src={photoAll[n]} alt={t("gal_photo_cap")} loading="lazy" decoding="async" width={800} height={601} className="aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-[1.04]" /> : <span className="block aspect-[4/3] w-full animate-pulse bg-surface" aria-hidden="true" />}
+            {overlay(t("gal_photo_cap"), t("work_open_project"))}
+          </button>
+        </figure>
+      ))}
+    </div>
+  )
+  const videoGrid = (items: typeof VIDEO_WORK[number][]) => (
+    <div className="mt-6 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
+      {items.map((v) => { const i = VIDEO_WORK.findIndex((x) => x.id === v.id); return (
+        <figure key={v.id}>
+          <div className="overflow-hidden rounded-3xl border border-border bg-black shadow-sm transition duration-500 hover:-translate-y-1.5 hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/25">
+            {playing === v.id && vid[v.id] ? (
+              <video src={vid[v.id]} poster={posterAll[v.id]} controls autoPlay playsInline preload="none" className="aspect-[9/16] w-full object-cover" />
+            ) : (
+              <button type="button" disabled={!posterAll[v.id] || loadingVid === v.id} onClick={() => playVideo(v.id)} className="group relative block w-full" aria-label={`${t("gal_play")}: ${t(`gal_v${i + 1}`)}`}>
+                {posterAll[v.id] ? <img src={posterAll[v.id]} alt={t(`gal_v${i + 1}`)} loading="lazy" decoding="async" width={360} height={640} className="aspect-[9/16] w-full object-cover transition duration-700 group-hover:scale-[1.04]" /> : <span className="block aspect-[9/16] w-full animate-pulse bg-surface" aria-hidden="true" />}
+                <span className="absolute inset-0 bg-gradient-to-t from-[#04222b]/85 via-transparent to-transparent opacity-70 transition duration-500 group-hover:opacity-100" aria-hidden="true" />
+                <span className="absolute inset-0 grid place-items-center"><span className={cn("grid size-14 place-items-center rounded-full bg-[#067490] text-white shadow-xl shadow-black/40 transition duration-500 group-hover:scale-110 group-hover:bg-[#0892b1]", loadingVid === v.id && "animate-pulse")}><Play className="ms-0.5 size-6" fill="currentColor" aria-hidden="true" /></span></span>
+                <span className="absolute bottom-3 start-3 translate-y-1 text-start text-xs font-semibold text-white opacity-0 transition duration-500 group-hover:translate-y-0 group-hover:opacity-100">{t(`gal_v${i + 1}`)}</span>
+                <span className="absolute bottom-3 end-3 rounded-full bg-black/70 px-2.5 py-1 text-xs font-semibold tabular-nums text-white">{v.dur}</span>
+              </button>
+            )}
+          </div>
+          <figcaption className="mt-2 text-sm font-medium">{t(`gal_v${i + 1}`)}</figcaption>
+        </figure>) })}
+    </div>
+  )
+  const catTabs = (current: string, hrefMode: boolean) => (
+    <div role="group" aria-label={t("aria_filter")} className="mt-5 flex flex-wrap gap-2">
+      {FILTERS.map(([f, k]) => hrefMode
+        ? <a key={f} href={`#/work/${f}`} aria-current={current === f ? "page" : undefined} className={cn("inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm font-medium transition hover:-translate-y-0.5", current === f ? "border-transparent bg-[#067490] text-white" : "border-border hover:bg-brand/15")}>{t(k)}</a>
+        : <button key={f} type="button" aria-pressed={current === f} onClick={() => { setFilter(f); setPlaying(null); loadGallery(f) }} className={cn("min-h-11 rounded-full border px-4 py-2 text-sm font-medium transition hover:-translate-y-0.5", current === f ? "border-transparent bg-[#067490] text-white" : "border-border hover:bg-brand/15")}>{t(k)}</button>)}
+    </div>
+  )
   const btn = "inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition hover:-translate-y-0.5"
 
   return (
@@ -355,7 +460,7 @@ export default function App() {
         <div className="flex h-14 w-full max-w-[1120px] items-center justify-between gap-2 rounded-full border border-border bg-background px-3 sm:gap-4 sm:px-5 shadow-2xl shadow-black/20">
           <a href="#hero" className="font-display shrink-0 text-base font-extrabold sm:text-lg" aria-label="NEDLSALAH">NEDL<span className="text-accent">SALAH</span></a>
           <nav aria-label={t("aria_main")} className="hidden lg:block"><ul className="flex gap-1">
-            {NAV.map(([id, k]) => <li key={id}><a href={`#${id}`} aria-current={active === id ? "true" : undefined} className={cn("inline-flex min-h-11 items-center rounded-full px-3 py-1.5 text-sm font-medium transition hover:bg-brand/20 hover:text-foreground", active === id ? "bg-brand/25 text-foreground" : "text-muted-foreground")}>{t(k)}</a></li>)}
+            {NAV.map(([id, k]) => <li key={id}><a href={id === "work" ? "#/work" : `#${id}`} aria-current={active === id ? "true" : undefined} className={cn("inline-flex min-h-11 items-center rounded-full px-3 py-1.5 text-sm font-medium transition hover:bg-brand/20 hover:text-foreground", active === id ? "bg-brand/25 text-foreground" : "text-muted-foreground")}>{t(k)}</a></li>)}
           </ul></nav>
           <div className="flex items-center gap-1">
             <button type="button" onClick={() => setLang(lang === "en" ? "ar" : "en")} aria-label={t("aria_lang")} className="min-h-11 rounded-full px-2 py-1.5 text-xs sm:px-3 font-semibold tracking-wider hover:bg-brand/20">
@@ -371,11 +476,41 @@ export default function App() {
         </div>
       </header>
       <div id="mobile-menu" inert={!menu} aria-hidden={!menu} className={cn("fixed inset-0 z-40 flex flex-col justify-center gap-2 bg-background px-8 transition lg:hidden", menu ? "opacity-100" : "pointer-events-none opacity-0")}>
-        {NAV.map(([id, k], i) => <a key={id} href={`#${id}`} onClick={() => setMenu(false)} className="font-display flex items-baseline gap-4 py-2 text-4xl font-bold"><span className="text-sm text-accent">0{i + 1}</span>{t(k)}</a>)}
+        {NAV.map(([id, k], i) => <a key={id} href={id === "work" ? "#/work" : `#${id}`} onClick={() => setMenu(false)} className="font-display flex items-baseline gap-4 py-2 text-4xl font-bold"><span className="text-sm text-accent">0{i + 1}</span>{t(k)}</a>)}
         <a href={wa(t)} target="_blank" rel="noopener noreferrer" onClick={() => setMenu(false)} className="mt-6 inline-flex min-h-11 w-fit items-center gap-2 rounded-full bg-[#067490] px-6 text-base font-semibold text-white">{t("cta_whatsapp")}<ArrowUpRight className="size-4 flip" />{ext}</a>
         <a href={`mailto:${EMAIL}`} className="mt-4 inline-flex min-h-11 items-center text-muted-foreground">{EMAIL}</a>
       </div>
 
+      {route.page === "work" ? (
+      <main id="main" className="pt-24 sm:pt-28">
+        <section className="relative overflow-hidden pb-14"><div className="relative mx-auto w-full max-w-[1120px] px-5 sm:px-8">
+          {route.project ? (() => { const i = DESIGN_WORK.indexOf(route.project as typeof DESIGN_WORK[number]); const imgs = projImgs[route.project]; const cover = designAll[route.project]; return (<>
+            <a href="#/work/design" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-accent hover:underline"><ArrowLeft className="size-4 flip" aria-hidden="true" />{t("work_back")}</a>
+            <h1 className="font-display mt-3 text-3xl font-extrabold leading-tight sm:text-5xl">{i >= 0 ? t(`gal_d${i + 1}`) : t("nav_work")}</h1>
+            <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">{t("work_design_desc")}</p>
+            <h2 className="sr-only">{t("work_project_images")}</h2>
+            <div className="mt-7 grid gap-5 sm:gap-7">
+              {imgs === undefined && <span className="block aspect-[16/10] w-full animate-pulse rounded-3xl bg-surface" aria-hidden="true" />}
+              {imgs !== undefined && imgs.length === 0 && cover && <img src={cover} alt={i >= 0 ? t(`gal_d${i + 1}`) : ""} decoding="async" className="w-full rounded-3xl border border-border object-cover" />}
+              {imgs?.map((src, n) => <button key={n} type="button" onClick={() => setLightbox({ src, cap: i >= 0 ? t(`gal_d${i + 1}`) : "" })} className="group relative block overflow-hidden rounded-3xl border border-border shadow-sm transition duration-500 hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/20" aria-label={t("work_project_images")}><img src={src} alt={i >= 0 ? t(`gal_d${i + 1}`) : ""} loading="lazy" decoding="async" className="w-full object-cover transition duration-700 group-hover:scale-[1.015]" /></button>)}
+            </div>
+            <h2 className="font-display mt-12 text-2xl font-bold">{t("work_more_design")}</h2>
+            {designGrid(DESIGN_WORK.filter((x) => x !== route.project).slice(0, 3))}
+          </>) })() : (<>
+            <a href="#hero" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-accent hover:underline"><ArrowLeft className="size-4 flip" aria-hidden="true" />{t("work_home")}</a>
+            <Eyebrow n="01">{t("nav_work")}</Eyebrow>
+            <Heading text={t("work_page_title")} />
+            <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">{t("work_page_desc")}</p>
+            <div className="mt-6 grid gap-4 sm:grid-cols-3">
+              {FILTERS.map(([f, k]) => <a key={f} href={`#/work/${f}`} aria-current={route.cat === f ? "page" : undefined} className={cn("group rounded-3xl border p-5 transition duration-500 hover:-translate-y-1 hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/20", route.cat === f ? "border-accent/60 bg-brand/10" : "border-border bg-surface/60")}><span className="font-display flex items-center justify-between text-lg font-semibold">{t(k)}<ArrowUpRight className="size-5 text-accent transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" aria-hidden="true" /></span><span className="mt-1.5 block text-sm leading-relaxed text-muted-foreground">{t(`work_${f}_desc`)}</span><span className="mt-3 block text-xs font-semibold uppercase tracking-wider text-accent">{f === "video" ? `${VIDEO_WORK.length} ${t("work_count_video")}` : t(`work_count_${f}`)}</span></a>)}
+            </div>
+            {route.cat === "design" && designGrid(DESIGN_WORK)}
+            {route.cat === "photo" && photoGrid(PHOTO_WORK)}
+            {route.cat === "video" && videoGrid([...VIDEO_WORK])}
+          </>)}
+        </div></section>
+      </main>
+      ) : (
       <main id="main">
         {/* HERO, centered text only, exactly 100svh, no image/orb/visual */}
         <section id="hero" className="relative flex h-svh flex-col items-center justify-center overflow-x-clip px-5 pt-16 sm:px-8">
@@ -417,69 +552,18 @@ export default function App() {
           </div>
         </div>
 
-        {/* WORK, in-site galleries: design, photography, video */}
+        {/* WORK preview, full galleries on the Work page */}
         <Section id="work" alt>
           <Eyebrow n="01">{t("work_eyebrow")}</Eyebrow>
           <Heading text={t("work_title")} />
           <R d={120}><p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">{t("work_desc")}</p></R>
-          <div role="group" aria-label={t("aria_filter")} className="rv mt-5 flex flex-wrap gap-2" style={{ transitionDelay: "140ms" }}>
-            {FILTERS.map(([f, k]) => <button key={f} type="button" aria-pressed={filter === f} onClick={() => { setFilter(f); setPlaying(null); loadGallery(f) }} className={cn("min-h-11 rounded-full border px-4 py-2 text-sm font-medium transition hover:-translate-y-0.5", filter === f ? "border-transparent bg-[#067490] text-white" : "border-border hover:bg-brand/15")}>{t(k)}</button>)}
+          {catTabs(filter, false)}
+          {filter === "design" && designGrid(DESIGN_WORK.slice(0, 6))}
+          {filter === "photo" && photoGrid(PHOTO_WORK.slice(0, 8))}
+          {filter === "video" && videoGrid(VIDEO_WORK.slice(0, 4))}
+          <div className="mt-8 text-center">
+            <a href="#/work" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-gradient-to-br from-[#0892b1] via-[#067490] to-[#055a70] px-8 text-sm font-semibold text-white shadow-xl shadow-brand/30 transition hover:-translate-y-0.5">{t("work_view_all")}<ArrowUpRight className="size-4 flip" aria-hidden="true" /></a>
           </div>
-          {filter === "design" && (
-            <div key="design" className="mt-6 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-3">
-              {DESIGN_WORK.map((id, i) => (
-                <figure key={id} className="rv" style={{ transitionDelay: `${(i % 3) * 70}ms` }}>
-                  <button type="button" disabled={!gal.design} onClick={() => gal.design && setLightbox({ src: gal.design[id], cap: t(`gal_d${i + 1}`) })} className="group block w-full overflow-hidden rounded-3xl border border-border transition duration-300 hover:-translate-y-1 hover:border-accent/50" aria-label={t(`gal_d${i + 1}`)} aria-busy={!gal.design}>
-                    {gal.design ? <img src={gal.design[id]} alt={t(`gal_d${i + 1}`)} decoding="async" width={720} height={563} className="aspect-[4/3] w-full object-cover transition duration-300 group-hover:scale-105" /> : <span className="block aspect-[4/3] w-full animate-pulse bg-surface" aria-hidden="true" />}
-                  </button>
-                  <figcaption className="mt-2 text-sm font-medium">{t(`gal_d${i + 1}`)}</figcaption>
-                </figure>
-              ))}
-            </div>
-          )}
-          {filter === "photo" && (
-            <div key="photo" className="mt-6 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
-              {PHOTO_WORK.map((n, i) => (
-                <figure key={n} className="rv" style={{ transitionDelay: `${(i % 4) * 70}ms` }}>
-                  <button type="button" disabled={!gal.photo} onClick={() => gal.photo && setLightbox({ src: gal.photo[n], cap: t("gal_photo_cap") })} className="group block w-full overflow-hidden rounded-3xl border border-border transition duration-300 hover:-translate-y-1 hover:border-accent/50" aria-label={t("gal_photo_cap")} aria-busy={!gal.photo}>
-                    {gal.photo ? <img src={gal.photo[n]} alt={t("gal_photo_cap")} decoding="async" width={800} height={601} className="aspect-[4/3] w-full object-cover transition duration-300 group-hover:scale-105" /> : <span className="block aspect-[4/3] w-full animate-pulse bg-surface" aria-hidden="true" />}
-                  </button>
-                </figure>
-              ))}
-            </div>
-          )}
-          {filter === "video" && (
-            <div key="video" className="mt-6 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
-              {VIDEO_WORK.map((v, i) => (
-                <figure key={v.id} className="rv" style={{ transitionDelay: `${i * 70}ms` }}>
-                  <div className="overflow-hidden rounded-3xl border border-border bg-black transition duration-300 hover:-translate-y-1 hover:border-accent/50">
-                    {playing === v.id && vid[v.id] ? (
-                      <video src={vid[v.id]} poster={gal.video?.[v.id]} controls autoPlay playsInline preload="none" className="aspect-[9/16] w-full object-cover" />
-                    ) : (
-                      <button type="button" disabled={!gal.video || loadingVid === v.id} onClick={() => playVideo(v.id)} className="group relative block w-full" aria-label={`${t("gal_play")}: ${t(`gal_v${i + 1}`)}`} aria-busy={!gal.video || loadingVid === v.id}>
-                        {gal.video ? <img src={gal.video[v.id]} alt={t(`gal_v${i + 1}`)} decoding="async" width={360} height={640} className="aspect-[9/16] w-full object-cover transition duration-300 group-hover:scale-105" /> : <span className="block aspect-[9/16] w-full animate-pulse bg-surface" aria-hidden="true" />}
-                        <span className="absolute inset-0 grid place-items-center bg-black/25 transition group-hover:bg-black/35">
-                          <span className={cn("grid size-14 place-items-center rounded-full bg-[#067490] text-white shadow-xl shadow-black/40 transition group-hover:scale-110", loadingVid === v.id && "animate-pulse")}><Play className="ms-0.5 size-6" fill="currentColor" aria-hidden="true" /></span>
-                        </span>
-                        <span className="absolute bottom-3 end-3 rounded-full bg-black/70 px-2.5 py-1 text-xs font-semibold tabular-nums text-white">{v.dur}</span>
-                      </button>
-                    )}
-                  </div>
-                  <figcaption className="mt-2 text-sm font-medium">{t(`gal_v${i + 1}`)}</figcaption>
-                </figure>
-              ))}
-            </div>
-          )}
-          {lightbox && (
-            <div role="dialog" aria-modal="true" aria-label={lightbox.cap} className="fixed inset-0 z-[70] grid place-items-center bg-black/85 p-5" onClick={() => setLightbox(null)}>
-              <figure className="max-h-full" onClick={(e) => e.stopPropagation()}>
-                <img src={lightbox.src} alt={lightbox.cap} className="max-h-[82svh] w-auto rounded-2xl object-contain" />
-                <figcaption className="mt-3 flex items-center justify-between gap-4 text-sm font-medium text-white">{lightbox.cap}
-                  <button type="button" onClick={() => setLightbox(null)} aria-label={t("gal_close")} className="grid size-11 shrink-0 place-items-center rounded-full border border-white/30 text-white transition hover:bg-white/10"><X className="size-5" aria-hidden="true" /></button>
-                </figcaption>
-              </figure>
-            </div>
-          )}
         </Section>
 
         {/* SERVICES, compact header + two-column accordion */}
@@ -643,6 +727,17 @@ export default function App() {
           </div>
         </Section>
       </main>
+      )}
+      {lightbox && (
+        <div role="dialog" aria-modal="true" aria-label={lightbox.cap} className="fixed inset-0 z-[70] grid place-items-center bg-black/85 p-5" onClick={() => setLightbox(null)}>
+          <figure className="max-h-full" onClick={(e) => e.stopPropagation()}>
+            <img src={lightbox.src} alt={lightbox.cap} className="max-h-[82svh] w-auto rounded-2xl object-contain" />
+            <figcaption className="mt-3 flex items-center justify-between gap-4 text-sm font-medium text-white">{lightbox.cap}
+              <button type="button" onClick={() => setLightbox(null)} aria-label={t("gal_close")} className="grid size-11 shrink-0 place-items-center rounded-full border border-white/30 text-white transition hover:bg-white/10"><X className="size-5" aria-hidden="true" /></button>
+            </figcaption>
+          </figure>
+        </div>
+      )}
 
       <footer className="border-t border-border py-7">
         <div className="mx-auto flex max-w-[1120px] flex-col gap-2.5 px-5 text-sm text-muted-foreground sm:px-8">
