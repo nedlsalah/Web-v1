@@ -462,7 +462,7 @@ export default function App() {
             {[range(3), [4, 5, 6]].map((col, ci) => <ol key={ci}>{col.map(svcItem)}</ol>)}
           </div>
           <R d={100}><h3 className="font-display mt-9 text-xl font-semibold sm:text-2xl">{t("eng_title")}</h3></R>
-          <div className="mt-4 grid gap-4 sm:gap-5 lg:grid-cols-3">
+          <div className="mt-4 grid auto-rows-fr items-stretch gap-4 sm:gap-5 lg:grid-cols-3">
             {range(3).map((n, i) => (
               <R key={n} className="h-full" d={i * 70}><div className="flex h-full flex-col rounded-3xl border border-border bg-surface/60 p-5 transition duration-300 hover:-translate-y-1 hover:border-accent/50">
                 <h4 className="font-display text-lg font-semibold">{t(`eng${n}_title`)}</h4>
