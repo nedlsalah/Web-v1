@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react"
 import {
-  ArrowUpRight, Award, CalendarCheck, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, Clapperboard,
+  ArrowUp, ArrowUpRight, Award, CalendarCheck, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, Clapperboard,
   CodeXml, Ear, Languages, Layers, Mail, MapPin, Megaphone, Menu, MonitorSmartphone, Moon,
-  MousePointerClick, Palette, PenTool, Plus, Route, SearchCheck, Send, Sun, Target, TrendingUp, Video, X,
+  MousePointerClick, Palette, PenTool, Plus, SearchCheck, Send, Sun, Target, TrendingUp, Video, X,
 } from "lucide-react"
 import dict from "@/data/i18n.json"
 import { cn } from "@/lib/utils"
@@ -617,7 +617,7 @@ export default function App() {
       <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" aria-label={lang === "ar" ? "تواصل عبر واتساب" : "Chat on WhatsApp"} className="wa-glow fixed bottom-5 left-5 z-40 grid size-11 place-items-center rounded-full bg-[#25D366] text-white transition-transform hover:scale-110 focus-visible:scale-110">
         <svg viewBox="0 0 24 24" className="size-6" fill="currentColor" aria-hidden="true"><path d={WA_PATH} /></svg><span className="sr-only">{t("ext_new")}</span>
       </a>
-      <a href="#hero" aria-label={t("aria_top")} className={cn("fixed bottom-5 right-5 z-40 grid size-11 place-items-center rounded-full border border-border bg-surface text-accent shadow-lg transition", scrolled ? "opacity-100" : "pointer-events-none opacity-0")}><Route className="size-5" /></a>
+      <a href="#hero" aria-label={t("aria_top")} title={t("aria_top")} className={cn("fixed bottom-5 right-5 z-40 grid size-11 place-items-center rounded-full border border-border bg-surface text-accent shadow-lg transition", scrolled ? "opacity-100" : "pointer-events-none opacity-0")}><ArrowUp className="size-6" strokeWidth={2.5} aria-hidden="true" /></a>
     </>
   )
 }
