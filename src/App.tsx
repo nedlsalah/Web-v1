@@ -168,8 +168,10 @@ function ContactForm({ t }: { t: (k: string) => string }) {
       {/* Honeypot: hidden from people, bots fill it and get rejected */}
       <input type="checkbox" name="botcheck" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
       <button type="submit" disabled={state === "sending"}
+        title={state === "sending" ? t("form_sending") : t("form_send")}
+        aria-label={state === "sending" ? t("form_sending") : t("form_send")}
         className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-br from-[#25bddc] via-[#0892b1] to-[#067490] px-7 text-sm font-semibold text-white shadow-xl shadow-brand/30 transition hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-70 sm:w-auto">
-        {state === "sending" ? t("form_sending") : t("form_send")}<Send className="size-4 flip" />
+        {state === "sending" ? t("form_sending") : t("form_send")}<Send aria-hidden="true" className="size-4 flip" />
       </button>
       {state === "success" && <p role="status" className="mt-2.5 flex items-center gap-1.5 text-sm font-medium text-accent"><Check className="size-4 shrink-0" />{t("form_success")}</p>}
       {state === "error" && <p role="alert" className="mt-2.5 text-sm font-medium text-red-400">{t("form_error")}</p>}
