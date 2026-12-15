@@ -499,11 +499,10 @@ export default function App() {
             <R d={120}><p className="pb-0.5 text-[15px] leading-relaxed text-muted-foreground">{t("proc_desc")}</p></R>
           </div>
           <ol className="relative mt-7 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
-            <span aria-hidden="true" className="route-line absolute inset-x-6 top-7 hidden lg:block" />
-            {range(4).map((n) => <li key={n} className="relative h-full"><R className="h-full" d={(n - 1) * 70}><div className="h-full rounded-3xl border border-border bg-background/60 p-5 transition duration-300 hover:-translate-y-1 hover:border-accent/50">
+            {range(4).map((n) => <li key={n} className="relative h-full"><R className="h-full" d={(n - 1) * 70}><div className="h-full rounded-3xl border border-border bg-background/60 p-4 sm:p-5 transition duration-300 hover:-translate-y-1 hover:border-accent/50">
               <span className="relative z-10 grid size-9 place-items-center rounded-full bg-brand font-display text-lg font-bold text-white shadow-lg shadow-brand/40">{n}</span>
-              <h3 className="font-display mt-2.5 text-lg font-semibold">{t(`proc${n}_title`)}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{t(`proc${n}_desc`)}</p>
+              <h3 className="font-display mt-2.5 text-base font-semibold sm:text-lg">{t(`proc${n}_title`)}</h3>
+              <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">{t(`proc${n}_desc`)}</p>
             </div></R></li>)}
           </ol>
         </Section>
@@ -517,7 +516,7 @@ export default function App() {
           </div>
           <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[...SKILLS, ["sk_languages", [t("skill_langs")]] as [string, string[]]].map(([k, items], si) => (
-              <R className="h-full" d={si * 60}><div className="h-full rounded-3xl border border-border bg-background/60 p-5 transition duration-300 hover:-translate-y-1 hover:border-accent/50">
+              <R className="h-full" d={si * 60}><div className="h-full rounded-3xl border border-border bg-background/60 p-4 sm:p-5 transition duration-300 hover:-translate-y-1 hover:border-accent/50">
                 {(() => { const SkillIcon = SKILL_ICONS[k] ?? Target; return <h3 className="flex items-center gap-2 font-semibold"><SkillIcon className="size-5 text-accent" />{t(k)}</h3> })()}
                 <ul className="mt-2.5 flex flex-wrap gap-1.5">{items.map((s) => <li key={s} className="rounded-full border border-border bg-surface/70 px-3 py-1 text-[13px] transition hover:border-accent/60 hover:text-accent">{s}</li>)}</ul>
               </div></R>
