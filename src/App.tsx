@@ -25,12 +25,8 @@ const NAV = [["work", "nav_work"], ["services", "nav_services"], ["about", "nav_
 /* Selected work shown inside the site: design, photography, and video.
    No client websites, names, screenshots, or outbound work links. */
 const DESIGN_WORK = ["beni-mellal", "food-social", "robot-burger", "bonita", "social-vol1", "flyers", "seafood", "portfolio-ui", "ns-branding", "social-media"] as const
-const PHOTO_WORK = Array.from({ length: 20 }, (_, i) => i + 1)
-const VIDEO_WORK = [
-  { id: "exterior", dur: "0:25" }, { id: "flame", dur: "0:19" }, { id: "buffet", dur: "0:30" }, { id: "coffee", dur: "0:14" },
-  { id: "chef", dur: "0:26" }, { id: "terrace", dur: "0:21" }, { id: "sultan", dur: "0:09" }, { id: "tea", dur: "0:21" },
-  { id: "sweets", dur: "0:13" }, { id: "moto", dur: "0:09" }, { id: "spa", dur: "0:20" }, { id: "banquet", dur: "0:20" },
-] as const
+const PHOTO_WORK = Array.from({ length: 35 }, (_, i) => i + 1)
+const VIDEO_WORK = [{ id: "v01", dur: "0:25" }, { id: "v02", dur: "0:19" }, { id: "v03", dur: "0:38" }, { id: "v04", dur: "0:26" }, { id: "v05", dur: "1:17" }, { id: "v06", dur: "0:29" }, { id: "v07", dur: "0:14" }, { id: "v08", dur: "0:51" }, { id: "v09", dur: "0:15" }, { id: "v10", dur: "0:21" }, { id: "v11", dur: "0:09" }, { id: "v12", dur: "0:21" }, { id: "v13", dur: "0:13" }, { id: "v14", dur: "0:27" }, { id: "v15", dur: "0:38" }, { id: "v16", dur: "0:08" }, { id: "v17", dur: "0:05" }, { id: "v18", dur: "0:56" }, { id: "v19", dur: "0:32" }, { id: "v20", dur: "0:09" }, { id: "v21", dur: "1:00" }, { id: "v22", dur: "0:37" }, { id: "v23", dur: "0:54" }, { id: "v24", dur: "0:45" }, { id: "v25", dur: "0:37" }, { id: "v26", dur: "0:18" }, { id: "v27", dur: "0:58" }, { id: "v28", dur: "0:19" }, { id: "v29", dur: "0:40" }, { id: "v30", dur: "0:58" }, { id: "v31", dur: "0:37" }, { id: "v32", dur: "0:23" }, { id: "v33", dur: "0:22" }, { id: "v34", dur: "0:53" }, { id: "v35", dur: "0:25" }, { id: "v36", dur: "0:39" }, { id: "v37", dur: "0:37" }, { id: "v38", dur: "0:57" }, { id: "v39", dur: "0:37" }, { id: "v40", dur: "0:49" }, { id: "v41", dur: "0:41" }, { id: "v42", dur: "0:19" }, { id: "v43", dur: "0:22" }, { id: "v44", dur: "0:23" }, { id: "v45", dur: "1:30" }, { id: "v46", dur: "0:58" }] as const
 const parseRoute = () => {
   const h = location.hash
   const m = h.match(/^#\/work(?:\/(design|photo|video)(?:\/([a-z-]+))?)?$/)
@@ -177,7 +173,9 @@ export default function App() {
   const [vid, setVid] = useState<Record<string, string>>({})
   const [loadingVid, setLoadingVid] = useState<string | null>(null)
   const galLoads = useRef<Record<string, boolean>>({})
-  const [lightbox, setLightbox] = useState<{ src: string; cap: string } | null>(null)
+  const photoAllRef = useRef<Record<string, string>>({})
+  const [lightbox, setLightbox] = useState<{ src: string; cap: string; thumb?: string; loading?: boolean } | null>(null)
+  const [shown, setShown] = useState(12)
   const [open, setOpen] = useState(-1)
   const [faq, setFaq] = useState(-1)
   const [scrolled, setScrolled] = useState(false)
@@ -190,8 +188,8 @@ export default function App() {
   const loadGallery = (tab: string) => {
     const jobs: [string, () => Promise<Record<string, string>>][] =
       tab === "design" ? [["design", () => import("@/data/gallery/design").then((m) => m.designMedia)], ["designExtra", () => import("@/data/gallery/design-extra").then((m) => m.designExtra)]]
-      : tab === "photo" ? [["photoA", () => import("@/data/gallery/photo-a").then((m) => m.photoMedia as unknown as Record<string, string>)], ["photoB", () => import("@/data/gallery/photo-b").then((m) => m.photoMedia as unknown as Record<string, string>)]]
-      : [["video", () => import("@/data/gallery/video-posters").then((m) => m.videoPosters)], ["videoExtra", () => import("@/data/gallery/video-posters-extra").then((m) => m.videoPostersExtra)]]
+      : tab === "photo" ? [["photoA", () => import("@/data/gallery/photo-a").then((m) => m.photoMedia as unknown as Record<string, string>)], ["photoB", () => import("@/data/gallery/photo-b").then((m) => m.photoMedia as unknown as Record<string, string>)], ["photoC", () => import("@/data/gallery/photo-c").then((m) => m.photoMedia as unknown as Record<string, string>)]]
+      : [["postersA", () => import("@/data/gallery/video-posters-a").then((m) => m.videoPostersA)], ["postersB", () => import("@/data/gallery/video-posters-b").then((m) => m.videoPostersB)], ["postersC", () => import("@/data/gallery/video-posters-c").then((m) => m.videoPostersC)], ["postersD", () => import("@/data/gallery/video-posters-d").then((m) => m.videoPostersD)]]
     jobs.forEach(([key, fn]) => {
       if (galLoads.current[key]) return
       galLoads.current[key] = true
@@ -201,32 +199,36 @@ export default function App() {
   const loadProject = (slug: string) => {
     if (projImgs[slug] || galLoads.current[`proj-${slug}`]) return
     galLoads.current[`proj-${slug}`] = true
-    const loaders: Record<string, () => Promise<{ images: string[] }>> = {
-      "social-media": () => import("@/data/gallery/project-social-media"), "flyers": () => import("@/data/gallery/project-flyers"),
-      "robot-burger": () => import("@/data/gallery/project-robot-burger"), "social-vol1": () => import("@/data/gallery/project-social-vol1"),
-      "seafood": () => import("@/data/gallery/project-seafood"), "portfolio-ui": () => import("@/data/gallery/project-portfolio-ui"),
-      "ns-branding": () => import("@/data/gallery/project-ns-branding"), "food-social": () => import("@/data/gallery/project-food-social"),
+    const one = (fn: () => Promise<{ images: string[] }>) => [fn]
+    const loaders: Record<string, (() => Promise<{ images: string[] }>)[]> = {
+      "beni-mellal": [() => import("@/data/gallery/project-beni-mellal"), () => import("@/data/gallery/project-beni-mellal-2"), () => import("@/data/gallery/project-beni-mellal-3"), () => import("@/data/gallery/project-beni-mellal-4")],
+      "bonita": one(() => import("@/data/gallery/project-bonita")),
+      "social-media": [() => import("@/data/gallery/project-social-media"), () => import("@/data/gallery/project-social-media-2"), () => import("@/data/gallery/project-social-media-3"), () => import("@/data/gallery/project-social-media-4"), () => import("@/data/gallery/project-social-media-5"), () => import("@/data/gallery/project-social-media-6"), () => import("@/data/gallery/project-social-media-7")],
+      "flyers": one(() => import("@/data/gallery/project-flyers")), "robot-burger": one(() => import("@/data/gallery/project-robot-burger")),
+      "social-vol1": one(() => import("@/data/gallery/project-social-vol1")), "seafood": one(() => import("@/data/gallery/project-seafood")),
+      "portfolio-ui": one(() => import("@/data/gallery/project-portfolio-ui")), "ns-branding": one(() => import("@/data/gallery/project-ns-branding")),
+      "food-social": one(() => import("@/data/gallery/project-food-social")),
     }
-    const fn = loaders[slug]
-    if (!fn) { setProjImgs((s) => ({ ...s, [slug]: [] })); return }
-    fn().then((m) => setProjImgs((s) => ({ ...s, [slug]: m.images }))).catch(() => { galLoads.current[`proj-${slug}`] = false })
+    const parts = loaders[slug] ?? []
+    setProjImgs((st) => ({ ...st, [slug]: [] }))
+    /* Parts load one by one so first sharp images show fast, rest follow. */
+    parts.reduce((chain, fn) => chain.then(() => fn().then((mod) => setProjImgs((st) => ({ ...st, [slug]: [...(st[slug] ?? []), ...mod.images] })))).catch(() => {}), Promise.resolve())
+  }
+  const openPhoto = (n: number) => {
+    const thumb = photoAllRef.current[n]
+    setLightbox({ src: thumb, thumb, cap: t("gal_photo_cap"), loading: true })
+    const batches = [() => import("@/data/gallery/photo-hi-a"), () => import("@/data/gallery/photo-hi-b"), () => import("@/data/gallery/photo-hi-c"), () => import("@/data/gallery/photo-hi-d"), () => import("@/data/gallery/photo-hi-e"), () => import("@/data/gallery/photo-hi-f"), () => import("@/data/gallery/photo-hi-g"), () => import("@/data/gallery/photo-hi-h"), () => import("@/data/gallery/photo-hi-i")]
+    batches[Math.floor((n - 1) / 4)]().then((mod) => setLightbox((lb) => lb ? { ...lb, src: mod.photoHi[n] ?? lb.src, loading: false } : lb)).catch(() => setLightbox((lb) => lb ? { ...lb, loading: false } : lb))
   }
   const playVideo = (id: string) => {
     if (vid[id]) return setPlaying(id)
     setLoadingVid(id)
-    const loaders: Record<string, () => Promise<{ default: string }>> = {
-      buffet: () => import("@/data/gallery/video-buffet"), coffee: () => import("@/data/gallery/video-coffee"),
-      flame: () => import("@/data/gallery/video-flame"), exterior: () => import("@/data/gallery/video-exterior"),
-      chef: () => import("@/data/gallery/video-chef"), terrace: () => import("@/data/gallery/video-terrace"),
-      sultan: () => import("@/data/gallery/video-sultan"), tea: () => import("@/data/gallery/video-tea"),
-      sweets: () => import("@/data/gallery/video-sweets"), moto: () => import("@/data/gallery/video-moto"),
-      spa: () => import("@/data/gallery/video-spa"), banquet: () => import("@/data/gallery/video-banquet"),
-    }
+    const loaders: Record<string, () => Promise<{ default: string }>> = { v01: () => import("@/data/gallery/video-v01"), v02: () => import("@/data/gallery/video-v02"), v03: () => import("@/data/gallery/video-v03"), v04: () => import("@/data/gallery/video-v04"), v05: () => import("@/data/gallery/video-v05"), v06: () => import("@/data/gallery/video-v06"), v07: () => import("@/data/gallery/video-v07"), v08: () => import("@/data/gallery/video-v08"), v09: () => import("@/data/gallery/video-v09"), v10: () => import("@/data/gallery/video-v10"), v11: () => import("@/data/gallery/video-v11"), v12: () => import("@/data/gallery/video-v12"), v13: () => import("@/data/gallery/video-v13"), v14: () => import("@/data/gallery/video-v14"), v15: () => import("@/data/gallery/video-v15"), v16: () => import("@/data/gallery/video-v16"), v17: () => import("@/data/gallery/video-v17"), v18: () => import("@/data/gallery/video-v18"), v19: () => import("@/data/gallery/video-v19"), v20: () => import("@/data/gallery/video-v20"), v21: () => import("@/data/gallery/video-v21"), v22: () => import("@/data/gallery/video-v22"), v23: () => import("@/data/gallery/video-v23"), v24: () => import("@/data/gallery/video-v24"), v25: () => import("@/data/gallery/video-v25"), v26: () => import("@/data/gallery/video-v26"), v27: () => import("@/data/gallery/video-v27"), v28: () => import("@/data/gallery/video-v28"), v29: () => import("@/data/gallery/video-v29"), v30: () => import("@/data/gallery/video-v30"), v31: () => import("@/data/gallery/video-v31"), v32: () => import("@/data/gallery/video-v32"), v33: () => import("@/data/gallery/video-v33"), v34: () => import("@/data/gallery/video-v34"), v35: () => import("@/data/gallery/video-v35"), v36: () => import("@/data/gallery/video-v36"), v37: () => import("@/data/gallery/video-v37"), v38: () => import("@/data/gallery/video-v38"), v39: () => import("@/data/gallery/video-v39"), v40: () => import("@/data/gallery/video-v40"), v41: () => import("@/data/gallery/video-v41"), v42: () => import("@/data/gallery/video-v42"), v43: () => import("@/data/gallery/video-v43"), v44: () => import("@/data/gallery/video-v44"), v45: () => import("@/data/gallery/video-v45"), v46: () => import("@/data/gallery/video-v46") }
     loaders[id]().then((m) => { setVid((s) => ({ ...s, [id]: m.default })); setPlaying(id) }).catch(() => {}).finally(() => setLoadingVid(null))
   }
   useEffect(() => {
     const onHash = () => {
-      const r = parseRoute(); setRoute(r); setPlaying(null); setMenu(false)
+      const r = parseRoute(); setRoute(r); setPlaying(null); setMenu(false); setShown(12)
       if (r.page === "work") { loadGallery(r.cat); if (r.project) { loadGallery("design"); loadProject(r.project) } scrollTo({ top: 0 }) }
       else if (location.hash && location.hash !== "#hero") requestAnimationFrame(() => document.querySelector(location.hash)?.scrollIntoView())
     }
@@ -387,8 +389,9 @@ export default function App() {
   }
 
   const designAll = { ...gal.design, ...gal.designExtra }
-  const photoAll = { ...gal.photoA, ...gal.photoB }
-  const posterAll = { ...gal.video, ...gal.videoExtra }
+  const photoAll = { ...gal.photoA, ...gal.photoB, ...gal.photoC }
+  photoAllRef.current = photoAll
+  const posterAll = { ...gal.postersA, ...gal.postersB, ...gal.postersC, ...gal.postersD }
   const overlay = (title: string, cta: string) => (
     <span className="pointer-events-none absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-[#04222b]/90 via-[#067490]/25 to-transparent p-4 opacity-0 transition duration-500 group-hover:opacity-100 group-focus-visible:opacity-100">
       <span className="translate-y-3 transition duration-500 group-hover:translate-y-0 group-focus-visible:translate-y-0">
@@ -413,7 +416,7 @@ export default function App() {
     <div className="mt-6 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
       {items.map((n) => (
         <figure key={n}>
-          <button type="button" disabled={!photoAll[n]} onClick={() => photoAll[n] && setLightbox({ src: photoAll[n], cap: t("gal_photo_cap") })} className="group relative block w-full overflow-hidden rounded-3xl border border-border shadow-sm transition duration-500 hover:-translate-y-1.5 hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/25 focus-visible:-translate-y-1.5" aria-label={t("gal_photo_cap")}>
+          <button type="button" disabled={!photoAll[n]} onClick={() => photoAll[n] && openPhoto(n)} className="group relative block w-full overflow-hidden rounded-3xl border border-border shadow-sm transition duration-500 hover:-translate-y-1.5 hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/25 focus-visible:-translate-y-1.5" aria-label={t("gal_photo_cap")}>
             {photoAll[n] ? <img src={photoAll[n]} alt={t("gal_photo_cap")} loading="lazy" decoding="async" width={800} height={601} className="aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-[1.04]" /> : <span className="block aspect-[4/3] w-full animate-pulse bg-surface" aria-hidden="true" />}
             {overlay(t("gal_photo_cap"), t("work_open_project"))}
           </button>
@@ -429,16 +432,16 @@ export default function App() {
             {playing === v.id && vid[v.id] ? (
               <video src={vid[v.id]} poster={posterAll[v.id]} controls autoPlay playsInline preload="none" className="aspect-[9/16] w-full object-cover" />
             ) : (
-              <button type="button" disabled={!posterAll[v.id] || loadingVid === v.id} onClick={() => playVideo(v.id)} className="group relative block w-full" aria-label={`${t("gal_play")}: ${t(`gal_v${i + 1}`)}`}>
-                {posterAll[v.id] ? <img src={posterAll[v.id]} alt={t(`gal_v${i + 1}`)} loading="lazy" decoding="async" width={360} height={640} className="aspect-[9/16] w-full object-cover transition duration-700 group-hover:scale-[1.04]" /> : <span className="block aspect-[9/16] w-full animate-pulse bg-surface" aria-hidden="true" />}
+              <button type="button" disabled={!posterAll[v.id] || loadingVid === v.id} onClick={() => playVideo(v.id)} className="group relative block w-full" aria-label={`${t("gal_play")}: ${`${t("gal_video_cap")} ${i + 1}`}`}>
+                {posterAll[v.id] ? <img src={posterAll[v.id]} alt={`${t("gal_video_cap")} ${i + 1}`} loading="lazy" decoding="async" width={360} height={640} className="aspect-[9/16] w-full object-cover transition duration-700 group-hover:scale-[1.04]" /> : <span className="block aspect-[9/16] w-full animate-pulse bg-surface" aria-hidden="true" />}
                 <span className="absolute inset-0 bg-gradient-to-t from-[#04222b]/85 via-transparent to-transparent opacity-70 transition duration-500 group-hover:opacity-100" aria-hidden="true" />
                 <span className="absolute inset-0 grid place-items-center"><span className={cn("grid size-14 place-items-center rounded-full bg-[#067490] text-white shadow-xl shadow-black/40 transition duration-500 group-hover:scale-110 group-hover:bg-[#0892b1]", loadingVid === v.id && "animate-pulse")}><Play className="ms-0.5 size-6" fill="currentColor" aria-hidden="true" /></span></span>
-                <span className="absolute bottom-3 start-3 translate-y-1 text-start text-xs font-semibold text-white opacity-0 transition duration-500 group-hover:translate-y-0 group-hover:opacity-100">{t(`gal_v${i + 1}`)}</span>
+                <span className="absolute bottom-3 start-3 translate-y-1 text-start text-xs font-semibold text-white opacity-0 transition duration-500 group-hover:translate-y-0 group-hover:opacity-100">{`${t("gal_video_cap")} ${i + 1}`}</span>
                 <span className="absolute bottom-3 end-3 rounded-full bg-black/70 px-2.5 py-1 text-xs font-semibold tabular-nums text-white">{v.dur}</span>
               </button>
             )}
           </div>
-          <figcaption className="mt-2 text-sm font-medium">{t(`gal_v${i + 1}`)}</figcaption>
+          <figcaption className="mt-2 text-sm font-medium">{`${t("gal_video_cap")} ${i + 1}`}</figcaption>
         </figure>) })}
     </div>
   )
@@ -492,6 +495,7 @@ export default function App() {
             <div className="mt-7 grid gap-5 sm:gap-7">
               {imgs === undefined && <span className="block aspect-[16/10] w-full animate-pulse rounded-3xl bg-surface" aria-hidden="true" />}
               {imgs !== undefined && imgs.length === 0 && cover && <img src={cover} alt={i >= 0 ? t(`gal_d${i + 1}`) : ""} decoding="async" className="w-full rounded-3xl border border-border object-cover" />}
+              {imgs !== undefined && imgs.length > 0 && <span className="sr-only" role="status">{t("work_loading")}</span>}
               {imgs?.map((src, n) => <button key={n} type="button" onClick={() => setLightbox({ src, cap: i >= 0 ? t(`gal_d${i + 1}`) : "" })} className="group relative block overflow-hidden rounded-3xl border border-border shadow-sm transition duration-500 hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/20" aria-label={t("work_project_images")}><img src={src} alt={i >= 0 ? t(`gal_d${i + 1}`) : ""} loading="lazy" decoding="async" className="w-full object-cover transition duration-700 group-hover:scale-[1.015]" /></button>)}
             </div>
             <h2 className="font-display mt-12 text-2xl font-bold">{t("work_more_design")}</h2>
@@ -502,11 +506,11 @@ export default function App() {
             <Heading text={t("work_page_title")} />
             <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">{t("work_page_desc")}</p>
             <div className="mt-6 grid gap-4 sm:grid-cols-3">
-              {FILTERS.map(([f, k]) => <a key={f} href={`#/work/${f}`} aria-current={route.cat === f ? "page" : undefined} className={cn("group rounded-3xl border p-5 transition duration-500 hover:-translate-y-1 hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/20", route.cat === f ? "border-accent/60 bg-brand/10" : "border-border bg-surface/60")}><span className="font-display flex items-center justify-between text-lg font-semibold">{t(k)}<ArrowUpRight className="size-5 text-accent transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" aria-hidden="true" /></span><span className="mt-1.5 block text-sm leading-relaxed text-muted-foreground">{t(`work_${f}_desc`)}</span><span className="mt-3 block text-xs font-semibold uppercase tracking-wider text-accent">{f === "video" ? `${VIDEO_WORK.length} ${t("work_count_video")}` : t(`work_count_${f}`)}</span></a>)}
+              {FILTERS.map(([f, k]) => <a key={f} href={`#/work/${f}`} aria-current={route.cat === f ? "page" : undefined} className={cn("group rounded-3xl border p-5 transition duration-500 hover:-translate-y-1 hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/20", route.cat === f ? "border-accent/60 bg-brand/10" : "border-border bg-surface/60")}><span className="font-display flex items-center justify-between text-lg font-semibold">{t(k)}<ArrowUpRight className="size-5 text-accent transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" aria-hidden="true" /></span><span className="mt-1.5 block text-sm leading-relaxed text-muted-foreground">{t(`work_${f}_desc`)}</span><span className="mt-3 block text-xs font-semibold uppercase tracking-wider text-accent">{f === "design" ? t("work_count_design") : f === "photo" ? `${PHOTO_WORK.length} ${t("work_count_photo")}` : `${VIDEO_WORK.length} ${t("work_count_video")}`}</span></a>)}
             </div>
             {route.cat === "design" && designGrid(DESIGN_WORK)}
-            {route.cat === "photo" && photoGrid(PHOTO_WORK)}
-            {route.cat === "video" && videoGrid([...VIDEO_WORK])}
+            {route.cat === "photo" && <>{photoGrid(PHOTO_WORK.slice(0, shown))}{shown < PHOTO_WORK.length && <div className="mt-8 text-center"><button type="button" onClick={() => setShown((v) => v + 12)} className="inline-flex min-h-12 items-center rounded-full border border-accent/60 px-8 text-sm font-semibold text-accent transition hover:-translate-y-0.5 hover:bg-brand/15">{t("work_load_more")} ({PHOTO_WORK.length - shown})</button></div>}</>}
+            {route.cat === "video" && <>{videoGrid(VIDEO_WORK.slice(0, shown))}{shown < VIDEO_WORK.length && <div className="mt-8 text-center"><button type="button" onClick={() => setShown((v) => v + 12)} className="inline-flex min-h-12 items-center rounded-full border border-accent/60 px-8 text-sm font-semibold text-accent transition hover:-translate-y-0.5 hover:bg-brand/15">{t("work_load_more")} ({VIDEO_WORK.length - shown})</button></div>}</>}
           </>)}
         </div></section>
       </main>
@@ -731,7 +735,7 @@ export default function App() {
       {lightbox && (
         <div role="dialog" aria-modal="true" aria-label={lightbox.cap} className="fixed inset-0 z-[70] grid place-items-center bg-black/85 p-5" onClick={() => setLightbox(null)}>
           <figure className="max-h-full" onClick={(e) => e.stopPropagation()}>
-            <img src={lightbox.src} alt={lightbox.cap} className="max-h-[82svh] w-auto rounded-2xl object-contain" />
+            <span className="relative block">{lightbox.loading && lightbox.thumb && <img src={lightbox.thumb} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-105 rounded-2xl object-contain blur-xl" />}<img src={lightbox.src} alt={lightbox.cap} className={cn("relative max-h-[82svh] w-auto rounded-2xl object-contain transition-opacity duration-500", lightbox.loading && "opacity-0")} onLoad={() => {}} /></span>{lightbox.loading && <span role="status" className="mt-2 block animate-pulse text-center text-sm text-white/80">{t("work_loading")}</span>}
             <figcaption className="mt-3 flex items-center justify-between gap-4 text-sm font-medium text-white">{lightbox.cap}
               <button type="button" onClick={() => setLightbox(null)} aria-label={t("gal_close")} className="grid size-11 shrink-0 place-items-center rounded-full border border-white/30 text-white transition hover:bg-white/10"><X className="size-5" aria-hidden="true" /></button>
             </figcaption>

@@ -322,7 +322,7 @@
     "gal_d9": "Personal branding, monogram",
     "gal_d10": "Social media design",
     "work_count_design": "10 projects",
-    "work_count_photo": "20 photos",
+    "work_count_photo": "photos",
     "work_count_video": "videos",
     "gal_v5": "Chef in the kitchen",
     "gal_v6": "Terrace food",
@@ -331,7 +331,10 @@
     "gal_v9": "Tea and sweets",
     "gal_v10": "Motorcycle detail",
     "gal_v11": "Spa therapy",
-    "gal_v12": "Banquet setup"
+    "gal_v12": "Banquet setup",
+    "work_load_more": "Load more",
+    "gal_video_cap": "Video",
+    "work_loading": "Loading high quality..."
   },
   "ar": {
     "doc_title": "NEDLSALAH | حتى آخر تفصيل",
@@ -656,7 +659,7 @@
     "gal_d9": "هوية شخصية، مونوغرام",
     "gal_d10": "تصميم سوشيال ميديا",
     "work_count_design": "10 مشاريع",
-    "work_count_photo": "20 صورة",
+    "work_count_photo": "صورة",
     "work_count_video": "فيديو",
     "gal_v5": "شيف في المطبخ",
     "gal_v6": "طعام على التراس",
@@ -665,6 +668,9 @@
     "gal_v9": "شاي وحلويات",
     "gal_v10": "تفاصيل دراجة نارية",
     "gal_v11": "علاج سبا",
-    "gal_v12": "تجهيز قاعة حفلات"
+    "gal_v12": "تجهيز قاعة حفلات",
+    "work_load_more": "عرض المزيد",
+    "gal_video_cap": "فيديو",
+    "work_loading": "جار تحميل الجودة العالية..."
   }
 }
