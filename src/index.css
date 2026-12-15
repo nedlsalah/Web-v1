@@ -44,12 +44,38 @@ html,body{overflow-x:clip}img{max-width:100%}body{background:var(--background);c
 .tst-viewport img{-webkit-user-drag:none}
 /* Marquee + testimonial movement is always on: intentionally no prefers-reduced-motion gate */
 
-/* Hero orb: pure CSS gradients + transform float, no blur filters */
-.hero-glow{background:radial-gradient(circle,rgba(37,189,220,.28),rgba(8,146,177,.12) 45%,transparent 70%)}
-.hero-orb{background:radial-gradient(circle at 35% 30%,#bdf0fa,#7be3f5 22%,#25bddc 52%,#0892b1 78%,#067490);box-shadow:0 0 55px rgba(37,189,220,.45),0 24px 45px rgba(8,146,177,.28);animation:orb-float 5s ease-in-out infinite}
-.hero-ring{border:1.5px solid rgba(60,193,218,.55);border-radius:50%;transform:rotate(-18deg) scaleY(.38);animation:orb-float 5s ease-in-out infinite}
-.hero-ring-2{border-color:rgba(123,227,245,.3);transform:rotate(24deg) scaleY(.42);animation-delay:-2.5s}
-@keyframes orb-float{0%,100%{translate:0 0}50%{translate:0 -12px}}
+/* Better Stack-style hero: cropped SVG signal sphere, grain + vignette,
+   calm pulse/draw, very subtle mouse parallax (transform only, no libs).
+   Light theme: same geometry, softer cyan on warm off-white. */
+.hero-bs{background:radial-gradient(120% 90% at 78% 88%,rgba(8,146,177,.16),transparent 55%),var(--background)}
+[data-theme=light] .hero-bs{background:radial-gradient(120% 90% at 78% 88%,rgba(8,146,177,.14),transparent 55%),var(--background)}
+.hero-bs::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;background-image:radial-gradient(rgba(245,243,238,.14) .6px,transparent .7px);background-size:26px 26px;mask-image:radial-gradient(75% 70% at 72% 82%,#000,transparent 72%)}
+[data-theme=light] .hero-bs::before{background-image:radial-gradient(rgba(14,13,18,.16) .6px,transparent .7px)}
+.hero-bs::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(90% 80% at 50% 42%,transparent 55%,rgba(0,0,0,.28))}
+[data-theme=light] .hero-bs::after{background:radial-gradient(90% 80% at 50% 42%,transparent 60%,rgba(14,13,18,.07))}
+.hero-sphere{transform:translate3d(calc(var(--mx,0)*14px),calc(var(--my,0)*10px),0);transition:transform .6s cubic-bezier(.22,1,.36,1)}
+[dir=rtl] .hero-sphere{transform:translate3d(calc(var(--mx,0)*-14px),calc(var(--my,0)*10px),0)}
+.hero-signal{overflow:visible}
+.signal-contour{fill:none;stroke:rgba(60,193,218,.34);stroke-width:1.2;stroke-dasharray:3 7;animation:signal-drift 26s linear infinite}
+.signal-contour-soft{stroke:rgba(60,193,218,.16)}
+[data-theme=light] .signal-contour{stroke:rgba(6,111,135,.38)}
+[data-theme=light] .signal-contour-soft{stroke:rgba(6,111,135,.18)}
+.signal-rim{fill:none;stroke:rgba(123,227,245,.75);stroke-width:2;stroke-linecap:round;filter:drop-shadow(0 0 12px rgba(60,193,218,.55))}
+[data-theme=light] .signal-rim{stroke:rgba(8,146,177,.65)}
+.signal-link{stroke:rgba(60,193,218,.4);stroke-width:1.2;stroke-dasharray:4 6;animation:signal-drift 18s linear infinite}
+.signal-node{fill:#7be3f5;filter:drop-shadow(0 0 8px rgba(60,193,218,.9))}
+.signal-core{fill:#dffaff;filter:drop-shadow(0 0 14px rgba(60,193,218,1))}
+.signal-halo{fill:rgba(60,193,218,.14);transform-box:fill-box;transform-origin:center;animation:signal-pulse 4.5s ease-in-out infinite}
+.signal-halo-core{animation-duration:3.6s}
+.signal-label{fill:var(--muted-foreground);font-size:21px;font-weight:600;letter-spacing:.02em}
+@keyframes signal-drift{to{stroke-dashoffset:-220}}
+@keyframes signal-pulse{0%,100%{transform:scale(.72);opacity:.55}50%{transform:scale(1.18);opacity:1}}
+/* Asterisk moment: everything except detail.* + note dims to a ghost */
+.hero-fade{transition:opacity .35s ease}
+.hero-dim .hero-fade{opacity:.1}
+.hero-dim .hero-sphere{opacity:.55}
+.hero-sphere{transition:transform .6s cubic-bezier(.22,1,.36,1),opacity .35s ease}
+.route-line{height:2px;background:repeating-linear-gradient(90deg,var(--accent) 0 10px,transparent 10px 20px);opacity:.45}
 
 /* Scroll blur-up reveal (v17): tiny, library-free. Hidden state exists only
    under html.rv-on (added by JS when IntersectionObserver is available);
