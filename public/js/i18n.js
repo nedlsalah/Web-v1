@@ -1,11 +1,11 @@
-/*! NEDLSALAH — bilingual dictionary (EN/AR).
+/*! NEDLSALAH | bilingual dictionary (EN/AR).
  * base: content carried over from the original site; ext: new sections,
  * article/legal chrome, contact form, 404. Loaded before js/site.js. */
 (function () {
   'use strict';
   var base = {
     en: {
-      doc_title: 'NEDLSALAH — Digital Marketing · Web Development · Design',
+      doc_title: 'NEDLSALAH | Digital Marketing · Web Development · Design',
       skip: 'Skip to content',
       aria_main: 'Main',
       aria_lang: 'Switch language',
@@ -14,7 +14,7 @@
       aria_menu_open: 'Open menu',
       aria_menu_close: 'Close menu',
       aria_top: 'Back to top',
-      hero_alt: 'NEDLSALAH — Down to the last detail.',
+      hero_alt: 'NEDLSALAH | Down to the last detail.',
       about_alt: 'NEDLSALAH portrait',
       sk_marketing: 'Digital Marketing & Analytics',
       sk_web: 'Web Development',
@@ -86,7 +86,7 @@
       svc6_li4: 'Using AI tools to support research, ideation, and content development',
       about_eyebrow: 'About Me',
       about_title: 'One Professional. <span>Multiple Digital Skills.</span>',
-      about_p1: 'I work remotely with businesses across the UAE and beyond, across digital marketing, graphic design, websites, video, and content — one person, no hand-offs, attention to detail.',
+      about_p1: 'I work remotely with businesses across the UAE and beyond, across digital marketing, graphic design, websites, video, and content, one person, no hand-offs, attention to detail.',
       about_p2: 'Whether you need an advertising campaign, a website to present your services, a consistent visual identity, or content for your digital channels, I focus on understanding your requirements and translating them into practical deliverables through direct communication and structured execution.',
       about_p3: "Throughout my career, I have contributed to projects across several sectors, including restaurants, retail, events, and services. My approach starts with understanding the project's needs, followed by planning, execution, and review, while keeping the client's objectives and agreed scope of work in focus.",
       stat_years: 'Years of Experience',
@@ -104,7 +104,7 @@
       exp5: 'Build and maintain WordPress websites and landing pages, focusing on clean design, usability, and mobile responsiveness.',
       exp6: 'Work directly with clients to understand requirements and translate ideas into practical marketing outputs across content, ads, and web.',
       exp7: 'Ran paid social and Google Ads campaigns, optimising reach and lead quality continuously through data-driven adjustments.',
-      exp8: 'Led a full brand identity refresh — redesigning logo, establishing visual style systems, and defining tone of voice across touchpoints.',
+      exp8: 'Led a full brand identity refresh, redesigning logo, establishing visual style systems, and defining tone of voice across touchpoints.',
       exp9: 'Improved website SEO through on-page optimisation, steadily increasing organic visibility and inbound traffic over time.',
       exp10: 'Delivered end-to-end digital marketing, web design, and branding projects from initial brief through to successful launch.',
       skills_eyebrow: 'Expertise',
@@ -136,7 +136,7 @@
       ]
     },
     ar: {
-      doc_title: 'NEDLSALAH — التسويق الرقمي · تطوير الويب · التصميم',
+      doc_title: 'NEDLSALAH | التسويق الرقمي · تطوير الويب · التصميم',
       skip: 'انتقل إلى المحتوى',
       aria_main: 'التنقل الرئيسي',
       aria_lang: 'تغيير اللغة',
@@ -145,8 +145,8 @@
       aria_menu_open: 'فتح القائمة',
       aria_menu_close: 'إغلاق القائمة',
       aria_top: 'العودة إلى الأعلى',
-      hero_alt: 'NEDLSALAH — أخصائي التسويق الرقمي',
-      about_alt: 'NEDLSALAH — صورة شخصية',
+      hero_alt: 'NEDLSALAH | أخصائي التسويق الرقمي',
+      about_alt: 'NEDLSALAH | صورة شخصية',
       sk_marketing: 'التسويق الرقمي وتحليل الأداء',
       sk_web: 'تطوير الويب',
       sk_design: 'التصميم الجرافيكي',
@@ -267,7 +267,7 @@
       ]
     }
   };
-  var ext = /* NEDLSALAH — i18n extensions (new sections, article chrome, contact form, legal, 404).
+  var ext = /* NEDLSALAH | i18n extensions (new sections, article chrome, contact form, legal, 404).
    Merged over the base dictionary in js/i18n.js. */
 {
   en: {
@@ -275,7 +275,7 @@
     nav_work: 'Work',
     nav_process: 'Process',
     nav_testimonials: 'Testimonials',
-    aria_lang: 'EN / AR — switch language',
+    aria_lang: 'EN / AR, switch language',
 
     /* ── Hero ── */
     hero_lead: 'I am a digital marketing specialist and web developer with experience in digital advertising, WordPress development, SEO, content creation, photography, and video production. I combine marketing knowledge with technical and creative skills to manage projects from planning to delivery, using AI tools to support ideation and content development.',
@@ -344,13 +344,13 @@
     exp_loc4: 'Beni Mellal, Morocco',
     exp_now: 'Now',
     exp11: 'Apply AI tools (ChatGPT, Claude) to speed up content ideation and copywriting while keeping the brand voice consistent.',
-    exp12: 'Built and optimised WordPress websites — improving layout structure, mobile performance, and user experience to support search visibility.',
+    exp12: 'Built and optimised WordPress websites, improving layout structure, mobile performance, and user experience to support search visibility.',
     exp13: 'Applied on-page optimisation and basic structured data to improve content discoverability in search and emerging answer engines.',
-    exp14: 'Produced tailored content — graphics, photography, and short-form video — aligned with event and brand positioning for multiple clients.',
+    exp14: 'Produced tailored content, graphics, photography, and short-form video, aligned with event and brand positioning for multiple clients.',
     exp15: 'Maintained structured content calendars, coordinating with internal teams for timely, consistent campaign delivery.',
     exp16: 'Owned company social media channels end-to-end: content planning, publishing, engagement, and campaign execution.',
-    exp17: 'Planned and executed paid campaigns supporting business objectives — increasing visibility and customer engagement.',
-    exp18: 'Produced in-house photography and visual assets for products, events, and campaigns — for digital and print use.',
+    exp17: 'Planned and executed paid campaigns supporting business objectives, increasing visibility and customer engagement.',
+    exp18: 'Produced in-house photography and visual assets for products, events, and campaigns, for digital and print use.',
     exp19: 'Reported performance insights to management, contributing practical, data-informed input to marketing decisions.',
     exp20: 'Built WordPress websites and designed brand identities to help clients establish a professional online presence.',
     exp21: 'Created and managed social media content with structured posting and basic paid promotions to improve reach.',
@@ -365,17 +365,17 @@
     /* ── 08 Insights ── */
     ins_eyebrow: 'Insights',
     ins_title: 'Practical <span>Insights</span>',
-    ins_desc: 'Practical notes on digital presence, WordPress, content systems, and SEO — written for people doing the work.',
+    ins_desc: 'Practical notes on digital presence, WordPress, content systems, and SEO, written for people doing the work.',
     ins_read: 'Read article',
     ins_min: 'min read',
     ins1_title: 'Digital Presence: What People Find When They Search for You',
-    ins1_desc: 'What people actually find when they search your name or business — and how to fix the gaps.',
+    ins1_desc: 'What people actually find when they search your name or business, and how to fix the gaps.',
     ins2_title: 'WordPress Landing Pages: Structure Before Decoration',
-    ins2_desc: 'Structure, message match, and speed — what matters on a landing page before the visuals.',
+    ins2_desc: 'Structure, message match, and speed, what matters on a landing page before the visuals.',
     ins3_title: 'Content Systems: From Random Posts to a Routine',
     ins3_desc: 'A simple system for publishing consistently without burning out.',
     ins4_title: 'SEO Basics: Getting the Foundations Right',
-    ins4_desc: 'Crawling, intent, on-page basics, and the measurement loop — the foundations done right.',
+    ins4_desc: 'Crawling, intent, on-page basics, and the measurement loop, the foundations done right.',
     ins1_meta: '5 min read',
     ins2_meta: '6 min read',
     ins3_meta: '5 min read',
@@ -391,7 +391,7 @@
     meta_updated: 'Updated',
     meta_toc: 'In this article',
     toc_aria: 'Table of contents',
-    cta_body: 'Tell me what you are building — I will tell you honestly how I can help.',
+    cta_body: 'Tell me what you are building, I will tell you honestly how I can help.',
     legal_label: 'Legal',
 
     /* ── 08 Testimonials ── */
@@ -429,18 +429,18 @@
     f_opening: 'Opening your email app…',
     f_sending: 'Sending your message…',
     f_mailto_help: 'This site has no server-side form by default: your email app opens with the message ready to send to nedlsalah@gmail.com.',
-    f_ok: 'Your email app should now be open with your message — press send there to reach me.',
-    f_sent: 'Message sent. Thank you — I will get back to you.',
+    f_ok: 'Your email app should now be open with your message, press send there to reach me.',
+    f_sent: 'Message sent. Thank you, I will get back to you.',
     f_err: 'Could not send right now. Please email nedlsalah@gmail.com directly.',
     f_alt: 'Or email directly:',
 
     /* ── Footer ── */
-    foot_note: 'No tracking cookies. Cookieless visitor counts via Cloudflare.',
+    foot_note: 'No tracking cookies. No analytics. No visitor monitoring.',
 
     /* ── 404 ── */
     e404_eyebrow: 'Error 404',
     e404_title: 'This page went <span>missing</span>',
-    e404_desc: 'The page you asked for does not exist — it may have been renamed or never existed. The homepage is a good place to restart.',
+    e404_desc: 'The page you asked for does not exist, it may have been renamed or never existed. The homepage is a good place to restart.',
     e404_btn: 'Back to homepage',
     e404_btn2: 'View my work'
   },
@@ -449,7 +449,7 @@
     nav_work: 'الأعمال',
     nav_process: 'منهجية العمل',
     nav_testimonials: 'آراء العملاء',
-    aria_lang: 'EN / AR — تبديل اللغة',
+    aria_lang: 'EN / AR، تبديل اللغة',
 
     /* ── البطل ── */
     hero_lead: 'متخصص في التسويق الرقمي وتطوير مواقع الويب، بخبرة تتجاوز 7 سنوات في الإعلانات الرقمية، وتطوير مواقع WordPress، وتحسين محركات البحث، وصناعة المحتوى، والتصوير وإنتاج الفيديو. أجمع بين المعرفة التسويقية والمهارات التقنية والإبداعية لتنفيذ المشاريع من مرحلة التخطيط إلى التسليم، مع الاستفادة من أدوات الذكاء الاصطناعي في تطوير الأفكار وصناعة المحتوى.',
@@ -466,19 +466,19 @@
     filter_video: 'فيديو',
     work_visit: 'زيارة',
     ext_new: ' (يُفتح في تبويب جديد)',
-    wk_sanhansoiree: 'دار تخطيط وتصميم فعاليات مخصصة — الخدمات والمعرض ونماذج الاستفسار.',
-    wk_avenirenergy: 'شركة في الطاقة المتجددة — موقع تعريفي مبني على WordPress.',
-    wk_riskonex: 'استشارات في إدارة المخاطر لقطاعات النفط والغاز والصناعات — موقع تعريفي.',
-    wk_nobilis: 'شركة مقاولات — موقع تعريفي وعرض للمشاريع.',
-    wk_hakima: 'علامة في التدريب الشخصي — موقع يعرض البرامج والاستفسارات.',
-    wk_fincastra: 'شركة استشارات أعمال — موقع تعريفي مبني على WordPress.',
-    wk_napa: 'تطبيق صيانة المنازل في أبوظبي — موقع خدمات مبني على WordPress.',
+    wk_sanhansoiree: 'دار تخطيط وتصميم فعاليات مخصصة، الخدمات والمعرض ونماذج الاستفسار.',
+    wk_avenirenergy: 'شركة في الطاقة المتجددة، موقع تعريفي مبني على WordPress.',
+    wk_riskonex: 'استشارات في إدارة المخاطر لقطاعات النفط والغاز والصناعات، موقع تعريفي.',
+    wk_nobilis: 'شركة مقاولات، موقع تعريفي وعرض للمشاريع.',
+    wk_hakima: 'علامة في التدريب الشخصي، موقع يعرض البرامج والاستفسارات.',
+    wk_fincastra: 'شركة استشارات أعمال، موقع تعريفي مبني على WordPress.',
+    wk_napa: 'تطبيق صيانة المنازل في أبوظبي، موقع خدمات مبني على WordPress.',
     wk_design_title: 'معرض التصميم الجرافيكي',
-    wk_design_desc: 'هويات بصرية وتصاميم رقمية ومطبوعات — مختارات على Behance.',
+    wk_design_desc: 'هويات بصرية وتصاميم رقمية ومطبوعات، مختارات على Behance.',
     wk_photo_title: 'معرض الصور الفوتوغرافية',
-    wk_photo_desc: 'مختارات من التصوير — المعرض الكامل على Google Photos.',
+    wk_photo_desc: 'مختارات من التصوير، المعرض الكامل على Google Photos.',
     wk_video_title: 'معرض الفيديو',
-    wk_video_desc: 'مختارات من أعمال الفيديو — المعرض الكامل على Google Photos.',
+    wk_video_desc: 'مختارات من أعمال الفيديو، المعرض الكامل على Google Photos.',
     work_portfolio: 'معرض الأعمال',
 
     /* ── منهجية العمل ── */
@@ -508,7 +508,7 @@
     exp_r1: 'أخصائي تسويق رقمي',
     exp_r2: 'أخصائي تسويق رقمي / مطور مواقع',
     exp_r3: 'مسوّق رقمي ومدير وسائل التواصل',
-    exp_r4: 'أخصائي تسويق رقمي ومواقع — عمل مستقل',
+    exp_r4: 'أخصائي تسويق رقمي ومواقع، عمل مستقل',
     exp_r5: 'مصمم جرافيك',
     exp_r6: 'متدرّب',
     exp_present: 'حتى الآن',
@@ -518,12 +518,12 @@
     exp_loc4: 'بني ملال، المغرب',
     exp_now: 'الآن',
     exp11: 'استخدام أدوات الذكاء الاصطناعي (ChatGPT وClaude) لتسريع إنتاج الأفكار والنصوص مع الحفاظ على نبرة العلامة.',
-    exp12: 'بناء وتحسين مواقع WordPress — مع تحسين بنية التخطيط والأداء على الجوال وتجربة المستخدم لدعم الظهور في البحث.',
+    exp12: 'بناء وتحسين مواقع WordPress، مع تحسين بنية التخطيط والأداء على الجوال وتجربة المستخدم لدعم الظهور في البحث.',
     exp13: 'تطبيق تحسينات داخل الصفحات وبيانات منظمة أساسية لتحسين اكتشاف المحتوى في محركات البحث ومحركات الإجابات الناشئة.',
-    exp14: 'إنتاج محتوى مخصص — تصاميم وصور وفيديوهات قصيرة — يتوافق مع تموضع الفعاليات والعلامات لعملاء متعددين.',
+    exp14: 'إنتاج محتوى مخصص، تصاميم وصور وفيديوهات قصيرة، يتوافق مع تموضع الفعاليات والعلامات لعملاء متعددين.',
     exp15: 'الحفاظ على جداول محتوى منظمة والتنسيق مع الفرق الداخلية لتسليم الحملات في وقتها وبانتظام.',
     exp16: 'المسؤولية الكاملة عن قنوات التواصل في الشركة: تخطيط المحتوى والنشر والتفاعل وتنفيذ الحملات.',
-    exp17: 'تخطيط وتنفيذ حملات مدفوعة تخدم أهداف العمل — لزيادة الظهور والتفاعل مع العملاء.',
+    exp17: 'تخطيط وتنفيذ حملات مدفوعة تخدم أهداف العمل، لزيادة الظهور والتفاعل مع العملاء.',
     exp18: 'إنتاج تصوير وأصول بصرية داخلية للمنتجات والفعاليات والحملات للاستخدام الرقمي والمطبوع.',
     exp19: 'تقديم تقارير الأداء إلى الإدارة بإدخال عملي مبني على البيانات في القرارات التسويقية.',
     exp20: 'بناء مواقع WordPress وتصميم هويات بصرية لمساعدة العملاء على بناء حضور رقمي احترافي.',
@@ -539,17 +539,17 @@
     /* ── رؤى ── */
     ins_eyebrow: 'رؤى',
     ins_title: 'رؤى <span>عملية</span>',
-    ins_desc: 'ملاحظات عملية حول الحضور الرقمي وWordPress وأنظمة المحتوى وSEO — مكتوبة لمن ينفّذ العمل.',
+    ins_desc: 'ملاحظات عملية حول الحضور الرقمي وWordPress وأنظمة المحتوى وSEO، مكتوبة لمن ينفّذ العمل.',
     ins_read: 'اقرأ المقال',
     ins_min: 'دقائق قراءة',
     ins1_title: 'الحضور الرقمي: ماذا يجد الناس عندما يبحثون عنك',
-    ins1_desc: 'ما يجد الناس فعلياً عندما يبحثون عن اسمك أو اسم عملك — وكيف تسدّ الثغرات.',
+    ins1_desc: 'ما يجد الناس فعلياً عندما يبحثون عن اسمك أو اسم عملك، وكيف تسدّ الثغرات.',
     ins2_title: 'صفحات الهبوط في WordPress: البنية قبل الزخرفة',
-    ins2_desc: 'البنية ومطابقة الرسالة والسرعة — ما يهم في صفحة الهبوط قبل الصور.',
+    ins2_desc: 'البنية ومطابقة الرسالة والسرعة، ما يهم في صفحة الهبوط قبل الصور.',
     ins3_title: 'أنظمة المحتوى: من منشورات عشوائية إلى روتين ثابت',
     ins3_desc: 'نظام بسيط للنشر باستمرار دون إنهاك.',
     ins4_title: 'أساسيات SEO: ضبط الأساسات بشكل صحيح',
-    ins4_desc: 'الفهرسة والنية وأساسيات الصفحة وحلقة القياس — الأساسات الصحيحة.',
+    ins4_desc: 'الفهرسة والنية وأساسيات الصفحة وحلقة القياس، الأساسات الصحيحة.',
     ins1_meta: '٥ دقائق قراءة',
     ins2_meta: '٥ دقائق قراءة',
     ins3_meta: '٤ دقائق قراءة',
@@ -565,7 +565,7 @@
     meta_updated: 'آخر تحديث',
     meta_toc: 'في هذا المقال',
     toc_aria: 'جدول المحتويات',
-    cta_body: 'أخبرني بما تبنيه — سأخبرك بصدق كيف يمكنني المساعدة.',
+    cta_body: 'أخبرني بما تبنيه، سأخبرك بصدق كيف يمكنني المساعدة.',
     legal_label: 'قانوني',
 
     /* ── آراء العملاء ── */
@@ -603,18 +603,18 @@
     f_opening: 'جارٍ فتح تطبيق البريد…',
     f_sending: 'جارٍ إرسال رسالتك…',
     f_mailto_help: 'لا يحتوي هذا الموقع على نموذج خادم افتراضياً: سيفتح تطبيق بريدك مع الرسالة جاهزة للإرسال إلى nedlsalah@gmail.com.',
-    f_ok: 'يفترض أن تطبيق بريدك انفتح الآن مع رسالتك — اضغط إرسال هناك للوصول إليّ.',
-    f_sent: 'تم إرسال الرسالة. شكراً — سأرد عليك قريباً.',
+    f_ok: 'يفترض أن تطبيق بريدك انفتح الآن مع رسالتك، اضغط إرسال هناك للوصول إليّ.',
+    f_sent: 'تم إرسال الرسالة. شكراً، سأرد عليك قريباً.',
     f_err: 'تعذّر الإرسال الآن. راسل nedlsalah@gmail.com مباشرة من فضلك.',
     f_alt: 'أو راسل مباشرة:',
 
     /* ── التذييل ── */
-    foot_note: 'لا كوكيز تتبع. عدّ زوار بلا كوكيز عبر Cloudflare.',
+    foot_note: 'لا نستخدم ملفات تعريف الارتباط للتتبع أو أدوات التحليل أو تقنيات مراقبة الزوار.',
 
     /* ── 404 ── */
     e404_eyebrow: 'خطأ 404',
     e404_title: 'هذه الصفحة <span>مفقودة</span>',
-    e404_desc: 'الصفحة المطلوبة غير موجودة — ربما تغيّر اسمها أو لم تكن موجودة أصلاً. الصفحة الرئيسية نقطة جيدة لإعادة البدء.',
+    e404_desc: 'الصفحة المطلوبة غير موجودة، ربما تغيّر اسمها أو لم تكن موجودة أصلاً. الصفحة الرئيسية نقطة جيدة لإعادة البدء.',
     e404_btn: 'العودة إلى الرئيسية',
     e404_btn2: 'شاهد أعمالي'
   }

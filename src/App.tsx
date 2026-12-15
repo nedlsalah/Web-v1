@@ -14,7 +14,7 @@ const store = {
   set: (k: string, v: string) => { try { localStorage.setItem(k, v) } catch { /* storage unavailable */ } },
 }
 const EMAIL = "nedlsalah@gmail.com"
-/* Web3Forms public access key (free plan) — submissions land in EMAIL above.
+/* Web3Forms public access key (free plan), submissions land in EMAIL above.
    Public by design: it only routes mail to that inbox, it is not a secret. */
 const WEB3FORMS_KEY = "4c0ffb45-2512-4bef-ad61-73d131bedf59"
 const WHATSAPP = "https://wa.me/971588546363"
@@ -52,8 +52,7 @@ const SVC_ICONS = [Megaphone, Palette, Video, MousePointerClick, MonitorSmartpho
 const range = (n: number) => Array.from({ length: n }, (_, i) => i + 1)
 
 /* Lightweight scroll reveal: plain div + one IntersectionObserver (in App).
-   Hidden state only applies under html.rv-on, which JS adds after mount —
-   no JS / no observer / fx-off => content simply visible.
+   Hidden state only applies under html.rv-on, which JS adds after mount, no JS / no observer / fx-off => content simply visible.
    No prefers-reduced-motion gate (owner requirement, same as marquee):
    owner's Windows Chrome reports reduced-motion and must still see it. */
 function R({ children, className, d = 0 }: { children: ReactNode; className?: string; d?: number }) {
@@ -70,7 +69,7 @@ const Section = ({ id, alt, children }: { id: string; alt?: boolean; children: R
   <section id={id} className={cn("relative overflow-hidden py-10 sm:py-12 lg:py-14", alt && "bg-surface/60")}><div className="relative mx-auto w-full max-w-[1120px] px-5 sm:px-8">{children}</div></section>
 )
 
-/* Brand-cyan scroll progress — plain scroll listener, transform only */
+/* Brand-cyan scroll progress, plain scroll listener, transform only */
 function ScrollProgress() {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -109,7 +108,7 @@ function ContactForm({ t }: { t: (k: string) => string }) {
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
           access_key: WEB3FORMS_KEY,
-          subject: `New website enquiry — ${data.service || "General"}`,
+          subject: `New website enquiry: ${data.service || "General"}`,
           from_name: "NEDLSALAH Website",
           ...data,
           botcheck: Boolean(data.botcheck),
@@ -352,7 +351,7 @@ export default function App() {
       </div>
 
       <main id="main">
-        {/* HERO — centered text only, exactly 100svh, no image/orb/visual */}
+        {/* HERO, centered text only, exactly 100svh, no image/orb/visual */}
         <section id="hero" className="relative flex h-svh flex-col items-center justify-center overflow-x-clip px-5 pt-16 sm:px-8">
           <div aria-hidden="true" className="hero-glow pointer-events-none absolute left-1/2 top-1/2 size-[min(720px,120vw)] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-70" />
           <div className="relative mx-auto w-full max-w-3xl text-center">
@@ -367,7 +366,7 @@ export default function App() {
                 <span className="inline text-accent">{t("hero_h1").split(" ").slice(-1)[0]}</span>
               </h1>
               <div className="hero-rv" style={{ "--d": "160ms" } as CSSProperties}>
-                <p className="mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-muted-foreground sm:text-lg">{t("hero_lead1")}<br />{t("hero_lead2")}</p>
+                <p className="mx-auto mt-5 max-w-2xl text-balance text-[15px] leading-relaxed text-muted-foreground sm:text-lg">{t("hero_lead")}</p>
               </div>
               <div className="hero-rv" style={{ "--d": "240ms" } as CSSProperties}>
                 <div className="mt-7 flex flex-wrap items-center justify-center gap-3 sm:gap-5">
@@ -392,7 +391,7 @@ export default function App() {
           </div>
         </div>
 
-        {/* WHY — bento */}
+        {/* WHY, bento */}
         <Section id="why">
           <Eyebrow n="01">{t("why_eyebrow")}</Eyebrow>
           <Heading text={t("why_title")} />
@@ -411,7 +410,7 @@ export default function App() {
           </ul>
         </Section>
 
-        {/* SERVICES — compact header + two-column accordion */}
+        {/* SERVICES, compact header + two-column accordion */}
         <Section id="services" alt>
           <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
             <div>
@@ -428,7 +427,7 @@ export default function App() {
           </div>
         </Section>
 
-        {/* WORK — bento gallery */}
+        {/* WORK, bento gallery */}
         <Section id="work">
           <Eyebrow n="03">{t("work_eyebrow")}</Eyebrow>
           <Heading text={t("work_title")} />
@@ -455,7 +454,7 @@ export default function App() {
           </div>
         </Section>
 
-        {/* ABOUT — logo clean, no icon over it */}
+        {/* ABOUT, logo clean, no icon over it */}
         <Section id="about" alt>
           <div className="grid items-center gap-5 lg:grid-cols-[.75fr_1.25fr] lg:gap-8">
             <R><div className="relative overflow-hidden rounded-3xl border border-border bg-[#100f14] transition-transform duration-300 hover:scale-[1.01]">
@@ -470,7 +469,7 @@ export default function App() {
           </div>
         </Section>
 
-        {/* PROCESS — route cards */}
+        {/* PROCESS, route cards */}
         <Section id="process">
           <Eyebrow n="05">{t("proc_eyebrow")}</Eyebrow>
           <div className="flex flex-wrap items-end gap-x-8 gap-y-1">
@@ -487,7 +486,7 @@ export default function App() {
           </ol>
         </Section>
 
-        {/* SKILLS + CERTIFICATIONS — one section */}
+        {/* SKILLS + CERTIFICATIONS, one section */}
         <Section id="skills">
           <Eyebrow n="06">{t("skills_eyebrow")}</Eyebrow>
           <div className="flex flex-wrap items-end gap-x-8 gap-y-1">
@@ -539,7 +538,7 @@ export default function App() {
           </div></R>
         </Section>
 
-        {/* FAQ — compact header + two-column accordion */}
+        {/* FAQ, compact header + two-column accordion */}
         <Section id="faq" alt>
           <Eyebrow n="08">{t("faq_eyebrow")}</Eyebrow>
           <div className="flex flex-wrap items-end gap-x-8 gap-y-1">
@@ -551,7 +550,7 @@ export default function App() {
           </div>
         </Section>
 
-        {/* CONTACT — copy left, details right */}
+        {/* CONTACT, copy left, details right */}
         <Section id="contact">
           <div className="relative overflow-hidden rounded-[2rem] border border-border bg-surface/70 px-6 py-8 sm:px-10 sm:py-10">
             <div className="hero-glow pointer-events-none absolute inset-x-0 -top-24 mx-auto size-[420px] rounded-full" />

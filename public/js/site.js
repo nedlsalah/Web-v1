@@ -1,4 +1,4 @@
-/*! NEDLSALAH — shared site behaviour: language, theme, menu, reveals, scroll,
+/*! NEDLSALAH | shared site behaviour: language, theme, menu, reveals, scroll,
    back-to-top, cursor, motion switch, contact form. Loaded on every page after js/i18n.js.
    Homepage-only behaviour (typing, services, experience) lives in js/home.js. */
 (function () {

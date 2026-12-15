@@ -1,4 +1,4 @@
-# NEDLSALAH — Portfolio (Magic UI rebuild)
+# NEDLSALAH | Portfolio (Magic UI rebuild)
 
 React 19 + Vite + Tailwind CSS v4 + [Magic UI](https://magicui.design/) components, bilingual EN/AR (RTL), dark/light, motion toggle.
 Same content, URLs, legal pages, 404 and SEO metadata as Web-v7. Deploys to GitHub Pages at `/Web-v1/`.
