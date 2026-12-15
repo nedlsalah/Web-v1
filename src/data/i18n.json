@@ -332,7 +332,22 @@
     "gal_d5": "Flyer design",
     "gal_d6": "Logo design, seafood restaurant",
     "gal_d7": "Personal branding, monogram",
-    "gal_d8": "Social media design"
+    "gal_d8": "Social media design",
+    "form_budget": "Monthly budget",
+    "form_budget_ph": "Choose a range",
+    "form_budget1": "Under AED 2,000",
+    "form_budget2": "AED 2,000 to 5,000",
+    "form_budget3": "AED 5,000 to 10,000",
+    "form_budget4": "AED 10,000 or more",
+    "form_budget5": "Not sure yet",
+    "form_call": "Preferred time for a 30 minute call (optional)",
+    "form_wa_send": "Send on WhatsApp",
+    "wa_form_intro": "Hi, I need help with my business.",
+    "wa_form_service": "I need:",
+    "wa_form_budget": "Monthly budget:",
+    "wa_form_call": "Preferred time for a 30 minute call:",
+    "eng_examples": "See examples",
+    "svc_examples": "See examples"
   },
   "ar": {
     "doc_title": "NEDLSALAH | حتى آخر تفصيل",
@@ -667,6 +682,21 @@
     "gal_d5": "تصميم فلاير",
     "gal_d6": "تصميم شعار، مطعم مأكولات بحرية",
     "gal_d7": "هوية شخصية، مونوغرام",
-    "gal_d8": "تصميم سوشيال ميديا"
+    "gal_d8": "تصميم سوشيال ميديا",
+    "form_budget": "الميزانية الشهرية",
+    "form_budget_ph": "اختر نطاقاً",
+    "form_budget1": "أقل من 2,000 درهم",
+    "form_budget2": "من 2,000 إلى 5,000 درهم",
+    "form_budget3": "من 5,000 إلى 10,000 درهم",
+    "form_budget4": "10,000 درهم أو أكثر",
+    "form_budget5": "غير متأكد بعد",
+    "form_call": "الوقت المفضل لمكالمة 30 دقيقة (اختياري)",
+    "form_wa_send": "الإرسال عبر واتساب",
+    "wa_form_intro": "مرحباً، أحتاج مساعدة لعملي.",
+    "wa_form_service": "أحتاج:",
+    "wa_form_budget": "الميزانية الشهرية:",
+    "wa_form_call": "الوقت المفضل لمكالمة 30 دقيقة:",
+    "eng_examples": "شاهد أمثلة",
+    "svc_examples": "شاهد أمثلة"
   }
 }

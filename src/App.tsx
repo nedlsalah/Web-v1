@@ -115,6 +115,17 @@ function ContactForm({ t }: { t: (k: string) => string }) {
       else setState("error")
     } catch { setState("error") }
   }
+  const sendWhatsApp = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const form = e.currentTarget.form
+    if (!form || !form.reportValidity()) return
+    const data = Object.fromEntries(new FormData(form).entries())
+    const lines = [t("wa_form_intro")]
+    if (data.service) lines.push(`${t("wa_form_service")} ${data.service}`)
+    if (data.budget) lines.push(`${t("wa_form_budget")} ${data.budget}`)
+    if (data.call_time) lines.push(`${t("wa_form_call")} ${String(data.call_time).replace("T", " ")}`)
+    if (data.message) lines.push(String(data.message))
+    window.open(`${WHATSAPP}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener,noreferrer")
+  }
   return (
     <form onSubmit={submit} className="text-start" noValidate={false}>
       <p className="font-display text-base font-semibold">{t("form_title")}</p>
@@ -142,18 +153,37 @@ function ContactForm({ t }: { t: (k: string) => string }) {
           </select>
         </div>
       </div>
+      <div className="mt-3.5 grid gap-3.5 sm:grid-cols-2">
+        <div>
+          <label htmlFor="cf-budget" className={label}>{t("form_budget")} <span aria-hidden="true" className="text-accent">*</span></label>
+          <select id="cf-budget" name="budget" required defaultValue="" className={field}>
+            <option value="" disabled>{t("form_budget_ph")}</option>
+            {range(5).map((n) => <option key={n} value={t(`form_budget${n}`)}>{t(`form_budget${n}`)}</option>)}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="cf-call" className={label}>{t("form_call")}</label>
+          <input id="cf-call" name="call_time" type="datetime-local" className={field} />
+        </div>
+      </div>
       <div className="mt-3.5">
         <label htmlFor="cf-message" className={label}>{t("form_message")} <span aria-hidden="true" className="text-accent">*</span></label>
         <textarea id="cf-message" name="message" required rows={3} placeholder={t("form_message_ph")} className={cn(field, "resize-none")} />
       </div>
       {/* Honeypot: hidden from people, bots fill it and get rejected */}
       <input type="checkbox" name="botcheck" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
+      <div className="mt-4 flex flex-wrap gap-3">
       <button type="submit" disabled={state === "sending"}
         title={state === "sending" ? t("form_sending") : t("form_send")}
         aria-label={state === "sending" ? t("form_sending") : t("form_send")}
-        className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-br from-[#0892b1] via-[#067490] to-[#055a70] px-7 text-sm font-semibold text-white shadow-xl shadow-brand/30 transition hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-70 sm:w-auto">
+        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-br from-[#0892b1] via-[#067490] to-[#055a70] px-7 text-sm font-semibold text-white shadow-xl shadow-brand/30 transition hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-70 sm:w-auto">
         {state === "sending" ? t("form_sending") : t("form_send")}<Send aria-hidden="true" className="size-4 flip" />
       </button>
+      <button type="button" onClick={sendWhatsApp}
+        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-[#25D366]/60 px-7 text-sm font-semibold text-foreground transition hover:-translate-y-0.5 hover:bg-[#25D366]/10 sm:w-auto">
+        {t("form_wa_send")}<ArrowUpRight aria-hidden="true" className="size-4 flip" />
+      </button>
+      </div>
       <p className="mt-3 text-[13px] leading-relaxed text-muted-foreground">{t("form_note")}</p>
       {state === "success" && <p role="status" className="mt-2.5 flex items-center gap-1.5 text-sm font-medium text-accent"><Check className="size-4 shrink-0" />{t("form_success")}</p>}
       {state === "error" && <p role="alert" className="mt-2.5 text-sm font-medium text-red-400">{t("form_error")}</p>}
@@ -369,6 +399,7 @@ export default function App() {
         <div className="overflow-hidden"><div className="grid gap-3 pb-4 ps-12 text-sm">
           <p className="text-muted-foreground">{t(`svc${n}_desc`)}</p>
           <ul className="space-y-1.5 text-sm">{range(4).map((l) => <li key={l} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-accent" />{t(`svc${n}_li${l}`)}</li>)}</ul>
+          <a href={`#/work/${["design", "design", "video", "design", "design", "photo"][i]}`} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent hover:underline">{t("svc_examples")}<ArrowUpRight className="size-4 flip" aria-hidden="true" /></a>
         </div></div>
       </div>
     </li>
@@ -591,6 +622,7 @@ export default function App() {
                 <h4 className="font-display text-lg font-semibold">{t(`eng${n}_title`)}</h4>
                 <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{t(`eng${n}_desc`)}</p>
                 <ul className="mt-3 space-y-1.5 text-sm">{range(3).map((l) => <li key={l} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-accent" />{t(`eng${n}_li${l}`)}</li>)}</ul>
+                <a href={`#/work/${["design", "video", "design"][i]}`} className="mt-auto inline-flex min-h-11 items-center gap-1.5 pt-3 text-sm font-semibold text-accent hover:underline">{t("eng_examples")}<ArrowUpRight className="size-4 flip" aria-hidden="true" /></a>
               </div></R>
             ))}
           </div>
