@@ -67,51 +67,8 @@ function Heading({ text, className }: { text: string; className?: string }) {
   return <div className="rv" style={{ transitionDelay: "60ms" }}><h2 className={cn("font-display text-[1.75rem] font-bold leading-[1.05] sm:text-4xl", className)}>{a}<span className="text-accent">{rest.join("")}</span></h2></div>
 }
 const Section = ({ id, alt, children }: { id: string; alt?: boolean; children: ReactNode }) => (
-  <section id={id} className={cn("relative overflow-hidden py-10 sm:py-12 lg:py-14", alt && "bg-surface/60")}><div className="relative mx-auto w-full max-w-[1120px] px-5 sm:px-8">{children}</div></section>
+  <section id={id} className={cn("relative overflow-hidden py-10 sm:py-12 lg:py-14", alt && "bg-brand/[0.04]")}><div className="relative mx-auto w-full max-w-[1120px] px-5 sm:px-8">{children}</div></section>
 )
-
-/* Better Stack-style signal sphere: inline SVG only (no libs, no face).
-   Contour arcs + channel nodes converge to one bright point; the whole
-   sphere is cropped by the hero's end/bottom edges. Calm pulse/draw. */
-function HeroSignal({ t }: { t: (k: string) => string }) {
-  const nodes: [string, number, number, "start" | "end"][] = [
-    ["hero_node_ads", 250, 180, "end"],
-    ["hero_node_social", 470, 105, "start"],
-    ["hero_node_websites", 150, 405, "end"],
-    ["hero_node_content", 430, 325, "start"],
-  ]
-  return (
-    <svg aria-hidden="true" viewBox="0 0 800 800" className="hero-signal size-full" fill="none">
-      <defs>
-        <radialGradient id="signal-fill" cx="38%" cy="32%" r="75%">
-          <stop offset="0%" stopColor="#25bddc" stopOpacity=".28" />
-          <stop offset="55%" stopColor="#0892b1" stopOpacity=".12" />
-          <stop offset="100%" stopColor="#067490" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <circle cx="400" cy="400" r="355" fill="url(#signal-fill)" />
-      {[355, 305, 255, 205, 155, 105].map((r, i) => (
-        <circle key={r} cx="400" cy="400" r={r} className="signal-contour" style={{ animationDelay: `${i * -1.4}s` }} />
-      ))}
-      {[0, 35, 70, 110, 145].map((deg) => (
-        <ellipse key={deg} cx="400" cy="400" rx="355" ry="118" className="signal-contour signal-contour-soft" transform={`rotate(${deg} 400 400)`} />
-      ))}
-      <path d="M45 400a355 355 0 0 1 710 0" className="signal-rim" />
-      {nodes.map(([k, x, y]) => (
-        <line key={k} x1={x} y1={y} x2="455" y2="455" className="signal-link" />
-      ))}
-      {nodes.map(([k, x, y, anchor]) => (
-        <g key={k}>
-          <circle cx={x} cy={y} r="17" className="signal-halo" />
-          <circle cx={x} cy={y} r="6" className="signal-node" />
-          <text x={anchor === "end" ? x - 24 : x + 24} y={y + 5} textAnchor={anchor} className="signal-label">{t(k)}</text>
-        </g>
-      ))}
-      <circle cx="455" cy="455" r="30" className="signal-halo signal-halo-core" />
-      <circle cx="455" cy="455" r="9" className="signal-core" />
-    </svg>
-  )
-}
 
 /* Brand-cyan scroll progress — plain scroll listener, transform only */
 function ScrollProgress() {
@@ -138,7 +95,7 @@ function ScrollProgress() {
    Honeypot "botcheck" field for spam; native required/type validation. */
 function ContactForm({ t }: { t: (k: string) => string }) {
   const [state, setState] = useState<"idle" | "sending" | "success" | "error">("idle")
-  const field = "w-full rounded-xl border border-border bg-background/60 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 transition focus:border-accent focus:outline-none"
+  const field = "glass-field w-full rounded-xl px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 transition focus:border-accent focus:outline-none"
   const label = "mb-1.5 block text-xs font-medium text-muted-foreground"
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -336,7 +293,7 @@ export default function App() {
     const i = n - 1
     const isOpen = open === i
     const Icon = SVC_ICONS[i]
-    return <li key={n} className="rv border-b border-border" style={{ transitionDelay: `${i * 50}ms` }}>
+    return <li key={n} className="glass rv mb-3 rounded-2xl px-4" style={{ transitionDelay: `${i * 50}ms` }}>
       <h3><button type="button" onClick={() => setOpen(isOpen ? -1 : i)} aria-expanded={isOpen} aria-controls={`svc${n}`} className="flex w-full items-center gap-3 py-3 text-start">
         <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl transition", isOpen ? "bg-brand text-white" : "bg-brand/15 text-accent")}><Icon className="size-5" /></span>
         <span className="font-display flex-1 text-base font-semibold sm:text-lg">{t(`svc${n}_title`)}</span>
@@ -354,7 +311,7 @@ export default function App() {
   const faqItem = (n: number) => {
     const i = n - 1
     const isOpen = faq === i
-    return <div key={n} className="rv border-b border-border" style={{ transitionDelay: `${i * 50}ms` }}>
+    return <div key={n} className="glass rv mb-3 rounded-2xl px-4" style={{ transitionDelay: `${i * 50}ms` }}>
       <h3><button type="button" onClick={() => setFaq(isOpen ? -1 : i)} aria-expanded={isOpen} aria-controls={`faq${n}`} className="flex w-full items-center gap-3 py-3 text-start">
         <span className="text-sm tabular-nums text-accent">0{n}</span>
         <span className="font-display flex-1 text-base font-semibold sm:text-lg">{t(`faq${n}_q`)}</span>
@@ -373,7 +330,7 @@ export default function App() {
       <ScrollProgress />
 
       <header className="fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3">
-        <div className="flex h-14 w-full max-w-[1120px] items-center justify-between gap-2 rounded-full border border-border bg-background/95 px-3 sm:gap-4 sm:px-5 shadow-2xl shadow-black/20">
+        <div className="flex h-14 w-full max-w-[1120px] items-center justify-between gap-2 glass rounded-full px-3 sm:gap-4 sm:px-5 shadow-2xl shadow-black/20">
           <a href="#hero" className="font-display shrink-0 text-base font-extrabold sm:text-lg" aria-label="NEDLSALAH">NEDL<span className="text-accent">SALAH</span></a>
           <nav aria-label={t("aria_main")} className="hidden lg:block"><ul className="flex gap-1">
             {NAV.map(([id, k]) => <li key={id}><a href={`#${id}`} aria-current={active === id ? "true" : undefined} className={cn("rounded-full px-3 py-1.5 text-sm font-medium transition hover:bg-brand/20 hover:text-foreground", active === id ? "bg-brand/25 text-foreground" : "text-muted-foreground")}>{t(k)}</a></li>)}
@@ -391,7 +348,7 @@ export default function App() {
           </div>
         </div>
       </header>
-      <div id="mobile-menu" inert={!menu} aria-hidden={!menu} className={cn("fixed inset-0 z-40 flex flex-col justify-center gap-2 bg-background px-8 transition lg:hidden", menu ? "opacity-100" : "pointer-events-none opacity-0")}>
+      <div id="mobile-menu" inert={!menu} aria-hidden={!menu} className={cn("fixed inset-0 z-40 flex flex-col justify-center gap-2 glass-strong px-8 transition lg:hidden", menu ? "opacity-100" : "pointer-events-none opacity-0")}>
         {NAV.map(([id, k], i) => <a key={id} href={`#${id}`} onClick={() => setMenu(false)} className="font-display flex items-baseline gap-4 py-2 text-4xl font-bold"><span className="text-sm text-accent">0{i + 1}</span>{t(k)}</a>)}
         <a href={`mailto:${EMAIL}`} className="mt-6 text-muted-foreground">{EMAIL}</a>
       </div>
@@ -406,8 +363,8 @@ export default function App() {
             el.style.setProperty("--my", String((e.clientY - r.top) / r.height - 0.5))
           }}
           className={cn("hero-bs relative flex min-h-svh flex-col justify-start overflow-hidden pb-10 pt-32 sm:pt-36 lg:pt-40", detailOn && "hero-dim")}>
-          <div aria-hidden="true" className="hero-sphere pointer-events-none absolute -bottom-[38vw] -end-[42vw] aspect-square w-[118vw] max-w-none sm:-bottom-[30vw] sm:-end-[28vw] sm:w-[88vw] lg:-bottom-[24rem] lg:-end-[16rem] lg:w-[62rem]">
-            <HeroSignal t={t} />
+          <div aria-hidden="true" className="hero-sphere pointer-events-none absolute -bottom-[30vw] -end-[38vw] w-[115vw] max-w-none sm:-bottom-[24vw] sm:-end-[24vw] sm:w-[82vw] lg:-bottom-[19rem] lg:-end-[13rem] lg:w-[58rem]">
+            <div className="hero-signal-img w-full" />
           </div>
           <div className="relative z-10 mx-auto w-full max-w-[1120px] px-5 sm:px-8">
             <div className="max-w-[620px] text-start">
@@ -436,7 +393,7 @@ export default function App() {
                   <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="inline-flex h-13 items-center justify-center rounded-full bg-accent px-8 text-sm font-semibold text-[#04222b] transition hover:brightness-110">
                     {t("hero_cta_services")}{ext}
                   </a>
-                  <a href="#work" className="group inline-flex h-13 items-center gap-1.5 rounded-full border border-border bg-background/40 px-7 text-sm font-semibold transition hover:border-accent/60 hover:text-accent">
+                  <a href="#work" className="group inline-flex h-13 items-center gap-1.5 rounded-full glass-chip px-7 text-sm font-semibold transition hover:border-accent/60 hover:text-accent">
                     {t("hero_cta_contact")}<ArrowUpRight className="size-4 flip transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
                   </a>
                 </div>
@@ -444,7 +401,7 @@ export default function App() {
             </div>
           </div>
         </section>
-        <div dir="ltr" className="mq-viewport border-y border-border bg-surface/50 py-3" aria-hidden="true">
+        <div dir="ltr" className="glass-bar mq-viewport border-y py-3" aria-hidden="true">
           <div className="mq-track" style={{ "--mq-duration": "22s" } as CSSProperties}>
             {[0, 1].map((half) => (
               <div key={half} className="mq-half gap-10 pe-10">
@@ -463,7 +420,7 @@ export default function App() {
             {range(4).map((n, i) => {
               const Icon = WHY_ICONS[i]
               return <li key={n} className="h-full">
-                <R className="h-full" d={i * 70}><div className="h-full rounded-3xl transition-transform duration-300 hover:-translate-y-1 overflow-hidden border border-border bg-surface/60 hover:border-accent/50"><div className="flex h-full flex-col p-4 sm:p-5">
+                <R className="h-full" d={i * 70}><div className="h-full glass rounded-3xl transition-transform duration-300 hover:-translate-y-1 overflow-hidden hover:border-accent/50"><div className="flex h-full flex-col p-4 sm:p-5">
                   <span className="grid size-9 place-items-center rounded-xl bg-brand/15 text-accent"><Icon className="size-5" /></span>
                   <h3 className="font-display mt-2.5 text-base font-semibold leading-snug sm:mt-3.5 sm:text-xl">{t(`why${n}_title`)}</h3>
                   <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground sm:mt-2 sm:text-sm">{t(`why${n}_desc`)}</p>
@@ -496,14 +453,14 @@ export default function App() {
           <Heading text={t("work_title")} />
           <R d={120}><p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">{t("work_desc")}</p></R>
           <div role="group" aria-label={t("aria_filter")} className="rv mt-5 flex flex-wrap gap-2" style={{ transitionDelay: "140ms" }}>
-            {FILTERS.map(([f, k]) => <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={cn("rounded-full border px-4 py-2 text-sm font-medium transition hover:-translate-y-0.5", filter === f ? "border-transparent bg-brand text-white" : "border-border hover:bg-brand/15")}>{t(k)}</button>)}
+            {FILTERS.map(([f, k]) => <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={cn("rounded-full border px-4 py-2 text-sm font-medium transition hover:-translate-y-0.5", filter === f ? "border-transparent bg-brand text-white" : "glass-chip hover:bg-brand/15")}>{t(k)}</button>)}
           </div>
           <div key={filter} className="-mx-5 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:auto-rows-fr sm:snap-none sm:overflow-visible sm:px-0 sm:pb-0 sm:grid-cols-2 lg:grid-cols-4">
             {shown.map((w, wi) => {
               const title = "name" in w ? w.name : t(w.ti)
               return <div key={w.id} className="rv h-full w-[78%] shrink-0 snap-start sm:w-auto sm:shrink" style={{ transitionDelay: `${(wi % 4) * 70}ms` }}>
                 <a href={w.url} target="_blank" rel="noopener noreferrer" className="group block h-full">
-                  <div className="flex h-full flex-col rounded-3xl transition-transform duration-300 hover:-translate-y-1 overflow-hidden border border-border bg-surface/60 hover:border-accent/50">
+                  <div className="flex h-full flex-col glass rounded-3xl transition-transform duration-300 hover:-translate-y-1 overflow-hidden hover:border-accent/50">
                     <div className="overflow-hidden rounded-t-3xl"><img src={`${import.meta.env.BASE_URL}img/work/${w.img}`} alt="" loading="lazy" decoding="async" fetchPriority="low" sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 78vw" width={1280} height={800} className="aspect-[16/9] w-full object-cover transition duration-300 group-hover:scale-105" /></div>
                     <div className="flex flex-1 flex-col p-4">
                       <span className="text-xs font-semibold uppercase tracking-wider text-accent">{t(FILTERS.find((f) => f[0] === w.cat)![1])}</span>
@@ -520,7 +477,7 @@ export default function App() {
         {/* ABOUT — logo clean, no icon over it */}
         <Section id="about" alt>
           <div className="grid items-center gap-5 lg:grid-cols-[.75fr_1.25fr] lg:gap-8">
-            <R><div className="relative overflow-hidden rounded-3xl border border-border bg-[#100f14] transition-transform duration-300 hover:scale-[1.01]">
+            <R><div className="relative overflow-hidden glass rounded-3xl transition-transform duration-300 hover:scale-[1.01]">
               <picture><source type="image/webp" srcSet={`${import.meta.env.BASE_URL}img/me-640.webp 640w, ${import.meta.env.BASE_URL}img/me-1100.webp 1100w`} sizes="(min-width:1024px) 34vw, 100vw" /><img src={`${import.meta.env.BASE_URL}img/me.jpg`} alt={t("about_alt")} loading="lazy" decoding="async" fetchPriority="low" width={1100} height={1100} className="aspect-[16/10] w-full object-contain" /></picture>
             </div></R>
             <div>
@@ -541,7 +498,7 @@ export default function App() {
           </div>
           <ol className="relative mt-7 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
             <span aria-hidden="true" className="route-line absolute inset-x-6 top-7 hidden lg:block" />
-            {range(4).map((n) => <li key={n} className="relative h-full"><R className="h-full" d={(n - 1) * 70}><div className="h-full rounded-3xl border border-border bg-background/60 p-5 transition duration-300 hover:-translate-y-1 hover:border-accent/50">
+            {range(4).map((n) => <li key={n} className="relative h-full"><R className="h-full" d={(n - 1) * 70}><div className="h-full glass rounded-3xl p-5 transition duration-300 hover:-translate-y-1 hover:border-accent/50">
               <span className="relative z-10 grid size-9 place-items-center rounded-full bg-brand font-display text-lg font-bold text-white shadow-lg shadow-brand/40">{n}</span>
               <h3 className="font-display mt-2.5 text-lg font-semibold">{t(`proc${n}_title`)}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{t(`proc${n}_desc`)}</p>
@@ -558,16 +515,16 @@ export default function App() {
           </div>
           <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[...SKILLS, ["sk_languages", [t("skill_langs")]] as [string, string[]]].map(([k, items], si) => (
-              <R className="h-full" d={si * 60}><div className="h-full rounded-3xl border border-border bg-background/60 p-5 transition duration-300 hover:-translate-y-1 hover:border-accent/50">
+              <R className="h-full" d={si * 60}><div className="h-full glass rounded-3xl p-5 transition duration-300 hover:-translate-y-1 hover:border-accent/50">
                 {(() => { const SkillIcon = SKILL_ICONS[k] ?? Target; return <h3 className="flex items-center gap-2 font-semibold"><SkillIcon className="size-5 text-accent" />{t(k)}</h3> })()}
-                <ul className="mt-2.5 flex flex-wrap gap-1.5">{items.map((s) => <li key={s} className="rounded-full border border-border bg-surface/70 px-3 py-1 text-[13px] transition hover:border-accent/60 hover:text-accent">{s}</li>)}</ul>
+                <ul className="mt-2.5 flex flex-wrap gap-1.5">{items.map((s) => <li key={s} className="glass-chip rounded-full px-3 py-1 text-[13px] transition hover:border-accent/60 hover:text-accent">{s}</li>)}</ul>
               </div></R>
             ))}
           </div>
           <div id="certifications" className="rv mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border pt-4">
             <h3 className="flex items-center gap-2 text-sm font-semibold"><Award className="size-4 text-accent" />{t("certs_title")}</h3>
             <ul className="flex flex-wrap gap-1.5">
-              {CERTS.map((prov, i) => <li key={prov} className="rounded-full border border-border bg-surface/70 px-3 py-1 text-[13px]">{t(`cert${i + 1}_title`)} <span className="text-muted-foreground">· {prov}</span></li>)}
+              {CERTS.map((prov, i) => <li key={prov} className="glass-chip rounded-full px-3 py-1 text-[13px]">{t(`cert${i + 1}_title`)} <span className="text-muted-foreground">· {prov}</span></li>)}
             </ul>
           </div>
         </Section>
@@ -578,8 +535,8 @@ export default function App() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <Heading text={t("tst_title")} />
             <div className="flex gap-2 pb-1">
-              <button type="button" onClick={() => tstShift(-1)} aria-label={t("tst_prev")} className="grid size-10 place-items-center rounded-full border border-accent/50 text-accent transition hover:bg-brand/20">{lang === "ar" ? <ChevronRight className="size-5" /> : <ChevronLeft className="size-5" />}</button>
-              <button type="button" onClick={() => tstShift(1)} aria-label={t("tst_next")} className="grid size-10 place-items-center rounded-full border border-accent/50 text-accent transition hover:bg-brand/20">{lang === "ar" ? <ChevronLeft className="size-5" /> : <ChevronRight className="size-5" />}</button>
+              <button type="button" onClick={() => tstShift(-1)} aria-label={t("tst_prev")} className="grid size-10 place-items-center glass-chip rounded-full text-accent transition hover:bg-brand/20">{lang === "ar" ? <ChevronRight className="size-5" /> : <ChevronLeft className="size-5" />}</button>
+              <button type="button" onClick={() => tstShift(1)} aria-label={t("tst_next")} className="grid size-10 place-items-center glass-chip rounded-full text-accent transition hover:bg-brand/20">{lang === "ar" ? <ChevronLeft className="size-5" /> : <ChevronRight className="size-5" />}</button>
             </div>
           </div>
           <R><div dir="ltr" className="tst-viewport relative mt-4 overflow-hidden py-1" onPointerDown={tstPointerDown} onPointerMove={tstPointerMove} onPointerUp={tstPointerEnd} onPointerCancel={tstPointerEnd} onClickCapture={(e) => { if (tstSuppressClick.current) { e.preventDefault(); e.stopPropagation(); tstSuppressClick.current = false } }} onDragStart={(e) => e.preventDefault()}>
@@ -587,7 +544,7 @@ export default function App() {
               {[0, 1].map((half) => (
                 <div key={half} aria-hidden={half === 1} className="flex shrink-0 gap-4 pe-4">
                   {range(4).map((n) => (
-                    <figure key={n} dir={lang === "ar" ? "rtl" : "ltr"} className="relative w-[82vw] max-w-[290px] shrink-0 overflow-hidden rounded-3xl border border-accent/40 bg-background/60 p-3.5 text-start sm:w-[330px] sm:max-w-none">
+                    <figure key={n} dir={lang === "ar" ? "rtl" : "ltr"} className="relative w-[82vw] max-w-[290px] shrink-0 overflow-hidden glass rounded-3xl p-3.5 text-start sm:w-[330px] sm:max-w-none">
                       <span className="text-[11px] font-semibold uppercase tracking-wider text-accent">{t(`tst${n}_label`)}</span>
                       <blockquote className="mt-2 text-[15px] leading-relaxed">“{t(`tst${n}_q`)}”</blockquote>
                       <figcaption className="mt-2 text-xs text-muted-foreground">{t(`tst${n}_role`)}</figcaption>
@@ -615,7 +572,7 @@ export default function App() {
 
         {/* CONTACT — copy left, details right */}
         <Section id="contact">
-          <div className="relative overflow-hidden rounded-[2rem] border border-border bg-surface/70 px-6 py-8 sm:px-10 sm:py-10">
+          <div className="relative overflow-hidden glass rounded-[2rem] px-6 py-8 sm:px-10 sm:py-10">
             <div className="hero-glow pointer-events-none absolute inset-x-0 -top-24 mx-auto size-[420px] rounded-full" />
             <div className="relative grid gap-8 lg:grid-cols-[1fr_1fr] lg:gap-14">
               <div className="text-center lg:text-start">
@@ -648,7 +605,7 @@ export default function App() {
       <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" aria-label={lang === "ar" ? "تواصل عبر واتساب" : "Chat on WhatsApp"} className="wa-glow fixed bottom-6 left-6 z-40 grid size-10 shadow-lg place-items-center rounded-full bg-[#25D366] text-white transition-transform hover:scale-110 focus-visible:scale-110">
         <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden="true"><path d={WA_PATH} /></svg><span className="sr-only">{t("ext_new")}</span>
       </a>
-      <a href="#hero" aria-label={t("aria_top")} title={t("aria_top")} className={cn("fixed bottom-6 right-6 z-40 grid size-10 place-items-center rounded-full border border-border bg-surface text-accent shadow-lg transition", scrolled ? "opacity-100" : "pointer-events-none opacity-0")}><ArrowUp className="size-5" strokeWidth={2.5} aria-hidden="true" /></a>
+      <a href="#hero" aria-label={t("aria_top")} title={t("aria_top")} className={cn("fixed bottom-6 right-6 z-40 grid size-10 place-items-center glass rounded-full text-accent shadow-lg transition", scrolled ? "opacity-100" : "pointer-events-none opacity-0")}><ArrowUp className="size-5" strokeWidth={2.5} aria-hidden="true" /></a>
     </>
   )
 }
