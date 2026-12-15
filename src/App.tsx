@@ -24,13 +24,13 @@ const WA_PATH = "M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.
 const NAV = [["work", "nav_work"], ["services", "nav_services"], ["about", "nav_about"], ["skills", "nav_skills"], ["contact", "nav_contact"]] as const
 /* Selected work shown inside the site: design, photography, and video.
    No client websites, names, screenshots, or outbound work links. */
-const DESIGN_WORK = ["beni-mellal", "food-social", "robot-burger", "bonita", "social-vol1", "flyers", "seafood", "portfolio-ui", "ns-branding", "social-media"] as const
+const DESIGN_WORK = ["beni-mellal", "food-social", "bonita", "social-vol1", "flyers", "seafood", "ns-branding", "social-media"] as const
 const PHOTO_WORK = Array.from({ length: 35 }, (_, i) => i + 1)
 const VIDEO_WORK = [{ id: "v01", dur: "0:25" }, { id: "v02", dur: "0:19" }, { id: "v03", dur: "0:38" }, { id: "v04", dur: "0:26" }, { id: "v05", dur: "1:17" }, { id: "v06", dur: "0:29" }, { id: "v07", dur: "0:14" }, { id: "v08", dur: "0:51" }, { id: "v09", dur: "0:15" }, { id: "v10", dur: "0:21" }, { id: "v11", dur: "0:09" }, { id: "v12", dur: "0:21" }, { id: "v13", dur: "0:13" }, { id: "v14", dur: "0:27" }, { id: "v15", dur: "0:38" }, { id: "v16", dur: "0:08" }, { id: "v17", dur: "0:05" }, { id: "v18", dur: "0:56" }, { id: "v19", dur: "0:32" }, { id: "v20", dur: "0:09" }, { id: "v21", dur: "1:00" }, { id: "v22", dur: "0:37" }, { id: "v23", dur: "0:54" }, { id: "v24", dur: "0:45" }, { id: "v25", dur: "0:37" }, { id: "v26", dur: "0:18" }, { id: "v27", dur: "0:58" }, { id: "v28", dur: "0:19" }, { id: "v29", dur: "0:40" }, { id: "v30", dur: "0:58" }, { id: "v31", dur: "0:37" }, { id: "v32", dur: "0:23" }, { id: "v33", dur: "0:22" }, { id: "v34", dur: "0:53" }, { id: "v35", dur: "0:25" }, { id: "v36", dur: "0:39" }, { id: "v37", dur: "0:37" }, { id: "v38", dur: "0:57" }, { id: "v39", dur: "0:37" }, { id: "v40", dur: "0:49" }, { id: "v41", dur: "0:41" }, { id: "v42", dur: "0:19" }, { id: "v43", dur: "0:22" }, { id: "v44", dur: "0:23" }, { id: "v45", dur: "1:30" }, { id: "v46", dur: "0:58" }] as const
 const parseRoute = () => {
   const h = location.hash
-  const m = h.match(/^#\/work(?:\/(design|photo|video)(?:\/([a-z-]+))?)?$/)
-  return m ? { page: "work" as const, cat: (m[1] ?? "design") as string, project: m[2] ?? null } : { page: "home" as const, cat: "design", project: null as string | null }
+  const m = h.match(/^#\/work(?:\/(design|photo|video)(?:\/([a-z0-9-]+))?)?$/)
+  return m ? { page: "work" as const, cat: (m[1] ?? "design") as string, project: m[2] && (DESIGN_WORK as readonly string[]).includes(m[2]) ? m[2] : null } : { page: "home" as const, cat: "design", project: null as string | null }
 }
 const FILTERS = [["design", "filter_design"], ["photo", "filter_photo"], ["video", "filter_video"]] as const
 const SKILLS: [string, string[]][] = [
@@ -204,9 +204,9 @@ export default function App() {
       "beni-mellal": [() => import("@/data/gallery/project-beni-mellal"), () => import("@/data/gallery/project-beni-mellal-2"), () => import("@/data/gallery/project-beni-mellal-3"), () => import("@/data/gallery/project-beni-mellal-4")],
       "bonita": one(() => import("@/data/gallery/project-bonita")),
       "social-media": [() => import("@/data/gallery/project-social-media"), () => import("@/data/gallery/project-social-media-2"), () => import("@/data/gallery/project-social-media-3"), () => import("@/data/gallery/project-social-media-4"), () => import("@/data/gallery/project-social-media-5"), () => import("@/data/gallery/project-social-media-6"), () => import("@/data/gallery/project-social-media-7")],
-      "flyers": one(() => import("@/data/gallery/project-flyers")), "robot-burger": one(() => import("@/data/gallery/project-robot-burger")),
+      "flyers": one(() => import("@/data/gallery/project-flyers")),
       "social-vol1": one(() => import("@/data/gallery/project-social-vol1")), "seafood": one(() => import("@/data/gallery/project-seafood")),
-      "portfolio-ui": one(() => import("@/data/gallery/project-portfolio-ui")), "ns-branding": one(() => import("@/data/gallery/project-ns-branding")),
+      "ns-branding": one(() => import("@/data/gallery/project-ns-branding")),
       "food-social": one(() => import("@/data/gallery/project-food-social")),
     }
     const parts = loaders[slug] ?? []
@@ -218,7 +218,7 @@ export default function App() {
     const thumb = photoAllRef.current[n]
     setLightbox({ src: thumb, thumb, cap: t("gal_photo_cap"), loading: true })
     const batches = [() => import("@/data/gallery/photo-hi-a"), () => import("@/data/gallery/photo-hi-b"), () => import("@/data/gallery/photo-hi-c"), () => import("@/data/gallery/photo-hi-d"), () => import("@/data/gallery/photo-hi-e"), () => import("@/data/gallery/photo-hi-f"), () => import("@/data/gallery/photo-hi-g"), () => import("@/data/gallery/photo-hi-h"), () => import("@/data/gallery/photo-hi-i")]
-    batches[Math.floor((n - 1) / 4)]().then((mod) => setLightbox((lb) => lb ? { ...lb, src: mod.photoHi[n] ?? lb.src, loading: false } : lb)).catch(() => setLightbox((lb) => lb ? { ...lb, loading: false } : lb))
+    batches[Math.floor((n - 1) / 4)]().then((mod) => setLightbox((lb) => lb ? { ...lb, src: mod.photoHi[n] ?? lb.src, loading: true } : lb)).catch(() => setLightbox((lb) => lb ? { ...lb, loading: false } : lb))
   }
   const playVideo = (id: string) => {
     if (vid[id]) return setPlaying(id)
@@ -495,7 +495,6 @@ export default function App() {
             <div className="mt-7 columns-1 gap-5 sm:columns-2 sm:gap-6">
               {imgs === undefined && <span className="block aspect-[16/10] w-full animate-pulse rounded-3xl bg-surface" aria-hidden="true" />}
               {imgs !== undefined && imgs.length === 0 && cover && <img src={cover} alt={i >= 0 ? t(`gal_d${i + 1}`) : ""} decoding="async" className="mb-5 w-full break-inside-avoid rounded-3xl border border-border object-cover sm:mb-6" />}
-              {imgs !== undefined && imgs.length > 0 && <span className="sr-only" role="status">{t("work_loading")}</span>}
               {imgs?.map((src, n) => <button key={n} type="button" onClick={() => setLightbox({ src, thumb: cover, loading: true, cap: i >= 0 ? t(`gal_d${i + 1}`) : "" })} className="group relative mb-5 block w-full break-inside-avoid overflow-hidden rounded-3xl border border-border shadow-sm transition duration-500 hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/20 sm:mb-6" aria-label={t("work_project_images")}><img src={src} alt={i >= 0 ? t(`gal_d${i + 1}`) : ""} loading="lazy" decoding="async" className="w-full object-cover transition duration-700 group-hover:scale-[1.015]" /></button>)}
             </div>
             <h2 className="font-display mt-12 text-2xl font-bold">{t("work_more_design")}</h2>
@@ -735,7 +734,7 @@ export default function App() {
       {lightbox && (
         <div role="dialog" aria-modal="true" aria-label={lightbox.cap} className="fixed inset-0 z-[70] grid place-items-center bg-black/85 p-5" onClick={() => setLightbox(null)}>
           <figure className="max-h-full" onClick={(e) => e.stopPropagation()}>
-            <span className="relative block">{lightbox.loading && lightbox.thumb && <img src={lightbox.thumb} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-105 rounded-2xl object-contain blur-xl" />}<img src={lightbox.src} alt={lightbox.cap} className={cn("relative max-h-[82svh] w-auto rounded-2xl object-contain transition-opacity duration-500", lightbox.loading && "opacity-0")} onLoad={() => setLightbox((lb) => lb && lb.src !== lb.thumb ? { ...lb, loading: false } : lb)} /></span>{lightbox.loading && <span role="status" className="mt-2 block animate-pulse text-center text-sm text-white/80">{t("work_loading")}</span>}
+            <span className="relative block">{lightbox.loading && lightbox.thumb && <img src={lightbox.thumb} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-105 rounded-2xl object-contain blur-xl" />}<img key={lightbox.src.slice(0, 64)} ref={(el) => { if (el?.complete && el.naturalWidth > 0) setLightbox((lb) => lb?.loading ? { ...lb, loading: false } : lb) }} src={lightbox.src} alt={lightbox.cap} className={cn("relative max-h-[82svh] w-auto rounded-2xl object-contain transition-opacity duration-500", lightbox.loading && "opacity-0")} onLoad={() => setLightbox((lb) => lb ? { ...lb, loading: false } : lb)} onError={() => setLightbox((lb) => lb ? { ...lb, loading: false } : lb)} /></span>{lightbox.loading && <span role="status" className="mt-2 block animate-pulse text-center text-sm text-white/80">{t("work_loading")}</span>}
             <figcaption className="mt-3 flex items-center justify-between gap-4 text-sm font-medium text-white">{lightbox.cap}
               <button type="button" onClick={() => setLightbox(null)} aria-label={t("gal_close")} className="grid size-11 shrink-0 place-items-center rounded-full border border-white/30 text-white transition hover:bg-white/10"><X className="size-5" aria-hidden="true" /></button>
             </figcaption>
