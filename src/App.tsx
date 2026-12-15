@@ -75,10 +75,10 @@ const Section = ({ id, alt, children }: { id: string; alt?: boolean; children: R
    sphere is cropped by the hero's end/bottom edges. Calm pulse/draw. */
 function HeroSignal({ t }: { t: (k: string) => string }) {
   const nodes: [string, number, number, "start" | "end"][] = [
-    ["hero_node_ads", 205, 150, "end"],
+    ["hero_node_ads", 250, 180, "end"],
     ["hero_node_social", 470, 105, "start"],
     ["hero_node_websites", 150, 405, "end"],
-    ["hero_node_content", 545, 330, "start"],
+    ["hero_node_content", 430, 325, "start"],
   ]
   return (
     <svg aria-hidden="true" viewBox="0 0 800 800" className="hero-signal size-full" fill="none">
