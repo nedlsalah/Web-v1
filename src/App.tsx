@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react"
 import {
-  ArrowUp, ArrowUpRight, Award, CalendarCheck, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, Clapperboard,
-  CodeXml, Ear, Languages, Layers, Mail, MapPin, Megaphone, Menu, MonitorSmartphone, Moon,
+  ArrowUp, ArrowUpRight, Award, Camera, Check, ChevronLeft, ChevronRight, Clapperboard,
+  CodeXml, Ear, Languages, Layers, Megaphone, Menu, MonitorSmartphone, Moon,
   MousePointerClick, Palette, PenTool, Plus, SearchCheck, Send, Sun, Target, TrendingUp, Video, X,
 } from "lucide-react"
 import dict from "@/data/i18n.json"
@@ -23,7 +23,7 @@ const BEHANCE = "https://www.behance.net/nedlsalah"
 const PHOTOS = "https://photos.app.goo.gl/fsxX5cDCLViCtxLZ7"
 const VIDEO = "https://photos.app.goo.gl/USEzX2LLwj4FP4Q19"
 
-const NAV = [["why", "why_eyebrow"], ["services", "nav_services"], ["work", "nav_work"], ["about", "nav_about"], ["process", "nav_process"], ["skills", "nav_skills"], ["contact", "nav_contact"]] as const
+const NAV = [["services", "nav_services"], ["work", "nav_work"], ["about", "nav_about"], ["skills", "nav_skills"], ["contact", "nav_contact"]] as const
 const WORK = [
   { id: "sanhansoiree", name: "Sanhan Soiree", url: "https://sanhansoiree.com/", cat: "web", img: "sanhansoiree.webp" },
   { id: "avenirenergy", name: "Avenir Energy", url: "https://avenirenergy.me/", cat: "web", img: "avenirenergy.webp" },
@@ -67,7 +67,7 @@ function Heading({ text, className }: { text: string; className?: string }) {
   return <div className="rv" style={{ transitionDelay: "60ms" }}><h2 className={cn("font-display text-[1.75rem] font-bold leading-[1.05] sm:text-4xl", className)}>{a}<span className="text-accent">{rest.join("")}</span></h2></div>
 }
 const Section = ({ id, alt, children }: { id: string; alt?: boolean; children: ReactNode }) => (
-  <section id={id} className={cn("relative overflow-hidden py-8 sm:py-10 lg:py-11", alt && "bg-surface/60")}><div className="relative mx-auto w-full max-w-[1200px] px-5 sm:px-8">{children}</div></section>
+  <section id={id} className={cn("relative overflow-hidden py-10 sm:py-12 lg:py-14", alt && "bg-surface/60")}><div className="relative mx-auto w-full max-w-[1120px] px-5 sm:px-8">{children}</div></section>
 )
 
 /* One glowing floating object — pure CSS, no WebGL/Three.js.
@@ -75,7 +75,7 @@ const Section = ({ id, alt, children }: { id: string; alt?: boolean; children: R
    so nothing is cut at the edges, desktop or mobile. */
 function HeroOrb() {
   return (
-    <div aria-hidden="true" className="relative mx-auto grid aspect-square w-full max-w-[205px] place-items-center overflow-visible sm:max-w-[320px] lg:max-w-[430px]">
+    <div aria-hidden="true" className="relative mx-auto grid aspect-square w-full max-w-[205px] place-items-center overflow-visible sm:max-w-[320px] lg:max-w-[400px]">
       <div className="hero-glow absolute inset-[6%] rounded-full" />
       <div className="hero-ring absolute inset-[13%]" />
       <div className="hero-ring hero-ring-2 absolute inset-[19%]" />
@@ -109,8 +109,8 @@ function ScrollProgress() {
    Honeypot "botcheck" field for spam; native required/type validation. */
 function ContactForm({ t }: { t: (k: string) => string }) {
   const [state, setState] = useState<"idle" | "sending" | "success" | "error">("idle")
-  const field = "w-full rounded-xl border border-border bg-background/60 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/70 transition focus:border-accent focus:outline-none"
-  const label = "mb-1 block text-xs font-medium text-muted-foreground"
+  const field = "w-full rounded-xl border border-border bg-background/60 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 transition focus:border-accent focus:outline-none"
+  const label = "mb-1.5 block text-xs font-medium text-muted-foreground"
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     if (state === "sending") return
@@ -137,7 +137,7 @@ function ContactForm({ t }: { t: (k: string) => string }) {
   return (
     <form onSubmit={submit} className="text-start" noValidate={false}>
       <p className="font-display text-base font-semibold">{t("form_title")}</p>
-      <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+      <div className="mt-4 grid gap-3.5 sm:grid-cols-2">
         <div>
           <label htmlFor="cf-name" className={label}>{t("form_name")}</label>
           <input id="cf-name" name="name" required autoComplete="name" placeholder={t("form_name_ph")} className={field} />
@@ -147,7 +147,7 @@ function ContactForm({ t }: { t: (k: string) => string }) {
           <input id="cf-email" name="email" type="email" required autoComplete="email" dir="ltr" placeholder={t("form_email_ph")} className={cn(field, "text-start")} />
         </div>
       </div>
-      <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2">
+      <div className="mt-3.5 grid gap-3.5 sm:grid-cols-2">
         <div>
           <label htmlFor="cf-phone" className={label}>{t("form_phone")}</label>
           <input id="cf-phone" name="phone" type="tel" required autoComplete="tel" inputMode="tel" dir="ltr" placeholder={t("form_phone_ph")} className={cn(field, "text-start")} />
@@ -161,7 +161,7 @@ function ContactForm({ t }: { t: (k: string) => string }) {
           </select>
         </div>
       </div>
-      <div className="mt-2.5">
+      <div className="mt-3.5">
         <label htmlFor="cf-message" className={label}>{t("form_message")}</label>
         <textarea id="cf-message" name="message" required rows={3} placeholder={t("form_message_ph")} className={cn(field, "resize-none")} />
       </div>
@@ -170,7 +170,7 @@ function ContactForm({ t }: { t: (k: string) => string }) {
       <button type="submit" disabled={state === "sending"}
         title={state === "sending" ? t("form_sending") : t("form_send")}
         aria-label={state === "sending" ? t("form_sending") : t("form_send")}
-        className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-br from-[#25bddc] via-[#0892b1] to-[#067490] px-7 text-sm font-semibold text-white shadow-xl shadow-brand/30 transition hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-70 sm:w-auto">
+        className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-br from-[#25bddc] via-[#0892b1] to-[#067490] px-7 text-sm font-semibold text-white shadow-xl shadow-brand/30 transition hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-70 sm:w-auto">
         {state === "sending" ? t("form_sending") : t("form_send")}<Send aria-hidden="true" className="size-4 flip" />
       </button>
       {state === "success" && <p role="status" className="mt-2.5 flex items-center gap-1.5 text-sm font-medium text-accent"><Check className="size-4 shrink-0" />{t("form_success")}</p>}
@@ -182,7 +182,6 @@ function ContactForm({ t }: { t: (k: string) => string }) {
 export default function App() {
   const [lang, setLang] = useState<Lang>(() => (store.get("site-lang") === "ar" ? "ar" : "en"))
   const [theme, setTheme] = useState<"dark" | "light">("dark")
-  const [fx, setFx] = useState(true)
   const [menu, setMenu] = useState(false)
   const [filter, setFilter] = useState<string>("all")
   const [open, setOpen] = useState(-1)
@@ -195,10 +194,9 @@ export default function App() {
   useEffect(() => {
     const d = document.documentElement
     d.lang = lang; d.dir = lang === "ar" ? "rtl" : "ltr"; d.dataset.theme = theme
-    d.classList.toggle("no-fx", !fx)
     document.title = t("doc_title")
     store.set("site-lang", lang)
-  }, [lang, theme, fx])
+  }, [lang, theme])
   useEffect(() => {
     const f = () => setScrolled(scrollY > 600)
     addEventListener("scroll", f, { passive: true }); return () => removeEventListener("scroll", f)
@@ -344,7 +342,7 @@ export default function App() {
       <ScrollProgress />
 
       <header className="fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3">
-        <div className="flex h-14 w-full max-w-[1200px] items-center justify-between gap-2 rounded-full border border-border bg-background/95 px-3 sm:gap-4 sm:px-5 shadow-2xl shadow-black/20">
+        <div className="flex h-14 w-full max-w-[1120px] items-center justify-between gap-2 rounded-full border border-border bg-background/95 px-3 sm:gap-4 sm:px-5 shadow-2xl shadow-black/20">
           <a href="#hero" className="font-display shrink-0 text-base font-extrabold sm:text-lg" aria-label="NEDLSALAH">NEDL<span className="text-accent">SALAH</span></a>
           <nav aria-label={t("aria_main")} className="hidden lg:block"><ul className="flex gap-1">
             {NAV.map(([id, k]) => <li key={id}><a href={`#${id}`} aria-current={active === id ? "true" : undefined} className={cn("rounded-full px-3 py-1.5 text-sm font-medium transition hover:bg-brand/20 hover:text-foreground", active === id ? "bg-brand/25 text-foreground" : "text-muted-foreground")}>{t(k)}</a></li>)}
@@ -371,7 +369,7 @@ export default function App() {
         {/* HERO — split, one glowing 3D object, no logo/collage */}
         <section id="hero" className="relative flex min-h-svh flex-col justify-center overflow-x-clip pb-5 pt-[5.5rem] sm:pb-6 sm:pt-24">
           <div className="hero-glow pointer-events-none absolute -top-48 end-0 size-[560px] rounded-full" />
-          <div className="relative mx-auto grid w-full max-w-[1200px] items-center gap-2 px-5 sm:gap-4 sm:px-8 lg:grid-cols-[1.15fr_.85fr]">
+          <div className="relative mx-auto grid w-full max-w-[1120px] items-center gap-4 px-5 sm:gap-6 lg:gap-12 sm:px-8 lg:grid-cols-[1.15fr_.85fr]">
             <div className="text-center lg:text-start">
               <div className="hero-rv">
                 <div className="relative mb-4 inline-flex items-center gap-2 rounded-full border border-border bg-surface/70 px-4 py-1.5 text-sm">
@@ -394,21 +392,18 @@ export default function App() {
               </div>
               <div className="hero-rv" style={{ "--d": "320ms" } as CSSProperties}>
                 <ul className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm font-medium text-muted-foreground lg:justify-start">
-                  {["trust1", "trust2", "trust3", "trust4"].map((k, i) => <li key={k} className="flex items-center gap-3">{i > 0 && <span className="size-1 rounded-full bg-accent" aria-hidden="true" />}{t(k)}</li>)}
+                  {["trust1", "trust2", "trust3"].map((k, i) => <li key={k} className="flex items-center gap-3">{i > 0 && <span className="size-1 rounded-full bg-accent" aria-hidden="true" />}{t(k)}</li>)}
                 </ul>
               </div>
             </div>
             <div className="hero-rv" style={{ "--d": "200ms" } as CSSProperties}><HeroOrb /></div>
           </div>
-          <div className="relative mt-2 flex justify-center">
-            <a href="#why" aria-label={t("cur_explore")} className="inline-grid size-9 place-items-center rounded-full border border-border text-accent transition hover:bg-brand/15"><ChevronDown className="size-5 animate-bounce" /></a>
-          </div>
         </section>
-        <div dir="ltr" className="mq-viewport border-y border-border bg-surface/50 py-2.5" aria-hidden="true">
+        <div dir="ltr" className="mq-viewport border-y border-border bg-surface/50 py-3" aria-hidden="true">
           <div className="mq-track" style={{ "--mq-duration": "22s" } as CSSProperties}>
             {[0, 1].map((half) => (
               <div key={half} className="mq-half gap-10 pe-10">
-                {range(7).map((n) => <span key={n} className="font-display flex items-center gap-10 text-lg font-bold text-foreground/70 sm:text-xl">{t(`marq${n}`)}<span aria-hidden="true" className="size-2 shrink-0 rotate-45 bg-accent" /></span>)}
+                {range(7).map((n) => <span key={n} className="font-display flex items-center gap-10 text-base font-semibold text-foreground/60 sm:text-lg">{t(`marq${n}`)}<span aria-hidden="true" className="size-2 shrink-0 rotate-45 bg-accent" /></span>)}
               </div>
             ))}
           </div>
@@ -419,11 +414,11 @@ export default function App() {
           <Eyebrow n="01">{t("why_eyebrow")}</Eyebrow>
           <Heading text={t("why_title")} />
           <R d={120}><p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">{t("why_desc")}</p></R>
-          <ul className="mt-5 grid auto-rows-fr grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          <ul className="mt-7 grid auto-rows-fr grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
             {range(4).map((n, i) => {
               const Icon = WHY_ICONS[i]
               return <li key={n} className="h-full">
-                <R className="h-full" d={i * 70}><div className="h-full rounded-3xl transition-transform duration-300 hover:-translate-y-1 overflow-hidden border border-border bg-surface/60 hover:border-accent/50"><div className="flex h-full flex-col p-3.5 sm:p-4">
+                <R className="h-full" d={i * 70}><div className="h-full rounded-3xl transition-transform duration-300 hover:-translate-y-1 overflow-hidden border border-border bg-surface/60 hover:border-accent/50"><div className="flex h-full flex-col p-4 sm:p-5">
                   <span className="grid size-9 place-items-center rounded-xl bg-brand/15 text-accent"><Icon className="size-5" /></span>
                   <h3 className="font-display mt-2.5 text-base font-semibold leading-snug sm:mt-3.5 sm:text-xl">{t(`why${n}_title`)}</h3>
                   <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground sm:mt-2 sm:text-sm">{t(`why${n}_desc`)}</p>
@@ -442,11 +437,10 @@ export default function App() {
               <R d={120}><p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted-foreground">{t("svc_desc")}</p></R>
             </div>
             <R d={160}><div className="flex flex-wrap items-center gap-3 pb-0.5">
-              <p className="max-w-xs text-sm text-muted-foreground">{t("svc_cta")}</p>
               <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className={cn(btn, "bg-brand text-white hover:opacity-90")}>{t("cta_whatsapp")}<ArrowUpRight className="size-4 flip" />{ext}</a>
             </div></R>
           </div>
-          <div className="mt-5 grid items-start border-t border-border lg:grid-cols-2 lg:gap-x-10">
+          <div className="mt-7 grid items-start border-t border-border lg:grid-cols-2 lg:gap-x-12">
             {[range(3), [4, 5, 6]].map((col, ci) => <ol key={ci}>{col.map(svcItem)}</ol>)}
           </div>
         </Section>
@@ -456,17 +450,17 @@ export default function App() {
           <Eyebrow n="03">{t("work_eyebrow")}</Eyebrow>
           <Heading text={t("work_title")} />
           <R d={120}><p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">{t("work_desc")}</p></R>
-          <div role="group" aria-label={t("aria_filter")} className="rv mt-4 flex flex-wrap gap-2" style={{ transitionDelay: "140ms" }}>
+          <div role="group" aria-label={t("aria_filter")} className="rv mt-5 flex flex-wrap gap-2" style={{ transitionDelay: "140ms" }}>
             {FILTERS.map(([f, k]) => <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={cn("rounded-full border px-4 py-2 text-sm font-medium transition hover:-translate-y-0.5", filter === f ? "border-transparent bg-brand text-white" : "border-border hover:bg-brand/15")}>{t(k)}</button>)}
           </div>
-          <div key={filter} className="-mx-5 mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:auto-rows-fr sm:snap-none sm:overflow-visible sm:px-0 sm:pb-0 sm:grid-cols-2 lg:grid-cols-4">
+          <div key={filter} className="-mx-5 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:auto-rows-fr sm:snap-none sm:overflow-visible sm:px-0 sm:pb-0 sm:grid-cols-2 lg:grid-cols-4">
             {shown.map((w, wi) => {
               const title = "name" in w ? w.name : t(w.ti)
               return <div key={w.id} className="rv h-full w-[78%] shrink-0 snap-start sm:w-auto sm:shrink" style={{ transitionDelay: `${(wi % 4) * 70}ms` }}>
                 <a href={w.url} target="_blank" rel="noopener noreferrer" className="group block h-full">
                   <div className="flex h-full flex-col rounded-3xl transition-transform duration-300 hover:-translate-y-1 overflow-hidden border border-border bg-surface/60 hover:border-accent/50">
                     <div className="overflow-hidden rounded-t-3xl"><img src={`${import.meta.env.BASE_URL}img/work/${w.img}`} alt="" loading="lazy" decoding="async" fetchPriority="low" sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 78vw" width={1280} height={800} className="aspect-[16/9] w-full object-cover transition duration-300 group-hover:scale-105" /></div>
-                    <div className="flex flex-1 flex-col p-3.5">
+                    <div className="flex flex-1 flex-col p-4">
                       <span className="text-xs font-semibold uppercase tracking-wider text-accent">{t(FILTERS.find((f) => f[0] === w.cat)![1])}</span>
                       <p className="font-display mt-1 flex items-center justify-between text-lg font-semibold leading-snug">{title}<ArrowUpRight className="size-5 flip transition group-hover:-translate-y-1 group-hover:text-accent" />{ext}</p>
                       <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-muted-foreground">{t("name" in w ? `wk_${w.id}` : `wk_${w.id}_desc`)}</p>
@@ -476,10 +470,6 @@ export default function App() {
               </div>
             })}
           </div>
-          <R><div className="mt-3.5 flex flex-wrap items-center gap-3">
-            <p className="font-display text-base font-semibold">{t("work_cta")}</p>
-            <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className={cn(btn, "bg-brand text-white hover:opacity-90")}>{t("cta_whatsapp")}<ArrowUpRight className="size-4 flip" />{ext}</a>
-          </div></R>
         </Section>
 
         {/* ABOUT — logo clean, no icon over it */}
@@ -504,9 +494,9 @@ export default function App() {
             <Heading text={t("proc_title")} />
             <R d={120}><p className="pb-0.5 text-[15px] leading-relaxed text-muted-foreground">{t("proc_desc")}</p></R>
           </div>
-          <ol className="relative mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          <ol className="relative mt-7 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
             <span aria-hidden="true" className="route-line absolute inset-x-6 top-7 hidden lg:block" />
-            {range(4).map((n) => <li key={n} className="relative h-full"><R className="h-full" d={(n - 1) * 70}><div className="h-full rounded-3xl border border-border bg-background/60 p-4 transition duration-300 hover:-translate-y-1 hover:border-accent/50">
+            {range(4).map((n) => <li key={n} className="relative h-full"><R className="h-full" d={(n - 1) * 70}><div className="h-full rounded-3xl border border-border bg-background/60 p-5 transition duration-300 hover:-translate-y-1 hover:border-accent/50">
               <span className="relative z-10 grid size-9 place-items-center rounded-full bg-brand font-display text-lg font-bold text-white shadow-lg shadow-brand/40">{n}</span>
               <h3 className="font-display mt-2.5 text-lg font-semibold">{t(`proc${n}_title`)}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{t(`proc${n}_desc`)}</p>
@@ -521,9 +511,9 @@ export default function App() {
             <Heading text={t("skills_title")} />
             <R d={120}><p className="pb-0.5 text-[15px] leading-relaxed text-muted-foreground">{t("skills_desc")}</p></R>
           </div>
-          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[...SKILLS, ["sk_languages", [t("skill_langs")]] as [string, string[]]].map(([k, items], si) => (
-              <R className="h-full" d={si * 60}><div className="h-full rounded-3xl border border-border bg-background/60 p-4 transition duration-300 hover:-translate-y-1 hover:border-accent/50">
+              <R className="h-full" d={si * 60}><div className="h-full rounded-3xl border border-border bg-background/60 p-5 transition duration-300 hover:-translate-y-1 hover:border-accent/50">
                 {(() => { const SkillIcon = SKILL_ICONS[k] ?? Target; return <h3 className="flex items-center gap-2 font-semibold"><SkillIcon className="size-5 text-accent" />{t(k)}</h3> })()}
                 <ul className="mt-2.5 flex flex-wrap gap-1.5">{items.map((s) => <li key={s} className="rounded-full border border-border bg-surface/70 px-3 py-1 text-[13px] transition hover:border-accent/60 hover:text-accent">{s}</li>)}</ul>
               </div></R>
@@ -573,24 +563,22 @@ export default function App() {
             <Heading text={t("faq_title")} />
             <R d={120}><p className="pb-0.5 text-[15px] leading-relaxed text-muted-foreground">{t("faq_desc")}</p></R>
           </div>
-          <div className="mt-5 grid items-start border-t border-border lg:grid-cols-2 lg:gap-x-10">
+          <div className="mt-7 grid items-start border-t border-border lg:grid-cols-2 lg:gap-x-12">
             {[range(2), [3, 4]].map((col, ci) => <div key={ci}>{col.map(faqItem)}</div>)}
           </div>
         </Section>
 
         {/* CONTACT — copy left, details right */}
         <Section id="contact">
-          <div className="relative overflow-hidden rounded-[2rem] border border-border bg-surface/70 px-5 py-6 sm:px-8 sm:py-7">
+          <div className="relative overflow-hidden rounded-[2rem] border border-border bg-surface/70 px-6 py-8 sm:px-10 sm:py-10">
             <div className="hero-glow pointer-events-none absolute inset-x-0 -top-24 mx-auto size-[420px] rounded-full" />
-            <div className="relative grid gap-6 lg:grid-cols-[1.05fr_.95fr] lg:gap-10">
+            <div className="relative grid gap-8 lg:grid-cols-[1fr_1fr] lg:gap-14">
               <div className="text-center lg:text-start">
                 <Eyebrow n="09">{t("contact_eyebrow")}</Eyebrow>
                 <Heading text={t("cta_title")} />
                 <R d={120}><p className="mx-auto mt-2.5 max-w-xl text-[15px] leading-relaxed text-muted-foreground lg:mx-0">{t("cta_desc")}</p></R>
                 <R d={180}><a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block transition-transform hover:-translate-y-0.5"><span className="inline-flex items-center justify-center rounded-full bg-gradient-to-br from-[#25bddc] via-[#0892b1] to-[#067490] text-white h-11 px-7 text-sm font-semibold shadow-xl shadow-brand/30 ">{t("cta_btn")}</span></a></R>
-                <R d={220}><dl className="mt-5 grid gap-2.5 text-start sm:grid-cols-2">
-                  {([["c_loc", t("exp_loc1"), MapPin], ["c_email", EMAIL, Mail], ["c_avail", t("hero_badge"), CalendarCheck], ["c_langs", t("skill_langs"), Languages]] as const).map(([k, v, Icon]) => <div key={k} className="rounded-2xl border border-border bg-background/60 p-3 transition hover:border-accent/50"><dt className="flex items-center gap-2 text-xs text-muted-foreground"><Icon className="size-4 text-accent" />{t(k)}</dt><dd className="mt-0.5 text-sm font-medium [overflow-wrap:anywhere] sm:[overflow-wrap:normal]">{v}</dd></div>)}
-                </dl></R>
+                <R d={220}><p className="mt-6 text-sm text-muted-foreground"><a href={`mailto:${EMAIL}`} className="font-medium text-foreground hover:text-accent">{EMAIL}</a><span aria-hidden="true"> · </span>{t("skill_langs")}<span aria-hidden="true"> · </span>{t("exp_loc1")}</p></R>
               </div>
               <R d={140}><ContactForm t={t} /></R>
             </div>
@@ -598,8 +586,8 @@ export default function App() {
         </Section>
       </main>
 
-      <footer className="border-t border-border py-5">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-2.5 px-5 text-sm text-muted-foreground sm:px-8">
+      <footer className="border-t border-border py-7">
+        <div className="mx-auto flex max-w-[1120px] flex-col gap-2.5 px-5 text-sm text-muted-foreground sm:px-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <a href="#hero" className="font-display text-lg font-extrabold text-foreground">NEDL<span className="text-accent">SALAH</span></a>
             <p>{t("footer_copy")}</p>
@@ -609,15 +597,13 @@ export default function App() {
             <a className="hover:text-foreground" href={PHOTOS} target="_blank" rel="noopener noreferrer">Photography{ext}</a>
             <a className="hover:text-foreground" href={VIDEO} target="_blank" rel="noopener noreferrer">Video{ext}</a>
             <a className="hover:text-foreground" href={`mailto:${EMAIL}`}>{EMAIL}</a>
-            <button type="button" aria-pressed={!fx} onClick={() => setFx(!fx)} className="hover:text-foreground">{t("motion_label")}: {t(fx ? "motion_on" : "motion_off")}</button>
           </div>
-          <p>{t("foot_note")}</p>
         </div>
       </footer>
-      <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" aria-label={lang === "ar" ? "تواصل عبر واتساب" : "Chat on WhatsApp"} className="wa-glow fixed bottom-5 left-5 z-40 grid size-11 place-items-center rounded-full bg-[#25D366] text-white transition-transform hover:scale-110 focus-visible:scale-110">
-        <svg viewBox="0 0 24 24" className="size-6" fill="currentColor" aria-hidden="true"><path d={WA_PATH} /></svg><span className="sr-only">{t("ext_new")}</span>
+      <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" aria-label={lang === "ar" ? "تواصل عبر واتساب" : "Chat on WhatsApp"} className="wa-glow fixed bottom-6 left-6 z-40 grid size-10 shadow-lg place-items-center rounded-full bg-[#25D366] text-white transition-transform hover:scale-110 focus-visible:scale-110">
+        <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden="true"><path d={WA_PATH} /></svg><span className="sr-only">{t("ext_new")}</span>
       </a>
-      <a href="#hero" aria-label={t("aria_top")} title={t("aria_top")} className={cn("fixed bottom-5 right-5 z-40 grid size-11 place-items-center rounded-full border border-border bg-surface text-accent shadow-lg transition", scrolled ? "opacity-100" : "pointer-events-none opacity-0")}><ArrowUp className="size-6" strokeWidth={2.5} aria-hidden="true" /></a>
+      <a href="#hero" aria-label={t("aria_top")} title={t("aria_top")} className={cn("fixed bottom-6 right-6 z-40 grid size-10 place-items-center rounded-full border border-border bg-surface text-accent shadow-lg transition", scrolled ? "opacity-100" : "pointer-events-none opacity-0")}><ArrowUp className="size-5" strokeWidth={2.5} aria-hidden="true" /></a>
     </>
   )
 }
