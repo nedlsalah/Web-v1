@@ -68,3 +68,11 @@ h1,h2,h3{text-wrap:balance}
 p,blockquote,figcaption{text-wrap:pretty}
 button:active,a:active{scale:.98}
 button,a{transition-property:color,background-color,border-color,opacity,transform,translate,scale,box-shadow;transition-duration:.2s}
+
+/* Deep polish (v32): Impeccable/Hallmark/Unslop/Emil, no redesign.
+   Readable measure, calmer hovers, consistent focus, mobile rhythm. */
+body{line-height:1.55;text-rendering:optimizeLegibility}
+@media (max-width:640px){body{line-height:1.6}}
+a,button{-webkit-tap-highlight-color:transparent}
+figure img{user-select:none}
+.tst-viewport:focus-within{outline:2px solid var(--accent);outline-offset:4px;border-radius:1.5rem}

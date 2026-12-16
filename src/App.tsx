@@ -439,7 +439,7 @@ export default function App() {
             {designAll[id] ? <img src={designAll[id]} alt={t(`gal_d${i + 1}`)} loading="lazy" decoding="async" width={720} height={563} className="aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-[1.04]" /> : <span className="block aspect-[4/3] w-full animate-pulse bg-surface" aria-hidden="true" />}
             {overlay(t(`gal_d${i + 1}`), t("work_open_project"))}
           </a>
-          <figcaption className="mt-2 text-sm font-medium">{t(`gal_d${i + 1}`)}</figcaption>
+          <figcaption className="mt-2.5"><span className="block text-sm font-semibold leading-snug">{t(`gal_d${i + 1}`)}</span><span className="mt-0.5 block text-xs text-muted-foreground">{t("work_design_desc").split(".")[0]}</span></figcaption>
         </figure>) })}
     </div>
   )
@@ -447,7 +447,7 @@ export default function App() {
     <div className="mt-6 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
       {items.map((n) => (
         <figure key={n}>
-          <button type="button" disabled={!photoAll[n]} onClick={() => photoAll[n] && openPhoto(n)} className="group relative block w-full overflow-hidden rounded-3xl border border-border shadow-sm transition duration-500 hover:-translate-y-1.5 hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/25 focus-visible:-translate-y-1.5" aria-label={t("gal_photo_cap")}>
+          <button type="button" disabled={!photoAll[n]} onClick={() => photoAll[n] && openPhoto(n)} className="group relative block w-full overflow-hidden rounded-3xl border border-border shadow-sm transition duration-500 hover:-translate-y-1.5 hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/25 focus-visible:-translate-y-1.5" aria-label={`${t("gal_photo_cap")} ${n}`}>
             {photoAll[n] ? <img src={photoAll[n]} alt={t("gal_photo_cap")} loading="lazy" decoding="async" width={800} height={601} className="aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-[1.04]" /> : <span className="block aspect-[4/3] w-full animate-pulse bg-surface" aria-hidden="true" />}
             {overlay(t("gal_photo_cap"), t("work_open_project"))}
           </button>
@@ -479,11 +479,13 @@ export default function App() {
   const catTabs = (current: string, hrefMode: boolean) => (
     <div role="group" aria-label={t("aria_filter")} className="mt-5 flex flex-wrap gap-2">
       {FILTERS.map(([f, k]) => hrefMode
-        ? <a key={f} href={`#/work/${f}`} aria-current={current === f ? "page" : undefined} className={cn("inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm font-medium transition hover:-translate-y-0.5", current === f ? "border-transparent bg-[#067490] text-white" : "border-border hover:bg-brand/15")}>{t(k)}</a>
-        : <button key={f} type="button" aria-pressed={current === f} onClick={() => { setFilter(f); setPlaying(null); loadGallery(f) }} className={cn("min-h-11 rounded-full border px-4 py-2 text-sm font-medium transition hover:-translate-y-0.5", current === f ? "border-transparent bg-[#067490] text-white" : "border-border hover:bg-brand/15")}>{t(k)}</button>)}
+        ? <a key={f} href={`#/work/${f}`} aria-current={current === f ? "page" : undefined} className={cn("inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm font-medium transition hover:-translate-y-0.5", current === f ? "border-transparent bg-[#067490] text-white" : "border-border hover:bg-brand/15")}>{t(k)}<span className="ms-2 tabular-nums opacity-70">{f === "design" ? DESIGN_WORK.length : f === "photo" ? PHOTO_WORK.length : VIDEO_WORK.length}</span></a>
+        : <button key={f} type="button" aria-pressed={current === f} onClick={() => { setFilter(f); setPlaying(null); loadGallery(f) }} className={cn("min-h-11 rounded-full border px-4 py-2 text-sm font-medium transition hover:-translate-y-0.5", current === f ? "border-transparent bg-[#067490] text-white" : "border-border hover:bg-brand/15")}>{t(k)}<span className="ms-2 tabular-nums opacity-70">{f === "design" ? DESIGN_WORK.length : f === "photo" ? PHOTO_WORK.length : VIDEO_WORK.length}</span></button>)}
     </div>
   )
-  const btn = "inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition hover:-translate-y-0.5"
+  const btn = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold transition hover:-translate-y-0.5"
+  const btnPrimary = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-br from-[#0892b1] via-[#067490] to-[#055a70] px-8 text-sm font-semibold text-white shadow-xl shadow-brand/30 transition hover:-translate-y-0.5"
+  const proofCounts = [["design", "8", "work_count_design"], ["photo", String(PHOTO_WORK.length), "work_count_photo"], ["video", String(VIDEO_WORK.length), "work_count_video"]] as const
 
   return (
     <>
@@ -528,6 +530,10 @@ export default function App() {
               {imgs !== undefined && imgs.length === 0 && cover && <img src={cover} alt={i >= 0 ? t(`gal_d${i + 1}`) : ""} decoding="async" className="mb-5 w-full break-inside-avoid rounded-3xl border border-border object-cover sm:mb-6" />}
               {imgs?.map((src, n) => <button key={n} type="button" onClick={() => setLightbox({ src, thumb: cover, loading: true, cap: i >= 0 ? t(`gal_d${i + 1}`) : "" })} className="group relative mb-5 block w-full break-inside-avoid overflow-hidden rounded-3xl border border-border shadow-sm transition duration-500 hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/20 sm:mb-6" aria-label={t("work_project_images")}><img src={src} alt={i >= 0 ? t(`gal_d${i + 1}`) : ""} loading="lazy" decoding="async" className="w-full object-cover transition duration-700 group-hover:scale-[1.015]" /></button>)}
             </div>
+            <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-border bg-surface/60 p-5 sm:p-6">
+              <p className="font-display max-w-md text-lg font-semibold leading-snug">{t("work_cta")}</p>
+              <a href={wa(t)} target="_blank" rel="noopener noreferrer" className={btnPrimary}>{t("cta_whatsapp")}<ArrowUpRight className="size-4 flip" aria-hidden="true" />{ext}</a>
+            </div>
             <h2 className="font-display mt-12 text-2xl font-bold">{t("work_more_design")}</h2>
             {designGrid(DESIGN_WORK.filter((x) => x !== route.project).slice(0, 3))}
           </>) })() : (<>
@@ -536,7 +542,7 @@ export default function App() {
             <Heading text={t("work_page_title")} />
             <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">{t("work_page_desc")}</p>
             <div className="mt-6 grid gap-4 sm:grid-cols-3">
-              {FILTERS.map(([f, k]) => <a key={f} href={`#/work/${f}`} aria-current={route.cat === f ? "page" : undefined} className={cn("group rounded-3xl border p-5 transition duration-500 hover:-translate-y-1 hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/20", route.cat === f ? "border-accent/60 bg-brand/10" : "border-border bg-surface/60")}><span className="font-display flex items-center justify-between text-lg font-semibold">{t(k)}<ArrowUpRight className="size-5 text-accent transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" aria-hidden="true" /></span><span className="mt-1.5 block text-sm leading-relaxed text-muted-foreground">{t(`work_${f}_desc`)}</span><span className="mt-3 block text-xs font-semibold uppercase tracking-wider text-accent">{f === "design" ? t("work_count_design") : f === "photo" ? `${PHOTO_WORK.length} ${t("work_count_photo")}` : `${VIDEO_WORK.length} ${t("work_count_video")}`}</span></a>)}
+              {FILTERS.map(([f, k]) => <a key={f} href={`#/work/${f}`} aria-current={route.cat === f ? "page" : undefined} className={cn("group rounded-3xl border p-5 transition duration-500 hover:-translate-y-1 hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/20", route.cat === f ? "border-accent/60 bg-brand/10" : "border-border bg-surface/60")}><span className="font-display flex items-center justify-between text-lg font-semibold">{t(k)}<ArrowUpRight className="size-5 text-accent transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" aria-hidden="true" /></span><span className="mt-1.5 block text-sm leading-relaxed text-muted-foreground">{t(`work_${f}_desc`)}</span><span className="mt-4 flex items-baseline gap-2"><span className="font-display text-3xl font-extrabold tabular-nums text-accent">{f === "design" ? DESIGN_WORK.length : f === "photo" ? PHOTO_WORK.length : VIDEO_WORK.length}</span><span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{f === "design" ? t("filter_design") : f === "photo" ? t("work_count_photo") : t("work_count_video")}</span></span></a>)}
             </div>
             {route.cat === "design" && designGrid(DESIGN_WORK)}
             {route.cat === "photo" && <>{photoGrid(PHOTO_WORK.slice(0, shown))}{shown < PHOTO_WORK.length && <div className="mt-8 text-center"><button type="button" onClick={() => setShown((v) => v + 12)} className="inline-flex min-h-12 items-center rounded-full border border-accent/60 px-8 text-sm font-semibold text-accent transition hover:-translate-y-0.5 hover:bg-brand/15">{t("work_load_more")} ({PHOTO_WORK.length - shown})</button></div>}</>}
@@ -591,12 +597,17 @@ export default function App() {
           <Eyebrow n="01">{t("work_eyebrow")}</Eyebrow>
           <Heading text={t("work_title")} />
           <R d={120}><p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">{t("work_desc")}</p></R>
+          <R d={160}><ul className="mt-5 flex flex-wrap gap-x-7 gap-y-2" aria-label={t("work_eyebrow")}>
+            {proofCounts.map(([f, n, k]) => <li key={f}><a href={`#/work/${f}`} className="group inline-flex min-h-11 items-baseline gap-2"><span className="font-display text-2xl font-extrabold tabular-nums text-accent">{n}</span><span className="text-sm text-muted-foreground group-hover:text-foreground group-hover:underline">{f === "design" ? t("filter_design") : t(k)}</span></a></li>)}
+          </ul></R>
           {catTabs(filter, false)}
           {filter === "design" && designGrid(DESIGN_WORK.slice(0, 6))}
           {filter === "photo" && photoGrid(PHOTO_WORK.slice(0, 8))}
           {filter === "video" && videoGrid(VIDEO_WORK.slice(0, 4))}
-          <div className="mt-8 text-center">
-            <a href="#/work" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-gradient-to-br from-[#0892b1] via-[#067490] to-[#055a70] px-8 text-sm font-semibold text-white shadow-xl shadow-brand/30 transition hover:-translate-y-0.5">{t("work_view_all")}<ArrowUpRight className="size-4 flip" aria-hidden="true" /></a>
+          <R d={100}><p className="mx-auto mt-7 max-w-2xl text-center text-sm leading-relaxed text-muted-foreground">{t("work_note")}</p></R>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+            <a href="#/work" className={btnPrimary}>{t("work_view_all")}<ArrowUpRight className="size-4 flip" aria-hidden="true" /></a>
+            <a href={wa(t)} target="_blank" rel="noopener noreferrer" className={cn(btn, "border border-accent/60 text-accent hover:bg-brand/15")}>{t("cta_whatsapp")}<ArrowUpRight className="size-4 flip" aria-hidden="true" />{ext}</a>
           </div>
         </Section>
 
@@ -622,7 +633,10 @@ export default function App() {
                 <h4 className="font-display text-lg font-semibold">{t(`eng${n}_title`)}</h4>
                 <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{t(`eng${n}_desc`)}</p>
                 <ul className="mt-3 space-y-1.5 text-sm">{range(3).map((l) => <li key={l} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-accent" />{t(`eng${n}_li${l}`)}</li>)}</ul>
-                <a href={`#/work/${["design", "video", "design"][i]}`} className="mt-auto inline-flex min-h-11 items-center gap-1.5 pt-3 text-sm font-semibold text-accent hover:underline">{t("eng_examples")}<ArrowUpRight className="size-4 flip" aria-hidden="true" /></a>
+                <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-4">
+                  <a href={wa(t)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[#067490] px-4 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:opacity-90">{t("eng_cta")}<ArrowUpRight className="size-4 flip" aria-hidden="true" />{ext}</a>
+                  <a href={`#/work/${["design", "video", "design"][i]}`} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent hover:underline">{t("eng_examples")}<ArrowUpRight className="size-4 flip" aria-hidden="true" /></a>
+                </div>
               </div></R>
             ))}
           </div>
@@ -709,7 +723,7 @@ export default function App() {
           <Eyebrow n="07">{t("tst_eyebrow")}</Eyebrow>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <Heading text={t("tst_title")} />
-            <div className="flex gap-2 pb-1">
+            <div className="flex items-center gap-2 pb-1"><span className="me-1 hidden text-xs text-muted-foreground sm:block">{t("tst_hint")}</span>
               <button type="button" onClick={() => tstShift(-1)} aria-label={t("tst_prev")} className="grid size-11 place-items-center rounded-full border border-accent/50 text-accent transition hover:bg-brand/20">{lang === "ar" ? <ChevronRight className="size-5" /> : <ChevronLeft className="size-5" />}</button>
               <button type="button" onClick={() => tstShift(1)} aria-label={t("tst_next")} className="grid size-11 place-items-center rounded-full border border-accent/50 text-accent transition hover:bg-brand/20">{lang === "ar" ? <ChevronLeft className="size-5" /> : <ChevronRight className="size-5" />}</button>
             </div>
@@ -719,10 +733,10 @@ export default function App() {
               {[0, 1].map((half) => (
                 <div key={half} aria-hidden={half === 1} className="flex shrink-0 gap-4 pe-4">
                   {range(4).map((n) => (
-                    <figure key={n} dir={lang === "ar" ? "rtl" : "ltr"} className="relative w-[82vw] max-w-[290px] shrink-0 overflow-hidden rounded-3xl border border-accent/40 bg-background/60 p-3.5 text-start sm:w-[330px] sm:max-w-none">
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-accent">{t(`tst${n}_label`)}</span>
-                      <blockquote className="mt-2 text-[15px] leading-relaxed">“{t(`tst${n}_q`)}”</blockquote>
-                      <figcaption className="mt-2 text-xs text-muted-foreground">{t(`tst${n}_role`)}</figcaption>
+                    <figure key={n} dir={lang === "ar" ? "rtl" : "ltr"} className="relative flex min-h-[190px] w-[85vw] max-w-[330px] shrink-0 flex-col overflow-hidden rounded-3xl border border-border bg-surface/60 p-5 text-start transition-colors hover:border-accent/50 sm:w-[340px] sm:max-w-none">
+                      <span className="inline-flex w-fit rounded-full bg-brand/15 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-accent">{t(`tst${n}_label`)}</span>
+                      <blockquote className="mt-3 text-[15px] leading-relaxed">“{t(`tst${n}_q`)}”</blockquote>
+                      <figcaption className="mt-auto border-t border-border pt-3 text-[13px] font-medium text-muted-foreground">{t(`tst${n}_role`)}</figcaption>
                     </figure>
                   ))}
                 </div>
@@ -754,7 +768,7 @@ export default function App() {
                 <Eyebrow n="09">{t("contact_eyebrow")}</Eyebrow>
                 <Heading text={t("cta_title")} />
                 <R d={120}><p className="mx-auto mt-2.5 max-w-xl text-[15px] leading-relaxed text-muted-foreground lg:mx-0">{t("cta_desc")}</p></R>
-                <R d={180}><a href={wa(t)} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block transition-transform hover:-translate-y-0.5"><span className="inline-flex items-center justify-center rounded-full bg-gradient-to-br from-[#0892b1] via-[#067490] to-[#055a70] text-white h-11 px-7 text-sm font-semibold shadow-xl shadow-brand/30 ">{t("cta_btn")}</span></a></R>
+                <R d={180}><a href={wa(t)} target="_blank" rel="noopener noreferrer" className={cn(btnPrimary, "mt-5")}>{t("cta_btn")}<ArrowUpRight className="size-4 flip" aria-hidden="true" />{ext}</a></R>
                 <R d={220}><p className="mt-6 text-sm text-muted-foreground"><a href={`mailto:${EMAIL}`} className="font-medium text-foreground hover:text-accent">{EMAIL}</a><span aria-hidden="true"> · </span>{t("skill_langs")}<span aria-hidden="true"> · </span>{t("exp_loc1")}</p></R>
               </div>
               <R d={140}><ContactForm t={t} /></R>

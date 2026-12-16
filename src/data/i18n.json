@@ -347,7 +347,9 @@
     "wa_form_budget": "Monthly budget:",
     "wa_form_call": "Preferred time for a 30 minute call:",
     "eng_examples": "See examples",
-    "svc_examples": "See examples"
+    "svc_examples": "See examples",
+    "eng_cta": "Start here",
+    "tst_hint": "Drag or swipe"
   },
   "ar": {
     "doc_title": "NEDLSALAH | حتى آخر تفصيل",
@@ -697,6 +699,8 @@
     "wa_form_budget": "الميزانية الشهرية:",
     "wa_form_call": "الوقت المفضل لمكالمة 30 دقيقة:",
     "eng_examples": "شاهد أمثلة",
-    "svc_examples": "شاهد أمثلة"
+    "svc_examples": "شاهد أمثلة",
+    "eng_cta": "ابدأ من هنا",
+    "tst_hint": "اسحب أو مرر"
   }
 }
