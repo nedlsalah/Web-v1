@@ -90,7 +90,7 @@ function ScrollProgress() {
    Honeypot "botcheck" field for spam; native required/type validation. */
 function ContactForm({ t }: { t: (k: string) => string }) {
   const [state, setState] = useState<"idle" | "sending" | "success" | "error">("idle")
-  const field = "w-full rounded-xl border border-border bg-background/60 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground transition focus:border-accent focus:outline-none"
+  const field = "w-full rounded-xl border border-border bg-background/60 px-3.5 py-2.5 text-base sm:text-sm text-foreground placeholder:text-muted-foreground transition focus:border-accent focus:outline-none"
   const label = "mb-1.5 block text-xs font-medium text-muted-foreground"
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -764,11 +764,11 @@ export default function App() {
       </main>
       )}
       {lightbox && (
-        <div role="dialog" aria-modal="true" aria-label={lightbox.cap} className="fixed inset-0 z-[70] grid place-items-center bg-black/85 p-5" onClick={() => setLightbox(null)}>
+        <div role="dialog" aria-modal="true" aria-label={lightbox.cap} className="fixed inset-0 z-[70] grid place-items-center bg-black/85 p-5" onClick={() => setLightbox(null)} onKeyDown={(e) => { if (e.key === "Escape") setLightbox(null) }}>
           <figure className="max-h-full" onClick={(e) => e.stopPropagation()}>
             <span className="relative block">{lightbox.loading && lightbox.thumb && <img src={lightbox.thumb} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-105 rounded-2xl object-contain blur-xl" />}<img key={lightbox.src.slice(0, 64)} ref={(el) => { if (el?.complete && el.naturalWidth > 0) setLightbox((lb) => lb?.loading ? { ...lb, loading: false } : lb) }} src={lightbox.src} alt={lightbox.cap} className={cn("relative max-h-[82svh] w-auto rounded-2xl object-contain transition-opacity duration-500", lightbox.loading && "opacity-0")} onLoad={() => setLightbox((lb) => lb ? { ...lb, loading: false } : lb)} onError={() => setLightbox((lb) => lb ? { ...lb, loading: false } : lb)} /></span>{lightbox.loading && <span role="status" className="mt-2 block animate-pulse text-center text-sm text-white/80">{t("work_loading")}</span>}
             <figcaption className="mt-3 flex items-center justify-between gap-4 text-sm font-medium text-white">{lightbox.cap}
-              <button type="button" onClick={() => setLightbox(null)} aria-label={t("gal_close")} className="grid size-11 shrink-0 place-items-center rounded-full border border-white/30 text-white transition hover:bg-white/10"><X className="size-5" aria-hidden="true" /></button>
+              <button type="button" autoFocus onClick={() => setLightbox(null)} aria-label={t("gal_close")} className="grid size-11 shrink-0 place-items-center rounded-full border border-white/30 text-white transition hover:bg-white/10"><X className="size-5" aria-hidden="true" /></button>
             </figcaption>
           </figure>
         </div>

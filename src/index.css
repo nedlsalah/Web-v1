@@ -54,10 +54,17 @@ html,body{overflow-x:clip}img{max-width:100%}body{background:var(--background);c
    .rv-in is added once on first intersection.
    No JS / observer failure / fx-off => content is simply visible.
    No prefers-reduced-motion gate (owner requirement, same as marquee). */
-.rv-on .rv{opacity:0;transform:translateY(18px);filter:blur(6px);transition:opacity .5s cubic-bezier(.22,1,.36,1),transform .5s cubic-bezier(.22,1,.36,1),filter .5s cubic-bezier(.22,1,.36,1)}
+.rv-on .rv{opacity:0;transform:translateY(18px);filter:blur(4px);transition:opacity .45s cubic-bezier(.22,1,.36,1),transform .45s cubic-bezier(.22,1,.36,1),filter .45s cubic-bezier(.22,1,.36,1)}
 .rv-on .rv.rv-in{opacity:1;transform:none;filter:none}
 .no-fx .rv{opacity:1!important;transform:none!important;filter:none!important}
 /* Hero load-in stagger: pure CSS, runs at first paint, no JS/flash */
 .hero-rv{animation:hero-rv .6s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--d,0ms)}
 @keyframes hero-rv{from{opacity:0;transform:translateY(18px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
 /* hero-rv: intentionally no prefers-reduced-motion gate (owner requirement) */
+
+/* Skill audit polish (v31): balanced headings, no orphan words, press feedback.
+   Transform-only, no layout cost, no visual redesign. */
+h1,h2,h3{text-wrap:balance}
+p,blockquote,figcaption{text-wrap:pretty}
+button:active,a:active{scale:.98}
+button,a{transition-property:color,background-color,border-color,opacity,transform,translate,scale,box-shadow;transition-duration:.2s}
