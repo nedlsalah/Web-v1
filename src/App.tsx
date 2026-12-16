@@ -54,6 +54,34 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i + 1)
 function R({ children, className, d = 0 }: { children: ReactNode; className?: string; d?: number }) {
   return <div className={cn("rv", className)} style={d ? { transitionDelay: `${d}ms` } : undefined}>{children}</div>
 }
+
+/* Project detail image: blurred cover placeholder with pulse, then the
+   sharp image fades in from blur so chunk arrivals never pop. */
+function DetailImg({ src, cover, alt, label, delay, onClick }: { src: string; cover?: string; alt: string; label: string; delay: number; onClick: () => void }) {
+  const [loaded, setLoaded] = useState(false)
+  return <button type="button" onClick={onClick} aria-label={label} className="group relative mb-5 block min-h-44 w-full break-inside-avoid overflow-hidden rounded-3xl border border-border bg-surface shadow-sm transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/20 sm:mb-6">
+    {cover && <img src={cover} alt="" aria-hidden="true" className={cn("absolute inset-0 h-full w-full scale-110 object-cover blur-2xl transition-opacity duration-700", loaded ? "opacity-0" : "animate-pulse opacity-70")} />}
+    {!loaded && <span aria-hidden="true" className="absolute inset-0 animate-pulse bg-brand/10" />}
+    <img src={src} alt={alt} loading="lazy" decoding="async" ref={(el) => { if (el?.complete && el.naturalWidth > 0) setLoaded(true) }} onLoad={() => setLoaded(true)} onError={() => setLoaded(true)} style={{ transitionDelay: `${delay}ms` }} className={cn("relative w-full object-cover transition-[opacity,filter,transform] duration-700 ease-out group-hover:scale-[1.015]", loaded ? "scale-100 opacity-100 blur-0" : "scale-[1.03] opacity-0 blur-xl")} />
+  </button>
+}
+
+/* Work grid image (design cover, photo, video poster): pulsing blurred
+   placeholder first, then the sharp image fades in from blur. */
+function GridImg({ src, alt, width, height, aspect, delay = 0 }: { src?: string; alt: string; width: number; height: number; aspect: string; delay?: number }) {
+  const [loaded, setLoaded] = useState(false)
+  const marked = useRef(false)
+  useEffect(() => { marked.current = false; setLoaded(false) }, [src])
+  /* Defer past first paint so data-URI images still fade in from blur. */
+  const markLoaded = () => { if (!marked.current) { marked.current = true; requestAnimationFrame(() => requestAnimationFrame(() => setLoaded(true))) } }
+  if (!src) return <span className={cn("relative block w-full animate-pulse overflow-hidden bg-surface", aspect)} aria-hidden="true"><span className="absolute inset-0 animate-pulse bg-gradient-to-br from-brand/25 via-brand/10 to-transparent" /></span>
+  return <span className={cn("relative block w-full overflow-hidden bg-surface", aspect)}>
+    <img src={src} alt="" aria-hidden="true" className={cn("absolute inset-0 h-full w-full scale-110 object-cover blur-2xl transition-opacity duration-700", loaded ? "opacity-0" : "animate-pulse opacity-70")} />
+    {!loaded && <span aria-hidden="true" className="absolute inset-0 animate-pulse bg-brand/10" />}
+    <img src={src} alt={alt} loading="lazy" decoding="async" width={width} height={height} ref={(el) => { if (el?.complete && el.naturalWidth > 0) markLoaded() }} onLoad={markLoaded} onError={markLoaded} style={{ transitionDelay: `${delay}ms` }} className={cn("absolute inset-0 h-full w-full object-cover transition-[opacity,filter,transform] duration-700 ease-out group-hover:scale-[1.03]", loaded ? "scale-100 opacity-100 blur-0" : "scale-[1.03] opacity-0 blur-xl")} />
+  </span>
+}
+
 function Eyebrow({ n, children }: { n: string; children: ReactNode }) {
   return <div className="rv"><p className="mb-2 flex items-center gap-2.5 text-[13px] sm:text-sm font-semibold text-accent"><span aria-hidden="true" className="size-1.5 shrink-0 rotate-45 bg-accent" /><span className="tabular-nums">{n}</span>{children}</p></div>
 }
@@ -469,10 +497,10 @@ export default function App() {
   )
   const designGrid = (items: readonly string[]) => (
     <div className="mt-6 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-3">
-      {items.map((id) => { const i = DESIGN_WORK.indexOf(id as typeof DESIGN_WORK[number]); return (
+      {items.map((id, idx) => { const i = DESIGN_WORK.indexOf(id as typeof DESIGN_WORK[number]); return (
         <figure key={id}>
           <a href={`#/work/design/${id}`} className="group relative block overflow-hidden rounded-3xl border border-border shadow-sm transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/25 focus-visible:-translate-y-0.5 focus-visible:border-accent/70" aria-label={`${t("work_open_project")}: ${t(`gal_d${i + 1}`)}`}>
-            {designAll[id] ? <img src={designAll[id]} alt={t(`gal_d${i + 1}`)} loading="lazy" decoding="async" width={720} height={563} className="aspect-[4/3] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]" /> : <span className="block aspect-[4/3] w-full animate-pulse bg-surface" aria-hidden="true" />}
+            <GridImg src={designAll[id]} alt={t(`gal_d${i + 1}`)} width={720} height={563} aspect="aspect-[4/3]" delay={Math.min(idx, 11) * 40} />
             {overlay()}
           </a>
         </figure>) })}
@@ -480,10 +508,10 @@ export default function App() {
   )
   const photoGrid = (items: number[]) => (
     <div className="mt-6 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
-      {items.map((n) => (
+      {items.map((n, idx) => (
         <figure key={n}>
           <button type="button" disabled={!photoAll[n]} onClick={() => photoAll[n] && openPhoto(n, items)} className="group relative block w-full overflow-hidden rounded-3xl border border-border shadow-sm transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/25 focus-visible:-translate-y-0.5" aria-label={`${t("gal_photo_cap")} ${n}`}>
-            {photoAll[n] ? <img src={photoAll[n]} alt={t("gal_photo_cap")} loading="lazy" decoding="async" width={800} height={601} className="aspect-[4/3] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]" /> : <span className="block aspect-[4/3] w-full animate-pulse bg-surface" aria-hidden="true" />}
+            <GridImg src={photoAll[n]} alt={t("gal_photo_cap")} width={800} height={601} aspect="aspect-[4/3]" delay={Math.min(idx, 11) * 40} />
             {overlay()}
           </button>
         </figure>
@@ -499,7 +527,7 @@ export default function App() {
               <video src={vid[v.id]} poster={posterAll[v.id]} controls autoPlay playsInline preload="auto" aria-label={`${t("gal_video_cap")} ${i + 1}`} className="aspect-[9/16] w-full object-cover" />
             ) : (
               <button type="button" disabled={!posterAll[v.id]} onClick={() => playVideo(v.id)} onPointerEnter={() => prefetchVideo(v.id)} onFocus={() => prefetchVideo(v.id)} onTouchStart={() => prefetchVideo(v.id)} className="group relative block w-full" aria-label={`${t("gal_play")}: ${`${t("gal_video_cap")} ${i + 1}`}`}>
-                {posterAll[v.id] ? <img src={posterAll[v.id]} alt={`${t("gal_video_cap")} ${i + 1}`} loading="lazy" decoding="async" width={360} height={640} className="aspect-[9/16] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]" /> : <span className="block aspect-[9/16] w-full animate-pulse bg-surface" aria-hidden="true" />}
+                <GridImg src={posterAll[v.id]} alt={`${t("gal_video_cap")} ${i + 1}`} width={360} height={640} aspect="aspect-[9/16]" delay={Math.min(i % 12, 11) * 40} />
                 <span className="absolute inset-0 bg-gradient-to-t from-[#04222b]/85 via-transparent to-transparent opacity-70 transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out group-hover:opacity-100" aria-hidden="true" />
                 <span className="absolute inset-0 grid place-items-center"><span className={cn("grid size-14 place-items-center rounded-full bg-[#067490] text-white shadow-xl shadow-black/40 transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out group-hover:scale-105 group-hover:bg-[#0892b1]", loadingVid === v.id && "animate-pulse")}><Play className="ms-0.5 size-6" fill="currentColor" aria-hidden="true" /></span></span>
                 <span className="absolute bottom-3 end-3 rounded-full bg-black/70 px-2.5 py-1 text-xs font-semibold tabular-nums text-white">{v.dur}</span>
@@ -559,9 +587,8 @@ export default function App() {
             <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">{t("work_design_desc")}</p>
             <h2 className="sr-only">{t("work_project_images")}</h2>
             <div className="mt-7 columns-1 gap-5 sm:columns-2 sm:gap-6">
-              {imgs === undefined && <span className="block aspect-[16/10] w-full animate-pulse rounded-3xl bg-surface" aria-hidden="true" />}
-              {imgs !== undefined && imgs.length === 0 && cover && <img src={cover} alt={i >= 0 ? t(`gal_d${i + 1}`) : ""} decoding="async" className="mb-5 w-full break-inside-avoid rounded-3xl border border-border object-cover sm:mb-6" />}
-              {imgs?.map((src, n) => <button key={n} type="button" onClick={() => openImages(imgs, n, cover)} className="group relative mb-5 block w-full break-inside-avoid overflow-hidden rounded-3xl border border-border shadow-sm transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/20 sm:mb-6" aria-label={t("work_project_images")}><img src={src} alt={i >= 0 ? t(`gal_d${i + 1}`) : ""} loading="lazy" decoding="async" className="w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.015]" /></button>)}
+              {(!imgs || imgs.length === 0) && ["aspect-[4/3]", "aspect-[3/4]", "aspect-square", "aspect-[16/10]", "aspect-[4/5]", "aspect-[3/2]"].map((a, n) => <span key={n} aria-hidden="true" className={cn("relative mb-5 block w-full break-inside-avoid overflow-hidden rounded-3xl border border-border bg-surface sm:mb-6", a)}>{cover && <img src={cover} alt="" className="absolute inset-0 h-full w-full scale-110 animate-pulse object-cover opacity-70 blur-2xl" />}<span className="absolute inset-0 animate-pulse bg-brand/10" /></span>)}
+              {imgs?.map((src, n) => <DetailImg key={`${route.project}-${n}`} src={src} cover={cover} alt={i >= 0 ? t(`gal_d${i + 1}`) : ""} label={t("work_project_images")} delay={Math.min(n, 8) * 60} onClick={() => openImages(imgs, n, cover)} />)}
             </div>
             <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-border bg-surface/60 p-5 sm:p-6">
               <p className="font-display max-w-md text-lg font-semibold leading-snug">{t("work_cta")}</p>
