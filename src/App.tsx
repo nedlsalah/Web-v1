@@ -97,14 +97,16 @@ function ContactForm({ t }: { t: (k: string) => string }) {
     if (state === "sending") return
     const form = e.currentTarget
     const data = Object.fromEntries(new FormData(form).entries())
+    if (data.botcheck) { setState("success"); form.reset(); return }
     setState("sending")
     try {
       const res = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
+        method: "POST", credentials: "omit", referrerPolicy: "strict-origin-when-cross-origin",
+        signal: AbortSignal.timeout(15000),
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
           access_key: WEB3FORMS_KEY,
-          subject: `New website enquiry: ${data.service || "General"}`,
+          subject: `New website enquiry: ${String(data.service || "General").replace(/[\r\n]/g, " ").slice(0, 80)}`,
           from_name: "NEDLSALAH Website",
           ...data,
           botcheck: Boolean(data.botcheck),
@@ -127,22 +129,22 @@ function ContactForm({ t }: { t: (k: string) => string }) {
     window.open(`${WHATSAPP}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener,noreferrer")
   }
   return (
-    <form onSubmit={submit} className="text-start" noValidate={false} aria-describedby="form-note">
+    <form onSubmit={submit} className="text-start" aria-describedby="form-note" aria-busy={state === "sending"}>
       <p className="font-display text-base font-semibold">{t("form_title")}</p>
       <div className="mt-4 grid gap-3.5 sm:grid-cols-2">
         <div>
           <label htmlFor="cf-name" className={label}>{t("form_name")} <span aria-hidden="true" className="text-accent">*</span></label>
-          <input id="cf-name" name="name" required autoComplete="name" placeholder={t("form_name_ph")} className={field} />
+          <input id="cf-name" name="name" required maxLength={100} autoComplete="name" placeholder={t("form_name_ph")} className={field} />
         </div>
         <div>
           <label htmlFor="cf-email" className={label}>{t("form_email")} <span aria-hidden="true" className="text-accent">*</span></label>
-          <input id="cf-email" name="email" type="email" required autoComplete="email" dir="ltr" placeholder={t("form_email_ph")} className={cn(field, "text-start")} />
+          <input id="cf-email" name="email" type="email" required maxLength={254} autoComplete="email" spellCheck={false} dir="ltr" placeholder={t("form_email_ph")} className={cn(field, "text-start")} />
         </div>
       </div>
       <div className="mt-3.5 grid gap-3.5 sm:grid-cols-2">
         <div>
           <label htmlFor="cf-phone" className={label}>{t("form_phone")} <span aria-hidden="true" className="text-accent">*</span></label>
-          <input id="cf-phone" name="phone" type="tel" required autoComplete="tel" inputMode="tel" dir="ltr" placeholder={t("form_phone_ph")} className={cn(field, "text-start")} />
+          <input id="cf-phone" name="phone" type="tel" required minLength={7} maxLength={32} autoComplete="tel" inputMode="tel" dir="ltr" placeholder={t("form_phone_ph")} className={cn(field, "text-start")} />
         </div>
         <div>
           <label htmlFor="cf-service" className={label}>{t("form_service")} <span aria-hidden="true" className="text-accent">*</span></label>
@@ -168,7 +170,7 @@ function ContactForm({ t }: { t: (k: string) => string }) {
       </div>
       <div className="mt-3.5">
         <label htmlFor="cf-message" className={label}>{t("form_message")} <span aria-hidden="true" className="text-accent">*</span></label>
-        <textarea id="cf-message" name="message" required rows={3} placeholder={t("form_message_ph")} className={cn(field, "resize-none")} />
+        <textarea id="cf-message" name="message" required maxLength={2000} rows={3} placeholder={t("form_message_ph")} className={cn(field, "resize-none")} />
       </div>
       {/* Honeypot: hidden from people, bots fill it and get rejected */}
       <input type="checkbox" name="botcheck" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
@@ -179,7 +181,7 @@ function ContactForm({ t }: { t: (k: string) => string }) {
         className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-br from-[#0892b1] via-[#067490] to-[#055a70] px-7 text-sm font-semibold text-white shadow-xl shadow-brand/30 transition-[transform,box-shadow,opacity] duration-200 ease-out hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-70 sm:w-auto">
         {state === "sending" ? t("form_sending") : t("form_send")}<Send aria-hidden="true" className="size-4 flip" />
       </button>
-      <button type="button" onClick={sendWhatsApp}
+      <button type="button" disabled={state === "sending"} onClick={sendWhatsApp}
         className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-[#25D366]/60 px-7 text-sm font-semibold text-foreground transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out hover:-translate-y-0.5 hover:bg-[#25D366]/10 sm:w-auto">
         {t("form_wa_send")}<ArrowUpRight aria-hidden="true" className="size-4 flip" />
       </button>
@@ -259,7 +261,7 @@ export default function App() {
   useEffect(() => {
     const onHash = () => {
       const r = parseRoute(); setRoute(r); setPlaying(null); setMenu(false); setShown(12)
-      if (r.page === "work") { loadGallery(r.cat); if (r.project) { loadGallery("design"); loadProject(r.project) } scrollTo({ top: 0 }) }
+      if (r.page === "work") { loadGallery(r.cat); if (r.project) { loadGallery("design"); loadProject(r.project) } scrollTo({ top: 0 }); requestAnimationFrame(() => document.getElementById("main")?.focus({ preventScroll: true })) }
       else if (location.hash && location.hash !== "#hero") requestAnimationFrame(() => document.querySelector(location.hash)?.scrollIntoView())
     }
     addEventListener("hashchange", onHash)
@@ -278,8 +280,19 @@ export default function App() {
     const d = document.documentElement
     d.lang = lang; d.dir = lang === "ar" ? "rtl" : "ltr"; d.dataset.theme = theme
     document.title = t("doc_title")
+    document.querySelector('meta[name="description"]')?.setAttribute("content", t("hero_lead"))
+    document.querySelector('meta[property="og:locale"]')?.setAttribute("content", lang === "ar" ? "ar_AE" : "en_US")
     store.set("site-lang", lang)
   }, [lang, theme])
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setLightbox(null); setMenu(false) } }
+    addEventListener("keydown", onKey)
+    return () => removeEventListener("keydown", onKey)
+  }, [])
+  useEffect(() => {
+    document.body.style.overflow = menu || lightbox ? "hidden" : ""
+    return () => { document.body.style.overflow = "" }
+  }, [menu, lightbox])
   useEffect(() => {
     const f = () => setScrolled(scrollY > 600)
     addEventListener("scroll", f, { passive: true }); return () => removeEventListener("scroll", f)
@@ -398,7 +411,7 @@ export default function App() {
       <div id={`svc${n}`} role="region" inert={!isOpen} className={cn("grid transition-[grid-template-rows] duration-250 ease-out", isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
         <div className="overflow-hidden"><div className="grid gap-3 pb-4 ps-12 text-sm">
           <p className="text-muted-foreground">{t(`svc${n}_desc`)}</p>
-          <ul className="space-y-1.5 text-sm">{range(4).map((l) => <li key={l} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-accent" />{t(`svc${n}_li${l}`)}</li>)}</ul>
+          <ul className="space-y-1.5 text-sm">{range(4).map((l) => <li key={l} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />{t(`svc${n}_li${l}`)}</li>)}</ul>
           <a href={`#/work/${["design", "design", "video", "design", "design", "photo"][i]}`} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent hover:underline">{t("svc_examples")}<ArrowUpRight className="size-4 flip" aria-hidden="true" /></a>
         </div></div>
       </div>
@@ -461,7 +474,7 @@ export default function App() {
         <figure key={v.id}>
           <div className="overflow-hidden rounded-3xl border border-border bg-black shadow-sm transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/25">
             {playing === v.id && vid[v.id] ? (
-              <video src={vid[v.id]} poster={posterAll[v.id]} controls autoPlay playsInline preload="none" className="aspect-[9/16] w-full object-cover" />
+              <video src={vid[v.id]} poster={posterAll[v.id]} controls autoPlay playsInline preload="none" aria-label={`${t("gal_video_cap")} ${i + 1}`} className="aspect-[9/16] w-full object-cover" />
             ) : (
               <button type="button" disabled={!posterAll[v.id] || loadingVid === v.id} onClick={() => playVideo(v.id)} className="group relative block w-full" aria-label={`${t("gal_play")}: ${`${t("gal_video_cap")} ${i + 1}`}`}>
                 {posterAll[v.id] ? <img src={posterAll[v.id]} alt={`${t("gal_video_cap")} ${i + 1}`} loading="lazy" decoding="async" width={360} height={640} className="aspect-[9/16] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]" /> : <span className="block aspect-[9/16] w-full animate-pulse bg-surface" aria-hidden="true" />}
@@ -499,14 +512,14 @@ export default function App() {
             {NAV.map(([id, k]) => <li key={id}><a href={id === "work" ? "#/work" : `#${id}`} aria-current={active === id ? "true" : undefined} className={cn("inline-flex min-h-11 items-center rounded-full px-3 py-1.5 text-sm font-medium transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out hover:bg-brand/20 hover:text-foreground", active === id ? "bg-brand/25 text-foreground" : "text-muted-foreground")}>{t(k)}</a></li>)}
           </ul></nav>
           <div className="flex items-center gap-1">
-            <button type="button" onClick={() => setLang(lang === "en" ? "ar" : "en")} aria-label={t("aria_lang")} className="min-h-11 rounded-full px-2 py-1.5 text-xs sm:px-3 font-semibold hover:bg-brand/20">
+            <button type="button" onClick={() => setLang(lang === "en" ? "ar" : "en")} aria-label={t("aria_lang")} aria-pressed={lang === "ar"} className="min-h-11 min-w-11 rounded-full px-2 py-1.5 text-xs sm:px-3 font-semibold hover:bg-brand/20">
               <span className={lang === "en" ? "text-accent" : "opacity-50"}>EN</span> / <span className={lang === "ar" ? "text-accent" : "opacity-50"}>AR</span>
             </button>
-            <button type="button" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label={t(theme === "dark" ? "aria_light" : "aria_dark")} className="grid size-11 place-items-center rounded-full text-accent hover:bg-brand/20">
-              {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
+            <button type="button" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label={t(theme === "dark" ? "aria_light" : "aria_dark")} aria-pressed={theme === "light"} className="grid size-11 place-items-center rounded-full text-accent hover:bg-brand/20">
+              {theme === "dark" ? <Sun className="size-4" aria-hidden="true" /> : <Moon className="size-4" aria-hidden="true" />}
             </button>
             <button type="button" onClick={() => setMenu(!menu)} aria-expanded={menu} aria-controls="mobile-menu" aria-label={t(menu ? "aria_menu_close" : "aria_menu_open")} className="grid size-11 place-items-center rounded-full text-accent hover:bg-brand/20 lg:hidden">
-              {menu ? <X className="size-5" /> : <Menu className="size-5" />}
+              {menu ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
             </button>
           </div>
         </div>
@@ -518,7 +531,7 @@ export default function App() {
       </div>
 
       {route.page === "work" ? (
-      <main id="main" className="pt-24 sm:pt-28">
+      <main id="main" tabIndex={-1} className="pt-24 outline-none sm:pt-28">
         <section className="relative overflow-hidden pb-14"><div className="relative mx-auto w-full max-w-[1120px] px-5 sm:px-8">
           {route.project ? (() => { const i = DESIGN_WORK.indexOf(route.project as typeof DESIGN_WORK[number]); const imgs = projImgs[route.project]; const cover = designAll[route.project]; return (<>
             <a href="#/work/design" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-accent hover:underline"><ArrowLeft className="size-4 flip" aria-hidden="true" />{t("work_back")}</a>
@@ -551,7 +564,7 @@ export default function App() {
         </div></section>
       </main>
       ) : (
-      <main id="main">
+      <main id="main" tabIndex={-1} className="outline-none">
         {/* HERO, centered text only, exactly 100svh, no image/orb/visual */}
         <section id="hero" className="relative flex h-svh flex-col items-center justify-center overflow-x-clip px-5 pt-16 sm:px-8">
           <div aria-hidden="true" className="hero-glow pointer-events-none absolute left-1/2 top-1/2 size-[min(720px,120vw)] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-70" />
@@ -632,7 +645,7 @@ export default function App() {
               <R key={n} className="h-full" d={i * 70}><div className="flex h-full flex-col rounded-3xl border border-border bg-surface/60 p-5 transition-[transform,border-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent/50">
                 <h4 className="font-display text-lg font-semibold">{t(`eng${n}_title`)}</h4>
                 <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{t(`eng${n}_desc`)}</p>
-                <ul className="mt-3 space-y-1.5 text-sm">{range(3).map((l) => <li key={l} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-accent" />{t(`eng${n}_li${l}`)}</li>)}</ul>
+                <ul className="mt-3 space-y-1.5 text-sm">{range(3).map((l) => <li key={l} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />{t(`eng${n}_li${l}`)}</li>)}</ul>
                 <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-4">
                   <a href={wa(t)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[#067490] px-4 text-sm font-semibold text-white transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out hover:-translate-y-0.5 hover:opacity-90">{t("eng_cta")}<ArrowUpRight className="size-4 flip" aria-hidden="true" />{ext}</a>
                   <a href={`#/work/${["design", "video", "design"][i]}`} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent hover:underline">{t("eng_examples")}<ArrowUpRight className="size-4 flip" aria-hidden="true" /></a>
@@ -673,7 +686,7 @@ export default function App() {
               <Heading text={t("about_title")} />
               <R d={120}><p className="mt-3 text-base leading-relaxed sm:text-lg">{t("about_p1")}</p></R>
               <R d={180}><p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{t("about_p2")}</p></R>
-              <R d={220}><ul className="mt-4 space-y-2 text-sm">{range(3).map((n) => <li key={n} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-accent" />{t(`about_c${n}`)}</li>)}</ul></R>
+              <R d={220}><ul className="mt-4 space-y-2 text-sm">{range(3).map((n) => <li key={n} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />{t(`about_c${n}`)}</li>)}</ul></R>
             </div>
           </div>
         </Section>
@@ -705,13 +718,13 @@ export default function App() {
           <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {SKILLS.map(([k, items], si) => (
               <R className="h-full" d={si * 60}><div className="h-full rounded-3xl border border-border bg-background/60 p-5 transition-[transform,border-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent/50">
-                {(() => { const SkillIcon = SKILL_ICONS[k] ?? Target; return <h3 className="flex items-center gap-2 font-semibold"><SkillIcon className="size-5 text-accent" />{t(k)}</h3> })()}
+                {(() => { const SkillIcon = SKILL_ICONS[k] ?? Target; return <h3 className="flex items-center gap-2 font-semibold"><SkillIcon className="size-5 text-accent" aria-hidden="true" />{t(k)}</h3> })()}
                 <ul className="mt-2.5 flex flex-wrap gap-1.5">{items.map((s) => <li key={s} className="rounded-full border border-border bg-surface/70 px-3 py-1 text-[13px] transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out hover:border-accent/60 hover:text-accent">{s}</li>)}</ul>
               </div></R>
             ))}
           </div>
           <div id="certifications" className="rv mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border pt-4">
-            <h3 className="flex items-center gap-2 text-sm font-semibold"><Award className="size-4 text-accent" />{t("certs_title")}</h3>
+            <h3 className="flex items-center gap-2 text-sm font-semibold"><Award className="size-4 text-accent" aria-hidden="true" />{t("certs_title")}</h3>
             <ul className="flex flex-wrap gap-1.5">
               {CERTS.map((prov, i) => <li key={prov} className="rounded-full border border-border bg-surface/70 px-3 py-1 text-[13px]">{t(`cert${i + 1}_title`)} <span className="text-muted-foreground">· {prov}</span></li>)}
             </ul>
@@ -724,14 +737,14 @@ export default function App() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <Heading text={t("tst_title")} />
             <div className="flex items-center gap-2 pb-1"><span className="me-1 hidden text-xs text-muted-foreground sm:block">{t("tst_hint")}</span>
-              <button type="button" onClick={() => tstShift(-1)} aria-label={t("tst_prev")} className="grid size-11 place-items-center rounded-full border border-accent/50 text-accent transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out hover:bg-brand/20">{lang === "ar" ? <ChevronRight className="size-5" /> : <ChevronLeft className="size-5" />}</button>
-              <button type="button" onClick={() => tstShift(1)} aria-label={t("tst_next")} className="grid size-11 place-items-center rounded-full border border-accent/50 text-accent transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out hover:bg-brand/20">{lang === "ar" ? <ChevronLeft className="size-5" /> : <ChevronRight className="size-5" />}</button>
+              <button type="button" onClick={() => tstShift(-1)} aria-label={t("tst_prev")} className="grid size-11 place-items-center rounded-full border border-accent/50 text-accent transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out hover:bg-brand/20">{lang === "ar" ? <ChevronRight className="size-5" aria-hidden="true" /> : <ChevronLeft className="size-5" aria-hidden="true" />}</button>
+              <button type="button" onClick={() => tstShift(1)} aria-label={t("tst_next")} className="grid size-11 place-items-center rounded-full border border-accent/50 text-accent transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out hover:bg-brand/20">{lang === "ar" ? <ChevronLeft className="size-5" aria-hidden="true" /> : <ChevronRight className="size-5" aria-hidden="true" />}</button>
             </div>
           </div>
           <R><div dir="ltr" className="tst-viewport relative mt-4 overflow-hidden py-1" onMouseEnter={() => { tstPaused.current = true }} onMouseLeave={() => { tstPaused.current = false }} onFocus={() => { tstPaused.current = true }} onBlur={() => { tstPaused.current = false }} onPointerDown={tstPointerDown} onPointerMove={tstPointerMove} onPointerUp={tstPointerEnd} onPointerCancel={tstPointerEnd} onClickCapture={(e) => { if (tstSuppressClick.current) { e.preventDefault(); e.stopPropagation(); tstSuppressClick.current = false } }} onDragStart={(e) => e.preventDefault()}>
             <div ref={tstTrack} className="tst-track">
               {[0, 1].map((half) => (
-                <div key={half} aria-hidden={half === 1} className="flex shrink-0 gap-4 pe-4">
+                <div key={half} aria-hidden={half === 1} inert={half === 1} className="flex shrink-0 gap-4 pe-4">
                   {range(4).map((n) => (
                     <figure key={n} dir={lang === "ar" ? "rtl" : "ltr"} className="relative flex min-h-[190px] w-[85vw] max-w-[330px] shrink-0 flex-col overflow-hidden rounded-3xl border border-border bg-surface/60 p-5 text-start transition-colors hover:border-accent/50 sm:w-[340px] sm:max-w-none">
                       <span className="inline-flex w-fit rounded-full bg-brand/15 px-2.5 py-1 text-xs font-semibold text-accent">{t(`tst${n}_label`)}</span>
@@ -791,11 +804,11 @@ export default function App() {
       <footer className="border-t border-border py-7">
         <div className="mx-auto flex max-w-[1120px] flex-col gap-2.5 px-5 text-sm text-muted-foreground sm:px-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <a href="#hero" className="font-display text-lg font-extrabold text-foreground">NEDL<span className="text-accent">SALAH</span></a>
+            <a href="#hero" className="font-display inline-flex min-h-11 items-center text-lg font-extrabold text-foreground">NEDL<span className="text-accent">SALAH</span></a>
             <p>{t("footer_copy")}</p>
           </div>
           <div className="flex flex-wrap gap-x-6 gap-y-2">
-            <a className="hover:text-foreground" href={`mailto:${EMAIL}`}>{EMAIL}</a>
+            <a className="inline-flex min-h-11 items-center hover:text-foreground" href={`mailto:${EMAIL}`}>{EMAIL}</a>
           </div>
         </div>
       </footer>

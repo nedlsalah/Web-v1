@@ -82,3 +82,8 @@ figure img{user-select:none}
 figure{min-width:0}
 h1,h2,h3{overflow-wrap:break-word;min-width:0}
 @media (hover:none){.group:hover img{transform:none}}
+
+/* v34 accessibility/frontend/security/performance/seo/impeccable-harden.
+   Forced-colors keeps focus and borders visible; no motion or hero change. */
+@media (forced-colors:active){:focus-visible{outline:2px solid Highlight}button,a{forced-color-adjust:auto}}
+input,select,textarea{font:inherit}
