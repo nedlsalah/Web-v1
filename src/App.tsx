@@ -193,6 +193,8 @@ function ContactForm({ t }: { t: (k: string) => string }) {
   )
 }
 
+const VIDEO_LOADERS: Record<string, () => Promise<{ default: string }>> = { v01: () => import("@/data/gallery/video-v01"), v02: () => import("@/data/gallery/video-v02"), v03: () => import("@/data/gallery/video-v03"), v04: () => import("@/data/gallery/video-v04"), v05: () => import("@/data/gallery/video-v05"), v06: () => import("@/data/gallery/video-v06"), v07: () => import("@/data/gallery/video-v07"), v08: () => import("@/data/gallery/video-v08"), v09: () => import("@/data/gallery/video-v09"), v10: () => import("@/data/gallery/video-v10"), v11: () => import("@/data/gallery/video-v11"), v12: () => import("@/data/gallery/video-v12"), v13: () => import("@/data/gallery/video-v13"), v14: () => import("@/data/gallery/video-v14"), v15: () => import("@/data/gallery/video-v15"), v16: () => import("@/data/gallery/video-v16"), v17: () => import("@/data/gallery/video-v17"), v18: () => import("@/data/gallery/video-v18"), v19: () => import("@/data/gallery/video-v19"), v20: () => import("@/data/gallery/video-v20"), v21: () => import("@/data/gallery/video-v21"), v22: () => import("@/data/gallery/video-v22"), v23: () => import("@/data/gallery/video-v23"), v24: () => import("@/data/gallery/video-v24"), v25: () => import("@/data/gallery/video-v25"), v26: () => import("@/data/gallery/video-v26"), v27: () => import("@/data/gallery/video-v27"), v28: () => import("@/data/gallery/video-v28"), v29: () => import("@/data/gallery/video-v29"), v30: () => import("@/data/gallery/video-v30"), v31: () => import("@/data/gallery/video-v31"), v32: () => import("@/data/gallery/video-v32"), v33: () => import("@/data/gallery/video-v33"), v34: () => import("@/data/gallery/video-v34"), v35: () => import("@/data/gallery/video-v35"), v36: () => import("@/data/gallery/video-v36"), v37: () => import("@/data/gallery/video-v37"), v38: () => import("@/data/gallery/video-v38"), v39: () => import("@/data/gallery/video-v39"), v40: () => import("@/data/gallery/video-v40"), v41: () => import("@/data/gallery/video-v41"), v42: () => import("@/data/gallery/video-v42"), v43: () => import("@/data/gallery/video-v43"), v44: () => import("@/data/gallery/video-v44"), v45: () => import("@/data/gallery/video-v45"), v46: () => import("@/data/gallery/video-v46") }
+
 export default function App() {
   const [lang, setLang] = useState<Lang>(() => (store.get("site-lang") === "ar" ? "ar" : "en"))
   const [theme, setTheme] = useState<"dark" | "light">("dark")
@@ -206,7 +208,7 @@ export default function App() {
   const [loadingVid, setLoadingVid] = useState<string | null>(null)
   const galLoads = useRef<Record<string, boolean>>({})
   const photoAllRef = useRef<Record<string, string>>({})
-  const [lightbox, setLightbox] = useState<{ src: string; cap: string; thumb?: string; loading?: boolean } | null>(null)
+  const [lightbox, setLightbox] = useState<{ items: { src: string; thumb?: string }[]; index: number; loading?: boolean; photos?: number[] } | null>(null)
   const [shown, setShown] = useState(12)
   const [open, setOpen] = useState(-1)
   const [faq, setFaq] = useState(-1)
@@ -246,16 +248,34 @@ export default function App() {
     /* Parts load one by one so first sharp images show fast, rest follow. */
     parts.reduce((chain, fn) => chain.then(() => fn().then((mod) => setProjImgs((st) => ({ ...st, [slug]: [...(st[slug] ?? []), ...mod.images] })))).catch(() => {}), Promise.resolve())
   }
-  const openPhoto = (n: number) => {
-    const thumb = photoAllRef.current[n]
-    setLightbox({ src: thumb, thumb, cap: t("gal_photo_cap"), loading: true })
+  const loadPhotoHi = (n: number, index: number) => {
     const batches = [() => import("@/data/gallery/photo-hi-a"), () => import("@/data/gallery/photo-hi-b"), () => import("@/data/gallery/photo-hi-c"), () => import("@/data/gallery/photo-hi-d"), () => import("@/data/gallery/photo-hi-e"), () => import("@/data/gallery/photo-hi-f"), () => import("@/data/gallery/photo-hi-g"), () => import("@/data/gallery/photo-hi-h"), () => import("@/data/gallery/photo-hi-i")]
-    batches[Math.floor((n - 1) / 4)]().then((mod) => setLightbox((lb) => lb ? { ...lb, src: mod.photoHi[n] ?? lb.src, loading: true } : lb)).catch(() => setLightbox((lb) => lb ? { ...lb, loading: false } : lb))
+    batches[Math.floor((n - 1) / 4)]().then((mod) => setLightbox((lb) => lb && lb.index === index && mod.photoHi[n] ? { ...lb, loading: true, items: lb.items.map((it, i) => i === index ? { ...it, src: mod.photoHi[n] } : it) } : lb)).catch(() => setLightbox((lb) => lb && lb.index === index ? { ...lb, loading: false } : lb))
+  }
+  const openPhoto = (n: number, list: number[]) => {
+    const index = Math.max(0, list.indexOf(n))
+    setLightbox({ items: list.map((m) => ({ src: photoAllRef.current[m], thumb: photoAllRef.current[m] })), index, loading: true, photos: list })
+    loadPhotoHi(n, index)
+  }
+  const openImages = (imgs: string[], index: number, thumb?: string) => setLightbox({ items: imgs.map((src) => ({ src, thumb })), index, loading: true })
+  const stepLightbox = (dir: 1 | -1) => setLightbox((lb) => {
+    if (!lb || lb.items.length < 2) return lb
+    const index = (lb.index + dir + lb.items.length) % lb.items.length
+    if (lb.photos) queueMicrotask(() => loadPhotoHi(lb.photos![index], index))
+    return { ...lb, index, loading: true }
+  })
+  const vidLoads = useRef<Record<string, boolean>>({})
+  const prefetchVideo = (id: string) => {
+    if (vid[id] || vidLoads.current[id]) return
+    vidLoads.current[id] = true
+    const loaders: Record<string, () => Promise<{ default: string }>> = VIDEO_LOADERS
+    loaders[id]?.().then((m) => setVid((s) => ({ ...s, [id]: m.default }))).catch(() => { vidLoads.current[id] = false })
   }
   const playVideo = (id: string) => {
-    if (vid[id]) return setPlaying(id)
+    setPlaying(id)
+    if (vid[id]) return
     setLoadingVid(id)
-    const loaders: Record<string, () => Promise<{ default: string }>> = { v01: () => import("@/data/gallery/video-v01"), v02: () => import("@/data/gallery/video-v02"), v03: () => import("@/data/gallery/video-v03"), v04: () => import("@/data/gallery/video-v04"), v05: () => import("@/data/gallery/video-v05"), v06: () => import("@/data/gallery/video-v06"), v07: () => import("@/data/gallery/video-v07"), v08: () => import("@/data/gallery/video-v08"), v09: () => import("@/data/gallery/video-v09"), v10: () => import("@/data/gallery/video-v10"), v11: () => import("@/data/gallery/video-v11"), v12: () => import("@/data/gallery/video-v12"), v13: () => import("@/data/gallery/video-v13"), v14: () => import("@/data/gallery/video-v14"), v15: () => import("@/data/gallery/video-v15"), v16: () => import("@/data/gallery/video-v16"), v17: () => import("@/data/gallery/video-v17"), v18: () => import("@/data/gallery/video-v18"), v19: () => import("@/data/gallery/video-v19"), v20: () => import("@/data/gallery/video-v20"), v21: () => import("@/data/gallery/video-v21"), v22: () => import("@/data/gallery/video-v22"), v23: () => import("@/data/gallery/video-v23"), v24: () => import("@/data/gallery/video-v24"), v25: () => import("@/data/gallery/video-v25"), v26: () => import("@/data/gallery/video-v26"), v27: () => import("@/data/gallery/video-v27"), v28: () => import("@/data/gallery/video-v28"), v29: () => import("@/data/gallery/video-v29"), v30: () => import("@/data/gallery/video-v30"), v31: () => import("@/data/gallery/video-v31"), v32: () => import("@/data/gallery/video-v32"), v33: () => import("@/data/gallery/video-v33"), v34: () => import("@/data/gallery/video-v34"), v35: () => import("@/data/gallery/video-v35"), v36: () => import("@/data/gallery/video-v36"), v37: () => import("@/data/gallery/video-v37"), v38: () => import("@/data/gallery/video-v38"), v39: () => import("@/data/gallery/video-v39"), v40: () => import("@/data/gallery/video-v40"), v41: () => import("@/data/gallery/video-v41"), v42: () => import("@/data/gallery/video-v42"), v43: () => import("@/data/gallery/video-v43"), v44: () => import("@/data/gallery/video-v44"), v45: () => import("@/data/gallery/video-v45"), v46: () => import("@/data/gallery/video-v46") }
+    const loaders: Record<string, () => Promise<{ default: string }>> = VIDEO_LOADERS
     loaders[id]().then((m) => { setVid((s) => ({ ...s, [id]: m.default })); setPlaying(id) }).catch(() => {}).finally(() => setLoadingVid(null))
   }
   useEffect(() => {
@@ -285,10 +305,14 @@ export default function App() {
     store.set("site-lang", lang)
   }, [lang, theme])
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setLightbox(null); setMenu(false) } }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { setLightbox(null); setMenu(false) }
+      else if (lightbox && e.key === "ArrowRight") stepLightbox(lang === "ar" ? -1 : 1)
+      else if (lightbox && e.key === "ArrowLeft") stepLightbox(lang === "ar" ? 1 : -1)
+    }
     addEventListener("keydown", onKey)
     return () => removeEventListener("keydown", onKey)
-  }, [])
+  }, [lightbox, lang])
   useEffect(() => {
     document.body.style.overflow = menu || lightbox ? "hidden" : ""
     return () => { document.body.style.overflow = "" }
@@ -452,7 +476,6 @@ export default function App() {
             {designAll[id] ? <img src={designAll[id]} alt={t(`gal_d${i + 1}`)} loading="lazy" decoding="async" width={720} height={563} className="aspect-[4/3] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]" /> : <span className="block aspect-[4/3] w-full animate-pulse bg-surface" aria-hidden="true" />}
             {overlay(t(`gal_d${i + 1}`), t("work_open_project"))}
           </a>
-          <figcaption className="mt-2.5"><span className="block text-sm font-semibold leading-snug">{t(`gal_d${i + 1}`)}</span><span className="mt-0.5 block text-[13px] text-muted-foreground">{t("work_design_desc").split(".")[0]}</span></figcaption>
         </figure>) })}
     </div>
   )
@@ -460,7 +483,7 @@ export default function App() {
     <div className="mt-6 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
       {items.map((n) => (
         <figure key={n}>
-          <button type="button" disabled={!photoAll[n]} onClick={() => photoAll[n] && openPhoto(n)} className="group relative block w-full overflow-hidden rounded-3xl border border-border shadow-sm transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/25 focus-visible:-translate-y-0.5" aria-label={`${t("gal_photo_cap")} ${n}`}>
+          <button type="button" disabled={!photoAll[n]} onClick={() => photoAll[n] && openPhoto(n, items)} className="group relative block w-full overflow-hidden rounded-3xl border border-border shadow-sm transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/25 focus-visible:-translate-y-0.5" aria-label={`${t("gal_photo_cap")} ${n}`}>
             {photoAll[n] ? <img src={photoAll[n]} alt={t("gal_photo_cap")} loading="lazy" decoding="async" width={800} height={601} className="aspect-[4/3] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]" /> : <span className="block aspect-[4/3] w-full animate-pulse bg-surface" aria-hidden="true" />}
             {overlay(t("gal_photo_cap"), t("work_open_project"))}
           </button>
@@ -474,9 +497,9 @@ export default function App() {
         <figure key={v.id}>
           <div className="overflow-hidden rounded-3xl border border-border bg-black shadow-sm transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/25">
             {playing === v.id && vid[v.id] ? (
-              <video src={vid[v.id]} poster={posterAll[v.id]} controls autoPlay playsInline preload="none" aria-label={`${t("gal_video_cap")} ${i + 1}`} className="aspect-[9/16] w-full object-cover" />
+              <video src={vid[v.id]} poster={posterAll[v.id]} controls autoPlay playsInline preload="auto" aria-label={`${t("gal_video_cap")} ${i + 1}`} className="aspect-[9/16] w-full object-cover" />
             ) : (
-              <button type="button" disabled={!posterAll[v.id] || loadingVid === v.id} onClick={() => playVideo(v.id)} className="group relative block w-full" aria-label={`${t("gal_play")}: ${`${t("gal_video_cap")} ${i + 1}`}`}>
+              <button type="button" disabled={!posterAll[v.id]} onClick={() => playVideo(v.id)} onPointerEnter={() => prefetchVideo(v.id)} onFocus={() => prefetchVideo(v.id)} onTouchStart={() => prefetchVideo(v.id)} className="group relative block w-full" aria-label={`${t("gal_play")}: ${`${t("gal_video_cap")} ${i + 1}`}`}>
                 {posterAll[v.id] ? <img src={posterAll[v.id]} alt={`${t("gal_video_cap")} ${i + 1}`} loading="lazy" decoding="async" width={360} height={640} className="aspect-[9/16] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]" /> : <span className="block aspect-[9/16] w-full animate-pulse bg-surface" aria-hidden="true" />}
                 <span className="absolute inset-0 bg-gradient-to-t from-[#04222b]/85 via-transparent to-transparent opacity-70 transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out group-hover:opacity-100" aria-hidden="true" />
                 <span className="absolute inset-0 grid place-items-center"><span className={cn("grid size-14 place-items-center rounded-full bg-[#067490] text-white shadow-xl shadow-black/40 transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out group-hover:scale-105 group-hover:bg-[#0892b1]", loadingVid === v.id && "animate-pulse")}><Play className="ms-0.5 size-6" fill="currentColor" aria-hidden="true" /></span></span>
@@ -485,7 +508,6 @@ export default function App() {
               </button>
             )}
           </div>
-          <figcaption className="mt-2 text-sm font-medium">{`${t("gal_video_cap")} ${i + 1}`}</figcaption>
         </figure>) })}
     </div>
   )
@@ -541,7 +563,7 @@ export default function App() {
             <div className="mt-7 columns-1 gap-5 sm:columns-2 sm:gap-6">
               {imgs === undefined && <span className="block aspect-[16/10] w-full animate-pulse rounded-3xl bg-surface" aria-hidden="true" />}
               {imgs !== undefined && imgs.length === 0 && cover && <img src={cover} alt={i >= 0 ? t(`gal_d${i + 1}`) : ""} decoding="async" className="mb-5 w-full break-inside-avoid rounded-3xl border border-border object-cover sm:mb-6" />}
-              {imgs?.map((src, n) => <button key={n} type="button" onClick={() => setLightbox({ src, thumb: cover, loading: true, cap: i >= 0 ? t(`gal_d${i + 1}`) : "" })} className="group relative mb-5 block w-full break-inside-avoid overflow-hidden rounded-3xl border border-border shadow-sm transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/20 sm:mb-6" aria-label={t("work_project_images")}><img src={src} alt={i >= 0 ? t(`gal_d${i + 1}`) : ""} loading="lazy" decoding="async" className="w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.015]" /></button>)}
+              {imgs?.map((src, n) => <button key={n} type="button" onClick={() => openImages(imgs, n, cover)} className="group relative mb-5 block w-full break-inside-avoid overflow-hidden rounded-3xl border border-border shadow-sm transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/20 sm:mb-6" aria-label={t("work_project_images")}><img src={src} alt={i >= 0 ? t(`gal_d${i + 1}`) : ""} loading="lazy" decoding="async" className="w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.015]" /></button>)}
             </div>
             <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-border bg-surface/60 p-5 sm:p-6">
               <p className="font-display max-w-md text-lg font-semibold leading-snug">{t("work_cta")}</p>
@@ -699,7 +721,6 @@ export default function App() {
             <R d={120}><p className="pb-0.5 text-[15px] leading-relaxed text-muted-foreground">{t("proc_desc")}</p></R>
           </div>
           <ol className="relative mt-7 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
-            <span aria-hidden="true" className="route-line absolute inset-x-6 top-7 hidden lg:block" />
             {range(4).map((n) => <li key={n} className="relative h-full"><R className="h-full" d={(n - 1) * 70}><div className="h-full rounded-3xl border border-border bg-background/60 p-5 transition-[transform,border-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent/50">
               <span className="relative z-10 grid size-9 place-items-center rounded-full bg-brand font-display text-lg font-bold text-white shadow-lg shadow-brand/40">{n}</span>
               <h3 className="font-display mt-2.5 text-lg font-semibold">{t(`proc${n}_title`)}</h3>
@@ -790,16 +811,22 @@ export default function App() {
         </Section>
       </main>
       )}
-      {lightbox && (
-        <div role="dialog" aria-modal="true" aria-label={lightbox.cap} className="fixed inset-0 z-[70] grid place-items-center bg-black/85 p-5" onClick={() => setLightbox(null)} onKeyDown={(e) => { if (e.key === "Escape") setLightbox(null) }}>
-          <figure className="max-h-full" onClick={(e) => e.stopPropagation()}>
-            <span className="relative block">{lightbox.loading && lightbox.thumb && <img src={lightbox.thumb} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-105 rounded-2xl object-contain blur-xl" />}<img key={lightbox.src.slice(0, 64)} ref={(el) => { if (el?.complete && el.naturalWidth > 0) setLightbox((lb) => lb?.loading ? { ...lb, loading: false } : lb) }} src={lightbox.src} alt={lightbox.cap} className={cn("relative max-h-[82svh] w-auto rounded-2xl object-contain transition-opacity duration-500", lightbox.loading && "opacity-0")} onLoad={() => setLightbox((lb) => lb ? { ...lb, loading: false } : lb)} onError={() => setLightbox((lb) => lb ? { ...lb, loading: false } : lb)} /></span>{lightbox.loading && <span role="status" className="mt-2 block animate-pulse text-center text-sm text-white/80">{t("work_loading")}</span>}
-            <figcaption className="mt-3 flex items-center justify-between gap-4 text-sm font-medium text-white">{lightbox.cap}
+      {lightbox && (() => { const cur = lightbox.items[lightbox.index]; const many = lightbox.items.length > 1; const navBtn = "absolute top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full border border-white/30 bg-black/50 text-white transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out hover:bg-white/15"; return (
+        <div role="dialog" aria-modal="true" aria-label={t("work_project_images")} className="fixed inset-0 z-[70] grid place-items-center bg-black/85 p-5" onClick={() => setLightbox(null)}>
+          <figure className="relative max-h-full" onClick={(e) => e.stopPropagation()}>
+            <span className="relative block">{lightbox.loading && cur.thumb && <img src={cur.thumb} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-105 rounded-2xl object-contain blur-xl" />}<img key={`${lightbox.index}-${cur.src.slice(0, 64)}`} ref={(el) => { if (el?.complete && el.naturalWidth > 0) setLightbox((lb) => lb?.loading ? { ...lb, loading: false } : lb) }} src={cur.src} alt="" className={cn("relative max-h-[82svh] w-auto rounded-2xl object-contain transition-opacity duration-500", lightbox.loading && "opacity-0")} onLoad={() => setLightbox((lb) => lb ? { ...lb, loading: false } : lb)} onError={() => setLightbox((lb) => lb ? { ...lb, loading: false } : lb)} /></span>
+            {lightbox.loading && <span role="status" className="mt-2 block animate-pulse text-center text-sm text-white/80">{t("work_loading")}</span>}
+            {many && <>
+              <button type="button" onClick={() => stepLightbox(-1)} aria-label={lang === "ar" ? "السابق" : "Previous image"} className={cn(navBtn, "start-2 sm:-start-16")}><ChevronLeft className="size-6 flip" aria-hidden="true" /></button>
+              <button type="button" onClick={() => stepLightbox(1)} aria-label={lang === "ar" ? "التالي" : "Next image"} className={cn(navBtn, "end-2 sm:-end-16")}><ChevronRight className="size-6 flip" aria-hidden="true" /></button>
+            </>}
+            <figcaption className="mt-3 flex items-center justify-between gap-4 text-sm font-medium tabular-nums text-white">
+              <span>{many ? `${lightbox.index + 1} / ${lightbox.items.length}` : ""}</span>
               <button type="button" autoFocus onClick={() => setLightbox(null)} aria-label={t("gal_close")} className="grid size-11 shrink-0 place-items-center rounded-full border border-white/30 text-white transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out hover:bg-white/10"><X className="size-5" aria-hidden="true" /></button>
             </figcaption>
           </figure>
         </div>
-      )}
+      ) })()}
 
       <footer className="border-t border-border py-7">
         <div className="mx-auto flex max-w-[1120px] flex-col gap-2.5 px-5 text-sm text-muted-foreground sm:px-8">
