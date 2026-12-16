@@ -460,11 +460,10 @@ export default function App() {
   const photoAll = { ...gal.photoA, ...gal.photoB, ...gal.photoC }
   photoAllRef.current = photoAll
   const posterAll = { ...gal.postersA, ...gal.postersB, ...gal.postersC, ...gal.postersD }
-  const overlay = (title: string, cta: string) => (
-    <span className="pointer-events-none absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-[#04222b]/90 via-[#067490]/25 to-transparent p-4 opacity-0 transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out group-hover:opacity-100 group-focus-visible:opacity-100">
-      <span className="translate-y-3 transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out group-hover:translate-y-0 group-focus-visible:translate-y-0">
-        <span className="block text-sm font-semibold text-white">{title}</span>
-        <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#7be3f5]">{cta}<ArrowUpRight className="size-3.5 flip" aria-hidden="true" /></span>
+  const overlay = () => (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-end justify-end bg-gradient-to-t from-[#04222b]/70 via-[#067490]/15 to-transparent p-4 opacity-0 transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out group-hover:opacity-100 group-focus-visible:opacity-100">
+      <span className="grid size-10 translate-y-3 place-items-center rounded-full bg-[#067490]/90 text-white shadow-lg shadow-black/30 transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out group-hover:translate-y-0 group-focus-visible:translate-y-0">
+        <ArrowUpRight className="size-5 flip" aria-hidden="true" />
       </span>
     </span>
   )
@@ -474,7 +473,7 @@ export default function App() {
         <figure key={id}>
           <a href={`#/work/design/${id}`} className="group relative block overflow-hidden rounded-3xl border border-border shadow-sm transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/25 focus-visible:-translate-y-0.5 focus-visible:border-accent/70" aria-label={`${t("work_open_project")}: ${t(`gal_d${i + 1}`)}`}>
             {designAll[id] ? <img src={designAll[id]} alt={t(`gal_d${i + 1}`)} loading="lazy" decoding="async" width={720} height={563} className="aspect-[4/3] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]" /> : <span className="block aspect-[4/3] w-full animate-pulse bg-surface" aria-hidden="true" />}
-            {overlay(t(`gal_d${i + 1}`), t("work_open_project"))}
+            {overlay()}
           </a>
         </figure>) })}
     </div>
@@ -485,7 +484,7 @@ export default function App() {
         <figure key={n}>
           <button type="button" disabled={!photoAll[n]} onClick={() => photoAll[n] && openPhoto(n, items)} className="group relative block w-full overflow-hidden rounded-3xl border border-border shadow-sm transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/25 focus-visible:-translate-y-0.5" aria-label={`${t("gal_photo_cap")} ${n}`}>
             {photoAll[n] ? <img src={photoAll[n]} alt={t("gal_photo_cap")} loading="lazy" decoding="async" width={800} height={601} className="aspect-[4/3] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]" /> : <span className="block aspect-[4/3] w-full animate-pulse bg-surface" aria-hidden="true" />}
-            {overlay(t("gal_photo_cap"), t("work_open_project"))}
+            {overlay()}
           </button>
         </figure>
       ))}
@@ -503,7 +502,6 @@ export default function App() {
                 {posterAll[v.id] ? <img src={posterAll[v.id]} alt={`${t("gal_video_cap")} ${i + 1}`} loading="lazy" decoding="async" width={360} height={640} className="aspect-[9/16] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]" /> : <span className="block aspect-[9/16] w-full animate-pulse bg-surface" aria-hidden="true" />}
                 <span className="absolute inset-0 bg-gradient-to-t from-[#04222b]/85 via-transparent to-transparent opacity-70 transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out group-hover:opacity-100" aria-hidden="true" />
                 <span className="absolute inset-0 grid place-items-center"><span className={cn("grid size-14 place-items-center rounded-full bg-[#067490] text-white shadow-xl shadow-black/40 transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out group-hover:scale-105 group-hover:bg-[#0892b1]", loadingVid === v.id && "animate-pulse")}><Play className="ms-0.5 size-6" fill="currentColor" aria-hidden="true" /></span></span>
-                <span className="absolute bottom-3 start-3 translate-y-1 text-start text-xs font-semibold text-white opacity-0 transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out group-hover:translate-y-0 group-hover:opacity-100">{`${t("gal_video_cap")} ${i + 1}`}</span>
                 <span className="absolute bottom-3 end-3 rounded-full bg-black/70 px-2.5 py-1 text-xs font-semibold tabular-nums text-white">{v.dur}</span>
               </button>
             )}
