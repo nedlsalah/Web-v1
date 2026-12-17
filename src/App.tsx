@@ -24,7 +24,7 @@ const WA_PATH = "M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.
 const NAV = [["work", "nav_work"], ["services", "nav_services"], ["about", "nav_about"], ["skills", "nav_skills"], ["contact", "nav_contact"]] as const
 /* Selected work shown inside the site: design, photography, and video.
    No client websites, names, screenshots, or outbound work links. */
-const DESIGN_WORK = ["beni-mellal", "food-social", "bonita", "social-vol1", "flyers", "seafood", "ns-branding", "social-media"] as const
+const DESIGN_WORK = ["beni-mellal", "food-social", "bonita", "social-vol1", "flyers", "seafood", "ns-branding", "social-media", "rouge-rosy", "camera-logo"] as const
 const PHOTO_WORK = Array.from({ length: 35 }, (_, i) => i + 1)
 const VIDEO_WORK = [{ id: "v01", dur: "0:25" }, { id: "v02", dur: "0:19" }, { id: "v03", dur: "0:38" }, { id: "v04", dur: "0:26" }, { id: "v05", dur: "1:17" }, { id: "v06", dur: "0:29" }, { id: "v07", dur: "0:14" }, { id: "v08", dur: "0:51" }, { id: "v09", dur: "0:15" }, { id: "v10", dur: "0:21" }, { id: "v11", dur: "0:09" }, { id: "v12", dur: "0:21" }, { id: "v13", dur: "0:13" }, { id: "v14", dur: "0:27" }, { id: "v15", dur: "0:38" }, { id: "v16", dur: "0:08" }, { id: "v17", dur: "0:05" }, { id: "v18", dur: "0:56" }, { id: "v19", dur: "0:32" }, { id: "v20", dur: "0:09" }, { id: "v21", dur: "1:00" }, { id: "v22", dur: "0:37" }, { id: "v23", dur: "0:54" }, { id: "v24", dur: "0:45" }, { id: "v25", dur: "0:37" }, { id: "v26", dur: "0:18" }, { id: "v27", dur: "0:58" }, { id: "v28", dur: "0:19" }, { id: "v29", dur: "0:40" }, { id: "v30", dur: "0:58" }, { id: "v31", dur: "0:37" }, { id: "v32", dur: "0:23" }, { id: "v33", dur: "0:22" }, { id: "v34", dur: "0:53" }, { id: "v35", dur: "0:25" }, { id: "v36", dur: "0:39" }, { id: "v37", dur: "0:37" }, { id: "v38", dur: "0:57" }, { id: "v39", dur: "0:37" }, { id: "v40", dur: "0:49" }, { id: "v41", dur: "0:41" }, { id: "v42", dur: "0:19" }, { id: "v43", dur: "0:22" }, { id: "v44", dur: "0:23" }, { id: "v45", dur: "1:30" }, { id: "v46", dur: "0:58" }] as const
 const parseRoute = () => {
@@ -270,6 +270,8 @@ export default function App() {
       "social-vol1": one(() => import("@/data/gallery/project-social-vol1")), "seafood": one(() => import("@/data/gallery/project-seafood")),
       "ns-branding": one(() => import("@/data/gallery/project-ns-branding")),
       "food-social": one(() => import("@/data/gallery/project-food-social")),
+      "rouge-rosy": one(() => import("@/data/gallery/project-rouge-rosy")),
+      "camera-logo": one(() => import("@/data/gallery/project-camera-logo")),
     }
     const parts = loaders[slug] ?? []
     setProjImgs((st) => ({ ...st, [slug]: [] }))
@@ -546,7 +548,7 @@ export default function App() {
   )
   const btn = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold transition-[transform,background-color,border-color,color,opacity] duration-200 ease-out hover:-translate-y-0.5"
   const btnPrimary = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-br from-[#0892b1] via-[#067490] to-[#055a70] px-8 text-sm font-semibold text-white shadow-xl shadow-brand/30 transition-[transform,box-shadow,opacity] duration-200 ease-out hover:-translate-y-0.5"
-  const proofCounts = [["design", "8", "work_count_design"], ["photo", String(PHOTO_WORK.length), "work_count_photo"], ["video", String(VIDEO_WORK.length), "work_count_video"]] as const
+  const proofCounts = [["design", String(DESIGN_WORK.length), "work_count_design"], ["photo", String(PHOTO_WORK.length), "work_count_photo"], ["video", String(VIDEO_WORK.length), "work_count_video"]] as const
 
   return (
     <>
