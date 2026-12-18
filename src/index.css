@@ -30,7 +30,7 @@ html,body{overflow-x:clip}img{max-width:100%}body{background:var(--background);c
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}} /* hero ping/bounce + reveal: no reduced-motion gate (owner requirement) */
 
 /* Floating WhatsApp button: pulsing green glow */
-.wa-glow{box-shadow:0 8px 28px rgba(37,211,102,.45)}
+.wa-glow{box-shadow:0 4px 14px rgba(0,0,0,.35)}
 
 /* Bulletproof marquees: plain CSS, exempt from .no-fx, no hover pause */
 .mq-viewport{overflow:hidden}
@@ -45,8 +45,6 @@ html,body{overflow-x:clip}img{max-width:100%}body{background:var(--background);c
 /* Marquee + testimonial movement is always on: intentionally no prefers-reduced-motion gate */
 
 /* Hero orb: pure CSS gradients + transform float, no blur filters */
-.hero-glow{background:radial-gradient(circle,rgba(37,189,220,.28),rgba(8,146,177,.12) 45%,transparent 70%)}
-@keyframes orb-float{0%,100%{translate:0 0}50%{translate:0 -12px}}
 
 /* Scroll blur-up reveal (v17): tiny, library-free. Hidden state exists only
    under html.rv-on (added by JS when IntersectionObserver is available);
