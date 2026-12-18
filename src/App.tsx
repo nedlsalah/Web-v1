@@ -375,10 +375,18 @@ export default function App() {
   const tstMomentum = useRef(0)
   const tstSuppressClick = useRef(false)
   const tstPaused = useRef(false)
+  const tstAuto = useRef(0)
+  // Paged carousel: rest position always snaps to a card boundary, so no
+  // quote is ever clipped mid-word at the edges. Auto-advances one card
+  // every 4s (owner requirement: movement always on), pauses on hover/focus/drag.
+  const tstStep = () => {
+    const card = tstTrack.current?.querySelector("figure") as HTMLElement | null
+    return (card?.offsetWidth ?? 340) + 16 // card width + gap-4
+  }
+  const tstSnapTo = (index: number) => { tstTarget.current = index * tstStep(); tstAuto.current = 0 }
   useEffect(() => {
     const track = tstTrack.current
     if (!track) return
-    // Always auto-move: no reduced-motion / fx gating (owner's explicit requirement)
     let raf = 0; let last = performance.now()
     const tick = (now: number) => {
       const dt = Math.min((now - last) / 1000, 0.05); last = now
@@ -387,14 +395,11 @@ export default function App() {
         // held by cursor/finger: track follows pointer 1:1 in the move handler
       } else if (tstTarget.current !== null) {
         const diff = tstTarget.current - tstOffset.current
-        tstOffset.current += diff * Math.min(1, dt * 5)
+        tstOffset.current += diff * Math.min(1, dt * 6)
         if (Math.abs(diff) < 0.5) { tstOffset.current = tstTarget.current; tstTarget.current = null }
-      } else if (Math.abs(tstMomentum.current) > 20) {
-        tstOffset.current += tstMomentum.current * dt
-        tstMomentum.current *= Math.exp(-2.2 * dt)
       } else if (!tstPaused.current) {
-        tstMomentum.current = 0
-        tstOffset.current += 55 * dt
+        tstAuto.current += dt
+        if (tstAuto.current >= 4) tstSnapTo(Math.round(tstOffset.current / tstStep()) + 1)
       }
       if (half > 0 && tstTarget.current === null) tstOffset.current = ((tstOffset.current % half) + half) % half
       const x = half > 0 ? -(tstOffset.current % half) : 0
@@ -432,16 +437,18 @@ export default function App() {
     if (!d || e.pointerId !== d.id) return
     if (d.active && d.moved) {
       tstSuppressClick.current = true
-      tstMomentum.current = Math.max(-1200, Math.min(1200, d.vel))
+      // Snap to the nearest card boundary, biased by flick velocity
+      const step = tstStep()
+      const bias = Math.max(-1, Math.min(1, d.vel / 600))
+      tstSnapTo(Math.round(tstOffset.current / step + bias * 0.5))
     }
     tstDrag.current = null
   }
   const tstShift = (dir: 1 | -1) => {
-    const track = tstTrack.current
-    if (!track) return
-    const card = track.querySelector("figure") as HTMLElement | null
-    const step = (card?.offsetWidth ?? 350) + 20
-    tstTarget.current = (tstTarget.current ?? tstOffset.current) + dir * step
+    if (!tstTrack.current) return
+    const step = tstStep()
+    const current = (tstTarget.current ?? tstOffset.current) / step
+    tstSnapTo(Math.round(current) + dir)
   }
 
   const ext = <span className="sr-only">{t("ext_new")}</span>
@@ -788,8 +795,6 @@ export default function App() {
                 </div>
               ))}
             </div>
-            <div className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-20 bg-gradient-to-r from-background to-transparent" />
-            <div className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-20 bg-gradient-to-l from-background to-transparent" />
           </div></R>
         </Section>
 
