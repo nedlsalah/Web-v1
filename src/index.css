@@ -84,3 +84,9 @@ h1,h2,h3{overflow-wrap:break-word;min-width:0}
    Forced-colors keeps focus and borders visible; no motion or hero change. */
 @media (forced-colors:active){:focus-visible{outline:2px solid Highlight}button,a{forced-color-adjust:auto}}
 input,select,textarea{font:inherit}
+
+/* SN circles pattern (same as approved Instagram unified template):
+   concentric cyan rings, very low opacity, fixed behind content. */
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(62rem 44rem at 50% -6%,rgba(8,146,177,.15),transparent 65%),repeating-radial-gradient(circle at 50% 16%,transparent 0 117px,rgba(8,146,177,.06) 117px 118.5px,transparent 118.5px 236px)}
+[data-theme=light] body::before{background:radial-gradient(62rem 44rem at 50% -6%,rgba(8,146,177,.09),transparent 65%),repeating-radial-gradient(circle at 50% 16%,transparent 0 117px,rgba(8,146,177,.045) 117px 118.5px,transparent 118.5px 236px)}
+#root{position:relative;z-index:1}
