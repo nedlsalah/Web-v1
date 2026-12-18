@@ -376,9 +376,9 @@ export default function App() {
   const tstSuppressClick = useRef(false)
   const tstPaused = useRef(false)
   const tstAuto = useRef(0)
-  // Paged carousel: rest position always snaps to a card boundary, so no
-  // quote is ever clipped mid-word at the edges. Auto-advances one card
-  // every 4s (owner requirement: movement always on), pauses on hover/focus/drag.
+  // Continuous marquee (owner preference), no solid edge gradient, so text
+  // and the circles pattern are never covered. Pauses on hover/focus/drag;
+  // buttons glide one card; direction reverses in Arabic RTL.
   const tstStep = () => {
     const card = tstTrack.current?.querySelector("figure") as HTMLElement | null
     return (card?.offsetWidth ?? 340) + 16 // card width + gap-4
@@ -398,8 +398,7 @@ export default function App() {
         tstOffset.current += diff * Math.min(1, dt * 6)
         if (Math.abs(diff) < 0.5) { tstOffset.current = tstTarget.current; tstTarget.current = null }
       } else if (!tstPaused.current) {
-        tstAuto.current += dt
-        if (tstAuto.current >= 4) tstSnapTo(Math.round(tstOffset.current / tstStep()) + 1)
+        tstOffset.current += dt * 42 * (lang === "ar" ? -1 : 1)
       }
       if (half > 0 && tstTarget.current === null) tstOffset.current = ((tstOffset.current % half) + half) % half
       const x = half > 0 ? -(tstOffset.current % half) : 0
@@ -408,7 +407,7 @@ export default function App() {
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-  }, [route.page])
+  }, [route.page, lang])
   const tstPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     tstDrag.current = { id: e.pointerId, startX: e.clientX, startY: e.clientY, lastX: e.clientX, lastT: performance.now(), vel: 0, moved: false, active: true }
     tstTarget.current = null; tstMomentum.current = 0
@@ -437,10 +436,8 @@ export default function App() {
     if (!d || e.pointerId !== d.id) return
     if (d.active && d.moved) {
       tstSuppressClick.current = true
-      // Snap to the nearest card boundary, biased by flick velocity
-      const step = tstStep()
-      const bias = Math.max(-1, Math.min(1, d.vel / 600))
-      tstSnapTo(Math.round(tstOffset.current / step + bias * 0.5))
+      // Glide with flick momentum, then the marquee resumes on its own
+      tstTarget.current = tstOffset.current + Math.max(-600, Math.min(600, d.vel * 0.35))
     }
     tstDrag.current = null
   }
@@ -448,7 +445,7 @@ export default function App() {
     if (!tstTrack.current) return
     const step = tstStep()
     const current = (tstTarget.current ?? tstOffset.current) / step
-    tstSnapTo(Math.round(current) + dir)
+    tstSnapTo(Math.round(current) + dir * (lang === "ar" ? -1 : 1))
   }
 
   const ext = <span className="sr-only">{t("ext_new")}</span>
