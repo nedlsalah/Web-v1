@@ -82,12 +82,12 @@ function GridImg({ src, alt, width, height, aspect, delay = 0 }: { src?: string;
   </span>
 }
 
-function Eyebrow({ n, children }: { n: string; children: ReactNode }) {
-  return <div className="rv"><p className="mb-2 flex items-center gap-2.5 text-[13px] sm:text-sm font-semibold text-accent"><span aria-hidden="true" className="size-1.5 shrink-0 rotate-45 bg-accent" /><span className="tabular-nums">{n}</span>{children}</p></div>
+function Eyebrow(_props: { n: string; children: ReactNode }) {
+  return null
 }
 function Heading({ text, className }: { text: string; className?: string }) {
-  const [a, ...rest] = text.split(/<span>|<\/span>/).filter(Boolean)
-  return <div className="rv" style={{ transitionDelay: "60ms" }}><h2 className={cn("font-display text-[1.75rem] font-bold leading-[1.05] sm:text-4xl", className)}>{a}<span className="text-accent">{rest.join("")}</span></h2></div>
+  const plain = text.replace(/<\/?span>/g, "")
+  return <div className="rv" style={{ transitionDelay: "60ms" }}><h2 className={cn("font-display text-[1.75rem] font-bold leading-[1.05] sm:text-4xl", className)}>{plain}</h2></div>
 }
 const Section = ({ id, alt, children }: { id: string; alt?: boolean; children: ReactNode }) => (
   <section id={id} className={cn("relative scroll-mt-24 overflow-hidden py-10 sm:py-12 lg:py-14", alt && "border-y border-border/60 bg-surface/60")}><div className="relative mx-auto w-full max-w-[1120px] px-5 sm:px-8">{children}</div></section>
