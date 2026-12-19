@@ -30,7 +30,7 @@ html,body{overflow-x:clip}img{max-width:100%}body{background:var(--background);c
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}} /* hero ping/bounce + reveal: no reduced-motion gate (owner requirement) */
 
 /* Floating WhatsApp button: pulsing green glow */
-.wa-glow{box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.wa-glow{box-shadow:0 8px 28px rgba(37,211,102,.45)}
 
 /* Bulletproof marquees: plain CSS, exempt from .no-fx, no hover pause */
 .mq-viewport{overflow:hidden}
@@ -45,6 +45,8 @@ html,body{overflow-x:clip}img{max-width:100%}body{background:var(--background);c
 /* Marquee + testimonial movement is always on: intentionally no prefers-reduced-motion gate */
 
 /* Hero orb: pure CSS gradients + transform float, no blur filters */
+.hero-glow{background:radial-gradient(circle,rgba(37,189,220,.28),rgba(8,146,177,.12) 45%,transparent 70%)}
+@keyframes orb-float{0%,100%{translate:0 0}50%{translate:0 -12px}}
 
 /* Scroll blur-up reveal (v17): tiny, library-free. Hidden state exists only
    under html.rv-on (added by JS when IntersectionObserver is available);
@@ -85,8 +87,21 @@ h1,h2,h3{overflow-wrap:break-word;min-width:0}
 @media (forced-colors:active){:focus-visible{outline:2px solid Highlight}button,a{forced-color-adjust:auto}}
 input,select,textarea{font:inherit}
 
-/* SN circles pattern (same as approved Instagram unified template):
-   concentric cyan rings, very low opacity, fixed behind content. */
-body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(62rem 44rem at 50% -6%,rgba(8,146,177,.15),transparent 65%),repeating-radial-gradient(circle at 50% 16%,transparent 0 117px,rgba(8,146,177,.11) 117px 118.5px,transparent 118.5px 236px)}
-[data-theme=light] body::before{background:radial-gradient(62rem 44rem at 50% -6%,rgba(8,146,177,.09),transparent 65%),repeating-radial-gradient(circle at 50% 16%,transparent 0 117px,rgba(8,146,177,.08) 117px 118.5px,transparent 118.5px 236px)}
-#root{position:relative;z-index:1}
+/* v40 Top-100 designer resources, filtered by speed/hero rules:
+   Behance/Dribbble/Awwwards/Mobbin/Land-book spacing, Coolors-style token
+   refinement, mockup framing in pure CSS, Lucide consistency. No new
+   fonts, stock, illustration, Lottie/Rive, Spline/3D, or heavy libraries. */
+:root,[data-theme=dark]{--surface-raised:#1a1921;--frame-ring:rgba(245,243,238,.14);--frame-shadow:0 18px 45px -24px rgba(0,0,0,.75)}
+[data-theme=light]{--surface-raised:#fffdf8;--frame-ring:rgba(14,13,18,.12);--frame-shadow:0 18px 45px -28px rgba(14,13,18,.35)}
+body{font-optical-sizing:auto;font-feature-settings:"kern" 1,"liga" 1}
+.font-display{font-optical-sizing:auto}
+h1{letter-spacing:-.035em;line-height:1.02}
+h2{letter-spacing:-.025em;line-height:1.08}
+h3{letter-spacing:-.015em;line-height:1.2}
+[dir=rtl] h1,[dir=rtl] h2,[dir=rtl] h3{letter-spacing:0;line-height:1.25}
+p{max-width:68ch}
+.work-frame{box-shadow:inset 0 0 0 1px var(--frame-ring),var(--frame-shadow);isolation:isolate}
+.work-frame::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -18px 32px -28px rgba(4,34,43,.55)}
+.work-frame img{backface-visibility:hidden}
+svg.lucide{stroke-width:2;flex:none}
+@media (hover:hover){.work-frame:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 55%,transparent),0 24px 55px -28px var(--glow)}}

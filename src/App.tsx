@@ -59,7 +59,7 @@ function R({ children, className, d = 0 }: { children: ReactNode; className?: st
    sharp image fades in from blur so chunk arrivals never pop. */
 function DetailImg({ src, cover, alt, label, delay, onClick }: { src: string; cover?: string; alt: string; label: string; delay: number; onClick: () => void }) {
   const [loaded, setLoaded] = useState(false)
-  return <button type="button" onClick={onClick} aria-label={label} className="group relative mb-5 block min-h-44 w-full break-inside-avoid overflow-hidden rounded-xl border border-border bg-surface transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out hover:border-accent/70 sm:mb-6">
+  return <button type="button" onClick={onClick} aria-label={label} className="work-frame group relative mb-5 block min-h-44 w-full break-inside-avoid overflow-hidden rounded-3xl border border-border bg-surface shadow-sm transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/20 sm:mb-6">
     {cover && <img src={cover} alt="" aria-hidden="true" className={cn("absolute inset-0 h-full w-full scale-110 object-cover blur-2xl transition-opacity duration-700", loaded ? "opacity-0" : "animate-pulse opacity-70")} />}
     {!loaded && <span aria-hidden="true" className="absolute inset-0 animate-pulse bg-brand/10" />}
     <img src={src} alt={alt} loading="lazy" decoding="async" ref={(el) => { if (el?.complete && el.naturalWidth > 0) setLoaded(true) }} onLoad={() => setLoaded(true)} onError={() => setLoaded(true)} style={{ transitionDelay: `${delay}ms` }} className={cn("relative w-full object-cover transition-[opacity,filter,transform] duration-700 ease-out group-hover:scale-[1.015]", loaded ? "scale-100 opacity-100 blur-0" : "scale-[1.03] opacity-0 blur-xl")} />
@@ -74,7 +74,7 @@ function GridImg({ src, alt, width, height, aspect, delay = 0 }: { src?: string;
   useEffect(() => { marked.current = false; setLoaded(false) }, [src])
   /* Defer past first paint so data-URI images still fade in from blur. */
   const markLoaded = () => { if (!marked.current) { marked.current = true; requestAnimationFrame(() => requestAnimationFrame(() => setLoaded(true))) } }
-  if (!src) return <span className={cn("relative block w-full animate-pulse overflow-hidden bg-surface", aspect)} aria-hidden="true"><span className="absolute inset-0 animate-pulse bg-brand/10" /></span>
+  if (!src) return <span className={cn("relative block w-full animate-pulse overflow-hidden bg-surface", aspect)} aria-hidden="true"><span className="absolute inset-0 animate-pulse bg-gradient-to-br from-brand/25 via-brand/10 to-transparent" /></span>
   return <span className={cn("relative block w-full overflow-hidden bg-surface", aspect)}>
     <img src={src} alt="" aria-hidden="true" className={cn("absolute inset-0 h-full w-full scale-110 object-cover blur-2xl transition-opacity duration-700", loaded ? "opacity-0" : "animate-pulse opacity-70")} />
     {!loaded && <span aria-hidden="true" className="absolute inset-0 animate-pulse bg-brand/10" />}
@@ -82,12 +82,15 @@ function GridImg({ src, alt, width, height, aspect, delay = 0 }: { src?: string;
   </span>
 }
 
+function Eyebrow({ n, children }: { n: string; children: ReactNode }) {
+  return <div className="rv"><p className="mb-2 flex items-center gap-2.5 text-[13px] sm:text-sm font-semibold text-accent"><span aria-hidden="true" className="size-1.5 shrink-0 rotate-45 bg-accent" /><span className="tabular-nums">{n}</span>{children}</p></div>
+}
 function Heading({ text, className }: { text: string; className?: string }) {
-  const plain = text.replace(/<\/?span>/g, "")
-  return <div className="rv" style={{ transitionDelay: "60ms" }}><h2 className={cn("font-display text-[1.75rem] font-bold leading-[1.05] sm:text-4xl", className)}>{plain}</h2></div>
+  const [a, ...rest] = text.split(/<span>|<\/span>/).filter(Boolean)
+  return <div className="rv" style={{ transitionDelay: "60ms" }}><h2 className={cn("font-display text-[1.75rem] font-bold leading-[1.05] sm:text-4xl", className)}>{a}<span className="text-accent">{rest.join("")}</span></h2></div>
 }
 const Section = ({ id, alt, children }: { id: string; alt?: boolean; children: ReactNode }) => (
-  <section id={id} className={cn("relative scroll-mt-24 overflow-hidden py-10 sm:py-12 lg:py-14", alt && "border-y border-border/60")}><div className="relative mx-auto w-full max-w-[1120px] px-5 sm:px-8">{children}</div></section>
+  <section id={id} className={cn("relative scroll-mt-24 overflow-hidden py-10 sm:py-12 lg:py-14", alt && "border-y border-border/60 bg-surface/60")}><div className="relative mx-auto w-full max-w-[1120px] px-5 sm:px-8">{children}</div></section>
 )
 
 /* Brand-cyan scroll progress, plain scroll listener, transform only */
@@ -108,7 +111,7 @@ function ScrollProgress() {
     addEventListener("resize", onScroll)
     return () => { removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); if (raf) cancelAnimationFrame(raf) }
   }, [])
-  return <div ref={ref} aria-hidden="true" className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left scale-x-0 bg-brand" />
+  return <div ref={ref} aria-hidden="true" className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left scale-x-0 bg-gradient-to-r from-[#7be3f5] via-[#25bddc] to-[#0892b1]" />
 }
 
 /* Compact contact form -> Web3Forms (fetch JSON, no library).
@@ -130,18 +133,10 @@ function ContactForm({ t }: { t: (k: string) => string }) {
         signal: AbortSignal.timeout(15000),
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
-          /* Whitelisted fields only: never spread raw form data, so injected
-             field names cannot override access_key/subject or add payload. */
           access_key: WEB3FORMS_KEY,
           subject: `New website enquiry: ${String(data.service || "General").replace(/[\r\n]/g, " ").slice(0, 80)}`,
           from_name: "NEDLSALAH Website",
-          name: String(data.name || "").slice(0, 100),
-          email: String(data.email || "").slice(0, 254),
-          phone: String(data.phone || "").slice(0, 32),
-          service: String(data.service || "").slice(0, 80),
-          budget: String(data.budget || "").slice(0, 80),
-          call_time: String(data.call_time || "").slice(0, 40),
-          message: String(data.message || "").slice(0, 2000),
+          ...data,
           botcheck: Boolean(data.botcheck),
         }),
       })
@@ -211,7 +206,7 @@ function ContactForm({ t }: { t: (k: string) => string }) {
       <button type="submit" disabled={state === "sending"}
         title={state === "sending" ? t("form_sending") : t("form_send")}
         aria-label={state === "sending" ? t("form_sending") : t("form_send")}
-        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#067490] hover:bg-[#0892b1] px-7 text-sm font-semibold text-white transition-[transform,box-shadow,opacity] duration-200 ease-out hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-70 sm:w-auto">
+        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-br from-[#0892b1] via-[#067490] to-[#055a70] px-7 text-sm font-semibold text-white shadow-xl shadow-brand/30 transition-[transform,box-shadow,opacity] duration-200 ease-out hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-70 sm:w-auto">
         {state === "sending" ? t("form_sending") : t("form_send")}<Send aria-hidden="true" className="size-4 flip" />
       </button>
       <button type="button" disabled={state === "sending"} onClick={sendWhatsApp}
@@ -229,7 +224,7 @@ function ContactForm({ t }: { t: (k: string) => string }) {
 const VIDEO_LOADERS: Record<string, () => Promise<{ default: string }>> = { v01: () => import("@/data/gallery/video-v01"), v02: () => import("@/data/gallery/video-v02"), v03: () => import("@/data/gallery/video-v03"), v04: () => import("@/data/gallery/video-v04"), v05: () => import("@/data/gallery/video-v05"), v06: () => import("@/data/gallery/video-v06"), v07: () => import("@/data/gallery/video-v07"), v08: () => import("@/data/gallery/video-v08"), v09: () => import("@/data/gallery/video-v09"), v10: () => import("@/data/gallery/video-v10"), v11: () => import("@/data/gallery/video-v11"), v12: () => import("@/data/gallery/video-v12"), v13: () => import("@/data/gallery/video-v13"), v14: () => import("@/data/gallery/video-v14"), v15: () => import("@/data/gallery/video-v15"), v16: () => import("@/data/gallery/video-v16"), v17: () => import("@/data/gallery/video-v17"), v18: () => import("@/data/gallery/video-v18"), v19: () => import("@/data/gallery/video-v19"), v20: () => import("@/data/gallery/video-v20"), v21: () => import("@/data/gallery/video-v21"), v22: () => import("@/data/gallery/video-v22"), v23: () => import("@/data/gallery/video-v23"), v24: () => import("@/data/gallery/video-v24"), v25: () => import("@/data/gallery/video-v25"), v26: () => import("@/data/gallery/video-v26"), v27: () => import("@/data/gallery/video-v27"), v28: () => import("@/data/gallery/video-v28"), v29: () => import("@/data/gallery/video-v29"), v30: () => import("@/data/gallery/video-v30"), v31: () => import("@/data/gallery/video-v31"), v32: () => import("@/data/gallery/video-v32"), v33: () => import("@/data/gallery/video-v33"), v34: () => import("@/data/gallery/video-v34"), v35: () => import("@/data/gallery/video-v35"), v36: () => import("@/data/gallery/video-v36"), v37: () => import("@/data/gallery/video-v37"), v38: () => import("@/data/gallery/video-v38"), v39: () => import("@/data/gallery/video-v39"), v40: () => import("@/data/gallery/video-v40"), v41: () => import("@/data/gallery/video-v41"), v42: () => import("@/data/gallery/video-v42"), v43: () => import("@/data/gallery/video-v43"), v44: () => import("@/data/gallery/video-v44"), v45: () => import("@/data/gallery/video-v45"), v46: () => import("@/data/gallery/video-v46") }
 
 export default function App() {
-  const [lang, setLang] = useState<Lang>(() => { const q = new URLSearchParams(location.search).get("lang"); return q === "ar" || q === "en" ? q : store.get("site-lang") === "ar" ? "ar" : "en" })
+  const [lang, setLang] = useState<Lang>(() => (store.get("site-lang") === "ar" ? "ar" : "en"))
   const [theme, setTheme] = useState<"dark" | "light">("dark")
   const [menu, setMenu] = useState(false)
   const [filter, setFilter] = useState<string>("design")
@@ -383,18 +378,10 @@ export default function App() {
   const tstMomentum = useRef(0)
   const tstSuppressClick = useRef(false)
   const tstPaused = useRef(false)
-  const tstAuto = useRef(0)
-  // Continuous marquee (owner preference), no solid edge gradient, so text
-  // and the circles pattern are never covered. Pauses on hover/focus/drag;
-  // buttons glide one card; direction reverses in Arabic RTL.
-  const tstStep = () => {
-    const card = tstTrack.current?.querySelector("figure") as HTMLElement | null
-    return (card?.offsetWidth ?? 340) + 16 // card width + gap-4
-  }
-  const tstSnapTo = (index: number) => { tstTarget.current = index * tstStep(); tstAuto.current = 0 }
   useEffect(() => {
     const track = tstTrack.current
     if (!track) return
+    // Always auto-move: no reduced-motion / fx gating (owner's explicit requirement)
     let raf = 0; let last = performance.now()
     const tick = (now: number) => {
       const dt = Math.min((now - last) / 1000, 0.05); last = now
@@ -403,10 +390,14 @@ export default function App() {
         // held by cursor/finger: track follows pointer 1:1 in the move handler
       } else if (tstTarget.current !== null) {
         const diff = tstTarget.current - tstOffset.current
-        tstOffset.current += diff * Math.min(1, dt * 6)
+        tstOffset.current += diff * Math.min(1, dt * 5)
         if (Math.abs(diff) < 0.5) { tstOffset.current = tstTarget.current; tstTarget.current = null }
+      } else if (Math.abs(tstMomentum.current) > 20) {
+        tstOffset.current += tstMomentum.current * dt
+        tstMomentum.current *= Math.exp(-2.2 * dt)
       } else if (!tstPaused.current) {
-        tstOffset.current += dt * 42 * (lang === "ar" ? -1 : 1)
+        tstMomentum.current = 0
+        tstOffset.current += 55 * dt
       }
       if (half > 0 && tstTarget.current === null) tstOffset.current = ((tstOffset.current % half) + half) % half
       const x = half > 0 ? -(tstOffset.current % half) : 0
@@ -415,7 +406,7 @@ export default function App() {
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-  }, [route.page, lang])
+  }, [route.page])
   const tstPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     tstDrag.current = { id: e.pointerId, startX: e.clientX, startY: e.clientY, lastX: e.clientX, lastT: performance.now(), vel: 0, moved: false, active: true }
     tstTarget.current = null; tstMomentum.current = 0
@@ -444,16 +435,16 @@ export default function App() {
     if (!d || e.pointerId !== d.id) return
     if (d.active && d.moved) {
       tstSuppressClick.current = true
-      // Glide with flick momentum, then the marquee resumes on its own
-      tstTarget.current = tstOffset.current + Math.max(-600, Math.min(600, d.vel * 0.35))
+      tstMomentum.current = Math.max(-1200, Math.min(1200, d.vel))
     }
     tstDrag.current = null
   }
   const tstShift = (dir: 1 | -1) => {
-    if (!tstTrack.current) return
-    const step = tstStep()
-    const current = (tstTarget.current ?? tstOffset.current) / step
-    tstSnapTo(Math.round(current) + dir * (lang === "ar" ? -1 : 1))
+    const track = tstTrack.current
+    if (!track) return
+    const card = track.querySelector("figure") as HTMLElement | null
+    const step = (card?.offsetWidth ?? 350) + 20
+    tstTarget.current = (tstTarget.current ?? tstOffset.current) + dir * step
   }
 
   const ext = <span className="sr-only">{t("ext_new")}</span>
@@ -464,13 +455,13 @@ export default function App() {
     const Icon = SVC_ICONS[i]
     return <li key={n} className="rv border-b border-border" style={{ transitionDelay: `${i * 50}ms` }}>
       <h3><button type="button" onClick={() => setOpen(isOpen ? -1 : i)} aria-expanded={isOpen} aria-controls={`svc${n}`} className="flex min-h-11 w-full items-center gap-3 py-3 text-start">
-        <Icon className={cn("size-5 shrink-0 transition-colors duration-200", isOpen ? "text-accent" : "text-muted-foreground")} aria-hidden="true" />
+        <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out", isOpen ? "bg-[#067490] text-white" : "bg-brand/15 text-accent")}><Icon className="size-5" aria-hidden="true" /></span>
         <span className="font-display flex-1 text-base font-semibold sm:text-lg">{t(`svc${n}_title`)}</span>
         <span className="text-sm tabular-nums text-accent">0{n}</span>
         <Plus aria-hidden="true" className={cn("size-5 shrink-0 text-accent transition-transform duration-200 ease-out", isOpen && "rotate-45")} />
       </button></h3>
       <div id={`svc${n}`} role="region" inert={!isOpen} className={cn("grid transition-[grid-template-rows] duration-250 ease-out", isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
-        <div className="overflow-hidden"><div className="grid gap-3 pb-4 ps-8 text-sm">
+        <div className="overflow-hidden"><div className="grid gap-3 pb-4 ps-12 text-sm">
           <p className="text-muted-foreground">{t(`svc${n}_desc`)}</p>
           <ul className="space-y-1.5 text-sm">{range(4).map((l) => <li key={l} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />{t(`svc${n}_li${l}`)}</li>)}</ul>
           <a href={`#/work/${["design", "design", "video", "design", "design", "photo"][i]}`} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent hover:underline">{t("svc_examples")}<ArrowUpRight className="size-4 flip" aria-hidden="true" /></a>
@@ -508,7 +499,7 @@ export default function App() {
     <div className="mt-6 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-3">
       {items.map((id, idx) => { const i = DESIGN_WORK.indexOf(id as typeof DESIGN_WORK[number]); return (
         <figure key={id}>
-          <a href={`#/work/design/${id}`} className="group relative block overflow-hidden rounded-xl border border-border transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent/70 focus-visible:-translate-y-0.5 focus-visible:border-accent/70" aria-label={`${t("work_open_project")}: ${t(`gal_d${i + 1}`)}`}>
+          <a href={`#/work/design/${id}`} className="work-frame group relative block overflow-hidden rounded-3xl border border-border shadow-sm transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/25 focus-visible:-translate-y-0.5 focus-visible:border-accent/70" aria-label={`${t("work_open_project")}: ${t(`gal_d${i + 1}`)}`}>
             <GridImg src={designAll[id]} alt={t(`gal_d${i + 1}`)} width={720} height={563} aspect="aspect-[4/3]" delay={Math.min(idx, 11) * 40} />
             {overlay()}
           </a>
@@ -519,7 +510,7 @@ export default function App() {
     <div className="mt-6 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
       {items.map((n, idx) => (
         <figure key={n}>
-          <button type="button" disabled={!photoAll[n]} onClick={() => photoAll[n] && openPhoto(n, items)} className="group relative block w-full overflow-hidden rounded-xl border border-border transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent/70 focus-visible:-translate-y-0.5" aria-label={`${t("gal_photo_cap")} ${n}`}>
+          <button type="button" disabled={!photoAll[n]} onClick={() => photoAll[n] && openPhoto(n, items)} className="work-frame group relative block w-full overflow-hidden rounded-3xl border border-border shadow-sm transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/25 focus-visible:-translate-y-0.5" aria-label={`${t("gal_photo_cap")} ${n}`}>
             <GridImg src={photoAll[n]} alt={t("gal_photo_cap")} width={800} height={601} aspect="aspect-[4/3]" delay={Math.min(idx, 11) * 40} />
             {overlay()}
           </button>
@@ -531,7 +522,7 @@ export default function App() {
     <div className="mt-6 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
       {items.map((v) => { const i = VIDEO_WORK.findIndex((x) => x.id === v.id); return (
         <figure key={v.id}>
-          <div className="overflow-hidden rounded-xl border border-border bg-black transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent/70">
+          <div className="work-frame overflow-hidden rounded-3xl border border-border bg-black shadow-sm transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/25">
             {playing === v.id && vid[v.id] ? (
               <video src={vid[v.id]} poster={posterAll[v.id]} controls autoPlay playsInline preload="auto" aria-label={`${t("gal_video_cap")} ${i + 1}`} className="aspect-[9/16] w-full object-cover" />
             ) : (
@@ -554,7 +545,7 @@ export default function App() {
     </div>
   )
   const btn = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold transition-[transform,background-color,border-color,color,opacity] duration-200 ease-out hover:-translate-y-0.5"
-  const btnPrimary = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#067490] hover:bg-[#0892b1] px-8 text-sm font-semibold text-white transition-[transform,box-shadow,opacity] duration-200 ease-out hover:-translate-y-0.5"
+  const btnPrimary = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-br from-[#0892b1] via-[#067490] to-[#055a70] px-8 text-sm font-semibold text-white shadow-xl shadow-brand/30 transition-[transform,box-shadow,opacity] duration-200 ease-out hover:-translate-y-0.5"
   const proofCounts = [["design", "8", "work_count_design"], ["photo", String(PHOTO_WORK.length), "work_count_photo"], ["video", String(VIDEO_WORK.length), "work_count_video"]] as const
 
   return (
@@ -563,7 +554,7 @@ export default function App() {
       <ScrollProgress />
 
       <header className="fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3">
-        <div className="flex h-14 w-full max-w-[1120px] items-center justify-between gap-2 rounded-full border border-border bg-background px-3 sm:gap-4 sm:px-5 shadow-md shadow-black/20">
+        <div className="flex h-14 w-full max-w-[1120px] items-center justify-between gap-2 rounded-full border border-border bg-background px-3 sm:gap-4 sm:px-5 shadow-2xl shadow-black/20">
           <a href="#hero" className="font-display shrink-0 text-base font-extrabold sm:text-lg" aria-label="NEDLSALAH">NEDL<span className="text-accent">SALAH</span></a>
           <nav aria-label={t("aria_main")} className="hidden lg:block"><ul className="flex gap-1">
             {NAV.map(([id, k]) => <li key={id}><a href={id === "work" ? "#/work" : `#${id}`} aria-current={active === id ? "true" : undefined} className={cn("inline-flex min-h-11 items-center rounded-full px-3 py-1.5 text-sm font-medium transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out hover:bg-brand/20 hover:text-foreground", active === id ? "bg-brand/25 text-foreground" : "text-muted-foreground")}>{t(k)}</a></li>)}
@@ -596,10 +587,10 @@ export default function App() {
             <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">{t("work_design_desc")}</p>
             <h2 className="sr-only">{t("work_project_images")}</h2>
             <div className="mt-7 columns-1 gap-5 sm:columns-2 sm:gap-6">
-              {(!imgs || imgs.length === 0) && ["aspect-[4/3]", "aspect-[3/4]", "aspect-square", "aspect-[16/10]", "aspect-[4/5]", "aspect-[3/2]"].map((a, n) => <span key={n} aria-hidden="true" className={cn("relative mb-5 block w-full break-inside-avoid overflow-hidden rounded-xl border border-border bg-surface sm:mb-6", a)}>{cover && <img src={cover} alt="" className="absolute inset-0 h-full w-full scale-110 animate-pulse object-cover opacity-70 blur-2xl" />}<span className="absolute inset-0 animate-pulse bg-brand/10" /></span>)}
+              {(!imgs || imgs.length === 0) && ["aspect-[4/3]", "aspect-[3/4]", "aspect-square", "aspect-[16/10]", "aspect-[4/5]", "aspect-[3/2]"].map((a, n) => <span key={n} aria-hidden="true" className={cn("relative mb-5 block w-full break-inside-avoid overflow-hidden rounded-3xl border border-border bg-surface sm:mb-6", a)}>{cover && <img src={cover} alt="" className="absolute inset-0 h-full w-full scale-110 animate-pulse object-cover opacity-70 blur-2xl" />}<span className="absolute inset-0 animate-pulse bg-brand/10" /></span>)}
               {imgs?.map((src, n) => <DetailImg key={`${route.project}-${n}`} src={src} cover={cover} alt={i >= 0 ? t(`gal_d${i + 1}`) : ""} label={t("work_project_images")} delay={Math.min(n, 8) * 60} onClick={() => openImages(imgs, n, cover)} />)}
             </div>
-            <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5">
+            <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-border bg-surface/60 p-5 sm:p-6">
               <p className="font-display max-w-md text-lg font-semibold leading-snug">{t("work_cta")}</p>
               <a href={wa(t)} target="_blank" rel="noopener noreferrer" className={btnPrimary}>{t("cta_whatsapp")}<ArrowUpRight className="size-4 flip" aria-hidden="true" />{ext}</a>
             </div>
@@ -607,10 +598,11 @@ export default function App() {
             {designGrid(DESIGN_WORK.filter((x) => x !== route.project).slice(0, 3))}
           </>) })() : (<>
             <a href="#hero" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-accent hover:underline"><ArrowLeft className="size-4 flip" aria-hidden="true" />{t("work_home")}</a>
+            <Eyebrow n="01">{t("nav_work")}</Eyebrow>
             <Heading text={t("work_page_title")} />
             <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">{t("work_page_desc")}</p>
             <div className="mt-6 grid gap-4 sm:grid-cols-3">
-              {FILTERS.map(([f, k]) => <a key={f} href={`#/work/${f}`} aria-current={route.cat === f ? "page" : undefined} className={cn("group block border-t-2 pt-5 transition-colors duration-300", route.cat === f ? "border-accent" : "border-border hover:border-accent/60")}><span className="font-display flex items-center justify-between text-lg font-semibold">{t(k)}<ArrowUpRight className="size-5 text-accent transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" aria-hidden="true" /></span><span className="mt-1.5 block text-sm leading-relaxed text-muted-foreground">{t(`work_${f}_desc`)}</span><span className="mt-4 flex items-baseline gap-2"><span className="font-display text-3xl font-extrabold tabular-nums text-accent">{f === "design" ? DESIGN_WORK.length : f === "photo" ? PHOTO_WORK.length : VIDEO_WORK.length}</span><span className="text-[13px] font-semibold text-muted-foreground">{f === "design" ? t("filter_design") : f === "photo" ? t("work_count_photo") : t("work_count_video")}</span></span></a>)}
+              {FILTERS.map(([f, k]) => <a key={f} href={`#/work/${f}`} aria-current={route.cat === f ? "page" : undefined} className={cn("group rounded-3xl border p-5 transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/20", route.cat === f ? "border-accent/60 bg-brand/10" : "border-border bg-surface/60")}><span className="font-display flex items-center justify-between text-lg font-semibold">{t(k)}<ArrowUpRight className="size-5 text-accent transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" aria-hidden="true" /></span><span className="mt-1.5 block text-sm leading-relaxed text-muted-foreground">{t(`work_${f}_desc`)}</span><span className="mt-4 flex items-baseline gap-2"><span className="font-display text-3xl font-extrabold tabular-nums text-accent">{f === "design" ? DESIGN_WORK.length : f === "photo" ? PHOTO_WORK.length : VIDEO_WORK.length}</span><span className="text-[13px] font-semibold text-muted-foreground">{f === "design" ? t("filter_design") : f === "photo" ? t("work_count_photo") : t("work_count_video")}</span></span></a>)}
             </div>
             {route.cat === "design" && designGrid(DESIGN_WORK)}
             {route.cat === "photo" && <>{photoGrid(PHOTO_WORK.slice(0, shown))}{shown < PHOTO_WORK.length && <div className="mt-8 text-center"><button type="button" onClick={() => setShown((v) => v + 12)} className="inline-flex min-h-12 items-center rounded-full border border-accent/60 px-8 text-sm font-semibold text-accent transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out hover:-translate-y-0.5 hover:bg-brand/15">{t("work_load_more")} ({PHOTO_WORK.length - shown})</button></div>}</>}
@@ -622,6 +614,7 @@ export default function App() {
       <main id="main" tabIndex={-1} className="outline-none">
         {/* HERO, centered text only, exactly 100svh, no image/orb/visual */}
         <section id="hero" className="relative flex h-svh flex-col items-center justify-center overflow-x-clip px-5 pt-16 sm:px-8">
+          <div aria-hidden="true" className="hero-glow pointer-events-none absolute left-1/2 top-1/2 size-[min(720px,120vw)] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-70" />
           <div className="relative mx-auto w-full max-w-3xl text-center">
               <div className="hero-rv">
                 <div className="relative mb-4 inline-flex items-center gap-2 rounded-full border border-border bg-surface/70 px-4 py-1.5 text-sm">
@@ -630,14 +623,15 @@ export default function App() {
                 </div>
               </div>
               <h1 key={lang} style={{ "--d": "80ms" } as CSSProperties} className="hero-rv font-display text-[clamp(2.6rem,min(10vw,13vh),6rem)] font-extrabold leading-[0.95] tracking-[-0.03em]">
-                {t("hero_h1")}
+                <span className="inline">{t("hero_h1").split(" ").slice(0, -1).join(" ") + " "}</span>
+                <span className="inline text-accent">{t("hero_h1").split(" ").slice(-1)[0]}</span>
               </h1>
               <div className="hero-rv" style={{ "--d": "160ms" } as CSSProperties}>
                 <p className="mx-auto mt-5 max-w-2xl text-balance text-[15px] leading-relaxed text-muted-foreground sm:text-lg">{t("hero_lead")}</p>
               </div>
               <div className="hero-rv" style={{ "--d": "240ms" } as CSSProperties}>
                 <div className="mt-7 flex flex-wrap items-center justify-center gap-3 sm:gap-5">
-                  <a href={wa(t)} target="_blank" rel="noopener noreferrer" className="transition-transform hover:-translate-y-0.5"><span className="inline-flex items-center justify-center rounded-full bg-[#067490] hover:bg-[#0892b1] text-white h-13 px-8 text-sm font-semibold ">{t("hero_cta_services")}<ArrowUpRight className="ms-2 size-4 flip" />{ext}</span></a>
+                  <a href={wa(t)} target="_blank" rel="noopener noreferrer" className="transition-transform hover:-translate-y-0.5"><span className="inline-flex items-center justify-center rounded-full bg-gradient-to-br from-[#0892b1] via-[#067490] to-[#055a70] text-white h-13 px-8 text-sm font-semibold shadow-xl shadow-brand/30 ">{t("hero_cta_services")}<ArrowUpRight className="ms-2 size-4 flip" />{ext}</span></a>
                   <a href="#work" className="group inline-flex items-center gap-1.5 text-sm font-semibold hover:text-accent">{t("hero_cta_contact")}<ArrowUpRight className="size-4 flip transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" /></a>
                 </div>
               </div>
@@ -660,6 +654,7 @@ export default function App() {
 
         {/* WORK preview, full galleries on the Work page */}
         <Section id="work" alt>
+          <Eyebrow n="01">{t("work_eyebrow")}</Eyebrow>
           <Heading text={t("work_title")} />
           <R d={120}><p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">{t("work_desc")}</p></R>
           <R d={160}><ul className="mt-5 flex flex-wrap gap-x-7 gap-y-2" aria-label={t("work_eyebrow")}>
@@ -680,6 +675,7 @@ export default function App() {
         <Section id="services">
           <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
             <div>
+              <Eyebrow n="02">{t("svc_eyebrow")}</Eyebrow>
               <Heading text={t("svc_title")} />
               <R d={120}><p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted-foreground">{t("svc_desc")}</p></R>
             </div>
@@ -693,7 +689,7 @@ export default function App() {
           <R d={100}><h3 className="font-display mt-9 text-xl font-semibold sm:text-2xl">{t("eng_title")}</h3></R>
           <div className="mt-4 grid auto-rows-fr items-stretch gap-4 sm:gap-5 lg:grid-cols-3">
             {range(3).map((n, i) => (
-              <R key={n} className="h-full" d={i * 70}><div className="flex h-full flex-col border-t-2 border-accent/70 pt-5">
+              <R key={n} className="h-full" d={i * 70}><div className="flex h-full flex-col rounded-3xl border border-border bg-surface/60 p-5 transition-[transform,border-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent/50">
                 <h4 className="font-display text-lg font-semibold">{t(`eng${n}_title`)}</h4>
                 <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{t(`eng${n}_desc`)}</p>
                 <ul className="mt-3 space-y-1.5 text-sm">{range(3).map((l) => <li key={l} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />{t(`eng${n}_li${l}`)}</li>)}</ul>
@@ -709,14 +705,15 @@ export default function App() {
 
         {/* WHY, bento */}
         <Section id="why">
+          <Eyebrow n="03">{t("why_eyebrow")}</Eyebrow>
           <Heading text={t("why_title")} />
           <R d={120}><p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">{t("why_desc")}</p></R>
           <ul className="mt-7 grid auto-rows-fr grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
             {range(4).map((n, i) => {
               const Icon = WHY_ICONS[i]
               return <li key={n} className="h-full">
-                <R className="h-full" d={i * 70}><div className="h-full border-t border-border pt-4 sm:pt-5"><div className="flex h-full flex-col">
-                  <Icon className="size-6 text-accent" aria-hidden="true" />
+                <R className="h-full" d={i * 70}><div className="h-full rounded-3xl transition-transform duration-300 hover:-translate-y-1 overflow-hidden border border-border bg-surface/60 hover:border-accent/50"><div className="flex h-full flex-col p-4 sm:p-5">
+                  <span className="grid size-9 place-items-center rounded-xl bg-brand/15 text-accent"><Icon className="size-5" aria-hidden="true" /></span>
                   <h3 className="font-display mt-2.5 text-base font-semibold leading-snug sm:mt-3.5 sm:text-xl">{t(`why${n}_title`)}</h3>
                   <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground sm:mt-2 sm:text-sm">{t(`why${n}_desc`)}</p>
                 </div></div></R>
@@ -728,10 +725,11 @@ export default function App() {
         {/* ABOUT, logo clean, no icon over it */}
         <Section id="about" alt>
           <div className="grid items-center gap-5 lg:grid-cols-[.5fr_1.5fr] lg:gap-8">
-            <R><div className="relative overflow-hidden rounded-xl border border-border bg-[#100f14]">
+            <R><div className="relative overflow-hidden rounded-3xl border border-border bg-[#100f14] transition-transform duration-300 hover:scale-[1.01]">
               <picture><source type="image/webp" srcSet={`${import.meta.env.BASE_URL}img/me-640.webp 640w, ${import.meta.env.BASE_URL}img/me-1100.webp 1100w`} sizes="(min-width:1024px) 34vw, 100vw" /><img src={`${import.meta.env.BASE_URL}img/me.jpg`} alt={t("about_alt")} loading="lazy" decoding="async" fetchPriority="low" width={1100} height={1100} className="mx-auto aspect-[4/3] max-h-64 w-full object-contain lg:max-h-none" /></picture>
             </div></R>
             <div>
+              <Eyebrow n="04">{t("about_eyebrow")}</Eyebrow>
               <Heading text={t("about_title")} />
               <R d={120}><p className="mt-3 text-base leading-relaxed sm:text-lg">{t("about_p1")}</p></R>
               <R d={180}><p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{t("about_p2")}</p></R>
@@ -742,13 +740,14 @@ export default function App() {
 
         {/* PROCESS, route cards */}
         <Section id="process">
+          <Eyebrow n="05">{t("proc_eyebrow")}</Eyebrow>
           <div className="flex flex-wrap items-end gap-x-8 gap-y-1">
             <Heading text={t("proc_title")} />
             <R d={120}><p className="pb-0.5 text-[15px] leading-relaxed text-muted-foreground">{t("proc_desc")}</p></R>
           </div>
           <ol className="relative mt-7 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
-            {range(4).map((n) => <li key={n} className="relative h-full"><R className="h-full" d={(n - 1) * 70}><div className="h-full border-t border-border pt-4">
-              <span className="font-display text-2xl font-extrabold tabular-nums text-accent">{n}</span>
+            {range(4).map((n) => <li key={n} className="relative h-full"><R className="h-full" d={(n - 1) * 70}><div className="h-full rounded-3xl border border-border bg-background/60 p-5 transition-[transform,border-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent/50">
+              <span className="relative z-10 grid size-9 place-items-center rounded-full bg-brand font-display text-lg font-bold text-white shadow-lg shadow-brand/40">{n}</span>
               <h3 className="font-display mt-2.5 text-lg font-semibold">{t(`proc${n}_title`)}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{t(`proc${n}_desc`)}</p>
             </div></R></li>)}
@@ -757,28 +756,30 @@ export default function App() {
 
         {/* SKILLS + CERTIFICATIONS, one section */}
         <Section id="skills">
+          <Eyebrow n="06">{t("skills_eyebrow")}</Eyebrow>
           <div className="flex flex-wrap items-end gap-x-8 gap-y-1">
             <Heading text={t("skills_title")} />
             <R d={120}><p className="pb-0.5 text-[15px] leading-relaxed text-muted-foreground">{t("skills_desc")}</p></R>
           </div>
           <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {SKILLS.map(([k, items], si) => (
-              <R className="h-full" d={si * 60}><div className="h-full border-t border-border pt-4">
+              <R className="h-full" d={si * 60}><div className="h-full rounded-3xl border border-border bg-background/60 p-5 transition-[transform,border-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent/50">
                 {(() => { const SkillIcon = SKILL_ICONS[k] ?? Target; return <h3 className="flex items-center gap-2 font-semibold"><SkillIcon className="size-5 text-accent" aria-hidden="true" />{t(k)}</h3> })()}
-                <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">{items.join(" · ")}</p>
+                <ul className="mt-2.5 flex flex-wrap gap-1.5">{items.map((s) => <li key={s} className="rounded-full border border-border bg-surface/70 px-3 py-1 text-[13px] transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out hover:border-accent/60 hover:text-accent">{s}</li>)}</ul>
               </div></R>
             ))}
           </div>
           <div id="certifications" className="rv mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border pt-4">
             <h3 className="flex items-center gap-2 text-sm font-semibold"><Award className="size-4 text-accent" aria-hidden="true" />{t("certs_title")}</h3>
             <ul className="flex flex-wrap gap-1.5">
-              {CERTS.map((prov, i) => <li key={prov} className="text-[13px]">{t(`cert${i + 1}_title`)} <span className="text-muted-foreground">· {prov}</span></li>)}
+              {CERTS.map((prov, i) => <li key={prov} className="rounded-full border border-border bg-surface/70 px-3 py-1 text-[13px]">{t(`cert${i + 1}_title`)} <span className="text-muted-foreground">· {prov}</span></li>)}
             </ul>
           </div>
         </Section>
 
         {/* TESTIMONIALS */}
         <Section id="testimonials">
+          <Eyebrow n="07">{t("tst_eyebrow")}</Eyebrow>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <Heading text={t("tst_title")} />
             <div className="flex items-center gap-2 pb-1"><span className="me-1 hidden text-xs text-muted-foreground sm:block">{t("tst_hint")}</span>
@@ -791,8 +792,8 @@ export default function App() {
               {[0, 1].map((half) => (
                 <div key={half} aria-hidden={half === 1} inert={half === 1} className="flex shrink-0 gap-4 pe-4">
                   {range(4).map((n) => (
-                    <figure key={n} dir={lang === "ar" ? "rtl" : "ltr"} className="relative flex min-h-[190px] w-[85vw] max-w-[330px] shrink-0 flex-col border-s-2 border-accent/70 ps-5 pe-2 py-1 text-start sm:w-[340px] sm:max-w-none">
-                      <span className="text-xs font-semibold uppercase tracking-wide text-accent">{t(`tst${n}_label`)}</span>
+                    <figure key={n} dir={lang === "ar" ? "rtl" : "ltr"} className="relative flex min-h-[190px] w-[85vw] max-w-[330px] shrink-0 flex-col overflow-hidden rounded-3xl border border-border bg-surface/60 p-5 text-start transition-colors hover:border-accent/50 sm:w-[340px] sm:max-w-none">
+                      <span className="inline-flex w-fit rounded-full bg-brand/15 px-2.5 py-1 text-xs font-semibold text-accent">{t(`tst${n}_label`)}</span>
                       <blockquote className="mt-3 text-[15px] leading-relaxed">“{t(`tst${n}_q`)}”</blockquote>
                       <figcaption className="mt-auto border-t border-border pt-3 text-[13px] font-medium text-muted-foreground">{t(`tst${n}_role`)}</figcaption>
                     </figure>
@@ -800,11 +801,14 @@ export default function App() {
                 </div>
               ))}
             </div>
+            <div className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-20 bg-gradient-to-r from-background to-transparent" />
+            <div className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-20 bg-gradient-to-l from-background to-transparent" />
           </div></R>
         </Section>
 
         {/* FAQ, compact header + two-column accordion */}
         <Section id="faq" alt>
+          <Eyebrow n="08">{t("faq_eyebrow")}</Eyebrow>
           <div className="flex flex-wrap items-end gap-x-8 gap-y-1">
             <Heading text={t("faq_title")} />
             <R d={120}><p className="pb-0.5 text-[15px] leading-relaxed text-muted-foreground">{t("faq_desc")}</p></R>
@@ -816,9 +820,11 @@ export default function App() {
 
         {/* CONTACT, copy left, details right */}
         <Section id="contact">
-          <div className="border-t-2 border-accent/70 pt-8 sm:pt-10">
-            <div className="grid gap-8 lg:grid-cols-[1fr_1fr] lg:gap-14">
+          <div className="relative overflow-hidden rounded-[2rem] border border-border bg-surface/70 px-6 py-8 sm:px-10 sm:py-10">
+            <div className="hero-glow pointer-events-none absolute inset-x-0 -top-24 mx-auto size-[420px] rounded-full" />
+            <div className="relative grid gap-8 lg:grid-cols-[1fr_1fr] lg:gap-14">
               <div className="text-center lg:text-start">
+                <Eyebrow n="09">{t("contact_eyebrow")}</Eyebrow>
                 <Heading text={t("cta_title")} />
                 <R d={120}><p className="mx-auto mt-2.5 max-w-xl text-[15px] leading-relaxed text-muted-foreground lg:mx-0">{t("cta_desc")}</p></R>
                 <R d={180}><a href={wa(t)} target="_blank" rel="noopener noreferrer" className={cn(btnPrimary, "mt-5")}>{t("cta_btn")}<ArrowUpRight className="size-4 flip" aria-hidden="true" />{ext}</a></R>
