@@ -74,7 +74,10 @@
     var dict = i18n[lang] || i18n.en;
     $$('[data-i18n],[data-i18n-html]').forEach(function (el) {
       var k = el.dataset.i18n || el.dataset.i18nHtml;
-      if (dict[k] !== undefined) el.innerHTML = dict[k];
+      if (dict[k] === undefined) return;
+      /* Only explicitly-marked elements get HTML (static dictionary values);
+         everything else is text, so a stray value can never inject markup. */
+      if (el.dataset.i18nHtml) el.innerHTML = dict[k]; else el.textContent = dict[k];
     });
     $$('[data-i18n-aria]').forEach(function (el) { if (dict[el.dataset.i18nAria] !== undefined) el.setAttribute('aria-label', dict[el.dataset.i18nAria]); });
     $$('[data-i18n-alt]').forEach(function (el) { if (dict[el.dataset.i18nAlt] !== undefined) el.setAttribute('alt', dict[el.dataset.i18nAlt]); });

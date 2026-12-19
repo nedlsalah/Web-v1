@@ -130,10 +130,18 @@ function ContactForm({ t }: { t: (k: string) => string }) {
         signal: AbortSignal.timeout(15000),
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
+          /* Whitelisted fields only: never spread raw form data, so injected
+             field names cannot override access_key/subject or add payload. */
           access_key: WEB3FORMS_KEY,
           subject: `New website enquiry: ${String(data.service || "General").replace(/[\r\n]/g, " ").slice(0, 80)}`,
           from_name: "NEDLSALAH Website",
-          ...data,
+          name: String(data.name || "").slice(0, 100),
+          email: String(data.email || "").slice(0, 254),
+          phone: String(data.phone || "").slice(0, 32),
+          service: String(data.service || "").slice(0, 80),
+          budget: String(data.budget || "").slice(0, 80),
+          call_time: String(data.call_time || "").slice(0, 40),
+          message: String(data.message || "").slice(0, 2000),
           botcheck: Boolean(data.botcheck),
         }),
       })
