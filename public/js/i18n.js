@@ -422,7 +422,7 @@
     f_alt: 'Or email directly:',
 
     /* ── Footer ── */
-    foot_note: 'No tracking cookies. No analytics. No visitor monitoring.',
+    foot_note: 'No tracking cookies. Cookieless, aggregate analytics only.',
 
     /* ── 404 ── */
     e404_eyebrow: 'Error 404',
@@ -583,7 +583,7 @@
     f_alt: 'أو راسل مباشرة:',
 
     /* ── التذييل ── */
-    foot_note: 'لا نستخدم ملفات تعريف الارتباط للتتبع أو أدوات التحليل أو تقنيات مراقبة الزوار.',
+    foot_note: 'لا ملفات تعريف ارتباط للتتبع. إحصاءات مجمعة فقط وبدون كوكيز.',
 
     /* ── 404 ── */
     e404_eyebrow: 'خطأ 404',
