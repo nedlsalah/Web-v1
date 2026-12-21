@@ -25,5 +25,28 @@ for(const f of pageFiles){
 const robots=fs.readFileSync('public/robots.txt','utf8')
 if(!robots.includes('Sitemap: https://nedlsalah.github.io/Web-v1/sitemap.xml')) fail.push('robots sitemap missing')
 console.log(`QA pages: ${pageFiles.length} static, FAQ schema 8 each, internal links checked`)
+// Bing / llms / robots / social preview checks (appended; runs after pass log above is fine, failures still exit 1 below)
+
+const llms=fs.readFileSync('public/llms.txt','utf8')
+for(const u of urls){ if(u && !llms.includes('https://nedlsalah.github.io/Web-v1/'+u)) fail.push(`llms.txt missing ${u}`) }
+if(llms.includes('—')) fail.push('llms.txt em dash')
+for(const bot of ['Bingbot','GPTBot','ClaudeBot','PerplexityBot','Google-Extended']) if(!robots.includes(bot)) fail.push(`robots missing ${bot}`)
+const workflow=fs.readFileSync('.github/workflows/deploy.yml','utf8')
+if(!workflow.includes('generate-og-images.py')) fail.push('deploy workflow does not generate og images')
+for(const img of ['public/img/og-cover.png','public/img/og-cover-ar.png']){
+  if(!fs.existsSync(img)) console.log(`note: ${img} generated in CI deploy`)
+  else { const b=fs.readFileSync(img); const w=b.readUInt32BE(16), h=b.readUInt32BE(20); if(w!==1200||h!==630) fail.push(`${img} ${w}x${h}`) }
+}
+for(const f of pageFiles){
+  const html=fs.readFileSync(f,'utf8')
+  const ar=f.startsWith('public/ar/')
+  for(const need of ['og:image"','og:image:width" content="1200"','twitter:card" content="summary_large_image"','twitter:image:alt"']) if(!html.includes(need)) fail.push(`${f} social missing ${need}`)
+  if(ar && !html.includes('og-cover-ar.png')) fail.push(`${f} AR og image not Arabic`)
+  if(!ar && html.includes('og-cover-ar.png')) fail.push(`${f} EN page uses Arabic og image`)
+}
+const keyFiles=fs.readdirSync('public').filter(f=>/^[a-f0-9]{32}\.txt$/.test(f))
+if(keyFiles.length!==1) fail.push(`indexnow key files ${keyFiles.length}`)
+else if(fs.readFileSync('public/'+keyFiles[0],'utf8').trim()!==keyFiles[0].replace('.txt','')) fail.push('indexnow key content mismatch')
+console.log(`QA discovery: llms ${urls.length} urls, robots AI bots, og 1200x630 EN+AR, indexnow key ok`)
 if(fail.length){console.error(fail.join('\n'));process.exit(1)}
 console.log('QA passed')

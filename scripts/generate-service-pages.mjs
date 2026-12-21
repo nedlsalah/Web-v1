@@ -72,11 +72,16 @@ function page({ lang, title, desc, canonical, alternates, body, schema }) {
 <meta property="og:locale" content="${lang === "ar" ? "ar_AE" : "en_US"}" />
 <meta property="og:locale:alternate" content="${lang === "ar" ? "en_US" : "ar_AE"}" />
 <meta property="og:url" content="${canonical}" />
-<meta property="og:image" content="${SITE}/img/og-cover.png" />
+<meta property="og:image" content="${SITE}/img/${lang === "ar" ? "og-cover-ar.png" : "og-cover.png"}" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="${esc(title)}" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="${esc(title)}" />
 <meta name="twitter:description" content="${esc(desc)}" />
-<meta name="twitter:image" content="${SITE}/img/og-cover.png" />
+<meta name="twitter:image" content="${SITE}/img/${lang === "ar" ? "og-cover-ar.png" : "og-cover.png"}" />
+<meta name="twitter:image:alt" content="${esc(title)}" />
 <link rel="canonical" href="${canonical}" />
 ${alternates.map(([l, href]) => `<link rel="alternate" hreflang="${l}" href="${href}" />`).join("\n")}
 ${schema ? `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g,"\\u003c")}</script>` : ""}
