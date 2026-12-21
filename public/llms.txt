@@ -1,0 +1,45 @@
+# NEDLSALAH
+
+> Marketing that helps your business grow. Marketing, design, websites, video and content for businesses that want one person to plan, make and deliver the work remotely, from first idea to launch. Arabic and English, remote across the UAE and worldwide.
+
+## Main pages
+
+- [Home (English)](https://nedlsalah.github.io/Web-v1/): Marketing, design, websites, video and content for businesses that want one person to plan, make and deliver the work remotely, from first idea to launch.
+- [الرئيسية (العربية)](https://nedlsalah.github.io/Web-v1/ar/): تسويق وتصميم ومواقع وفيديو ومحتوى للأعمال التي تريد شخصاً واحداً يخطط وينفذ ويسلّم العمل عن بُعد، من الفكرة الأولى حتى الإطلاق.
+
+## Services (English)
+
+- [Social Media Strategy & Management](https://nedlsalah.github.io/Web-v1/services/social-media-strategy-management/): A clear plan for what to post, why, and when, published consistently, in your voice.
+- [Post & Graphic Design](https://nedlsalah.github.io/Web-v1/services/post-graphic-design/): Posts, carousels, and brand visuals built around your offer, details checked before delivery.
+- [Motion Graphic Videos](https://nedlsalah.github.io/Web-v1/services/motion-graphic-videos/): Short animated videos that explain your service, made remotely from your text, photos, and brand assets.
+- [Paid Advertising](https://nedlsalah.github.io/Web-v1/services/paid-advertising/): Meta and Google campaigns set up carefully, watched closely, adjusted on real numbers.
+- [Websites & Landing Pages](https://nedlsalah.github.io/Web-v1/services/websites-landing-pages/): Fast, clean WordPress sites that explain what you do and make contact easy, phone and desktop.
+- [Photography & Video (Add-on)](https://nedlsalah.github.io/Web-v1/services/photography-video/): Photo and video shooting when a project needs it. Most remote work starts fine with your existing clips.
+
+## الخدمات (العربية)
+
+- [استراتيجية وإدارة السوشيال ميديا](https://nedlsalah.github.io/Web-v1/ar/services/social-media-strategy-management/): خطة واضحة لما يُنشر ولماذا ومتى، نشر منتظم بصوت يشبه عملك.
+- [تصميم المنشورات والجرافيك](https://nedlsalah.github.io/Web-v1/ar/services/post-graphic-design/): منشورات وكاروسيل وهوية بصرية حول عرضك، مع مراجعة التفاصيل قبل التسليم.
+- [فيديوهات موشن جرافيك](https://nedlsalah.github.io/Web-v1/ar/services/motion-graphic-videos/): فيديوهات متحركة قصيرة تشرح خدمتك، تُصنع عن بُعد من نصوصك وصورك وهويتك.
+- [الإعلانات المدفوعة](https://nedlsalah.github.io/Web-v1/ar/services/paid-advertising/): حملات ميتا وجوجل تُضبط بعناية وتُتابع وتُعدَّل بناءً على الأرقام الحقيقية.
+- [المواقع وصفحات الهبوط](https://nedlsalah.github.io/Web-v1/ar/services/websites-landing-pages/): مواقع ووردبريس سريعة ونظيفة تشرح عملك وتُسهّل التواصل، هاتفاً وحاسوباً.
+- [التصوير والفيديو (إضافة)](https://nedlsalah.github.io/Web-v1/ar/services/photography-video/): تصوير فوتوغرافي وفيديو عند حاجة المشروع. أغلب العمل عن بُعد يبدأ بمقاطعك الحالية.
+
+## Work
+
+- [Selected work](https://nedlsalah.github.io/Web-v1/#/work): 8 design projects, 35 photos, 46 videos.
+- [Design work](https://nedlsalah.github.io/Web-v1/#/work/design)
+- [Photography](https://nedlsalah.github.io/Web-v1/#/work/photo)
+- [Video work](https://nedlsalah.github.io/Web-v1/#/work/video)
+
+## Contact
+
+- [WhatsApp](https://wa.me/971588546363)
+- [Contact form](https://nedlsalah.github.io/Web-v1/#contact)
+
+## Notes
+
+- One person, no hand-offs: marketing, design, websites, video, and content planned and made by one person.
+- Sectors: restaurants, retail, events, coaching, energy, and services.
+- Languages: Arabic and English, in the work and in communication.
+- Sitemap: https://nedlsalah.github.io/Web-v1/sitemap.xml
