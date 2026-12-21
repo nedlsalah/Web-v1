@@ -351,7 +351,17 @@
     "eng_cta": "Start here",
     "tst_hint": "Drag or swipe",
     "gallery_loading": "Loading work…",
-    "lightbox_image": "Work image"
+    "lightbox_image": "Work image",
+    "gal_d1_sub": "Logo & identity · colors, typography, applications",
+    "gal_d2_sub": "Social media design · burger menu posts",
+    "gal_d3_sub": "Logo & branding · skincare packaging and applications",
+    "gal_d4_sub": "Social media collection · service posts and carousels",
+    "gal_d5_sub": "Flyer & print design · flyers, menus and stands",
+    "gal_d6_sub": "Logo & branding · restaurant identity and applications",
+    "gal_d7_sub": "Personal branding · monogram and identity",
+    "gal_d8_sub": "Social media design · food photography posts",
+    "gal_photo_sub": "Photography · food and business",
+    "gal_video_sub": "Video · short-form clip"
   },
   "ar": {
     "doc_title": "NEDLSALAH | تسويق يساعد عملك على النمو",
@@ -705,6 +715,16 @@
     "eng_cta": "ابدأ من هنا",
     "tst_hint": "اسحب أو مرر",
     "gallery_loading": "جار تحميل الأعمال…",
-    "lightbox_image": "صورة من العمل"
+    "lightbox_image": "صورة من العمل",
+    "gal_d1_sub": "شعار وهوية · ألوان وخطوط وتطبيقات",
+    "gal_d2_sub": "تصميم سوشيال ميديا · منشورات برغر وقائمة طعام",
+    "gal_d3_sub": "شعار وهوية · تغليف وتطبيقات عناية بالبشرة",
+    "gal_d4_sub": "مجموعة سوشيال ميديا · منشورات خدمات وكاروسيل",
+    "gal_d5_sub": "تصميم فلاير ومطبوعات · فلايرات وقوائم وستاندات",
+    "gal_d6_sub": "شعار وهوية · هوية مطعم وتطبيقاتها",
+    "gal_d7_sub": "هوية شخصية · مونوغرام وهوية بصرية",
+    "gal_d8_sub": "تصميم سوشيال ميديا · منشورات تصوير طعام",
+    "gal_photo_sub": "تصوير · طعام وأعمال",
+    "gal_video_sub": "فيديو · مقطع قصير"
   }
 }
