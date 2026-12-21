@@ -487,7 +487,7 @@ export default function App() {
         <div className="overflow-hidden"><div className="grid gap-3 pb-4 ps-12 text-sm">
           <p className="text-muted-foreground">{t(`svc${n}_desc`)}</p>
           <ul className="space-y-1.5 text-sm">{range(4).map((l) => <li key={l} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />{t(`svc${n}_li${l}`)}</li>)}</ul>
-          <a href={`#/work/${["design", "design", "video", "design", "design", "photo"][i]}`} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent hover:underline">{t("svc_examples")}<ArrowUpRight className="size-4 flip" aria-hidden="true" /></a>
+          <div className="flex flex-wrap gap-x-5"><a href={`#/work/${["design", "design", "video", "design", "design", "photo"][i]}`} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent hover:underline">{t("svc_examples")}<ArrowUpRight className="size-4 flip" aria-hidden="true" /></a><a href={`/Web-v1/${lang === "ar" ? "ar/" : ""}services/${["social-media-strategy-management","post-graphic-design","motion-graphic-videos","paid-advertising","websites-landing-pages","photography-video"][i]}/`} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent hover:underline">{t("svc_learn")}<ArrowUpRight className="size-4 flip" aria-hidden="true" /></a></div>
         </div></div>
       </div>
     </li>

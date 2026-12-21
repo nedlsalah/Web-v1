@@ -50,7 +50,7 @@ footer{border-top:1px solid var(--border);padding:28px 0;color:var(--muted);font
 @media(max-width:640px){.links a:not(:last-child){display:none}main{padding:48px 0 64px}}
 `
 
-function page({ lang, title, desc, canonical, alternates, body }) {
+function page({ lang, title, desc, canonical, alternates, body, schema }) {
   const t = i18n[lang]
   const dir = lang === "ar" ? "rtl" : "ltr"
   const other = lang === "ar" ? "en" : "ar"
@@ -79,6 +79,7 @@ function page({ lang, title, desc, canonical, alternates, body }) {
 <meta name="twitter:image" content="${SITE}/img/og-cover.png" />
 <link rel="canonical" href="${canonical}" />
 ${alternates.map(([l, href]) => `<link rel="alternate" hreflang="${l}" href="${href}" />`).join("\n")}
+${schema ? `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g,"\\u003c")}</script>` : ""}
 <link rel="icon" type="image/png" sizes="32x32" href="/Web-v1/img/favicon/favicon-32x32.png" />
 <title>${esc(title)}</title>
 <style>${css}</style>
@@ -125,6 +126,7 @@ for (const lang of ["en", "ar"]) {
 <a class="btn" href="${WA}?text=${waText}" target="_blank" rel="noopener noreferrer">${esc(t.hero_cta_services)}</a>
 <a class="btn ghost" href="/Web-v1/#/work/${s.work}">${esc(t.svc_examples)}</a>
 </div>
+<section class="faq"><h2>${esc(t.svc_related)}</h2><div class="grid">${services.filter((x) => x.n !== s.n).slice(0, 3).map((x) => `<a class="card" href="/Web-v1/${lang === "ar" ? "ar/" : ""}services/${x.slug}/" style="text-decoration:none"><h3>${esc(t[`svc${x.n}_title`])}</h3><p>${esc(t[`svc${x.n}_desc`])}</p></a>`).join("")}</div></section>
 <section class="faq"><h2>${esc(strip(t.faq_title))}</h2>
 ${[1, 2, 3, 4].map((i) => `<details><summary>${esc(t[`faq${i}_q`])}</summary><p>${esc(t[`faq${i}_a`])}</p></details>`).join("")}
 </section>`
@@ -135,6 +137,11 @@ ${[1, 2, 3, 4].map((i) => `<details><summary>${esc(t[`faq${i}_q`])}</summary><p>
       canonical,
       alternates: [["en", enUrl], ["ar", arUrl], ["x-default", enUrl]],
       body,
+      schema: { "@context": "https://schema.org", "@graph": [
+        { "@type": "Service", name: title, description: desc, url: canonical, inLanguage: lang, provider: { "@type": "Person", name: "NEDLSALAH", url: `${SITE}/` }, areaServed: ["AE", "Worldwide"], serviceType: title },
+        { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "NEDLSALAH", item: lang === "ar" ? `${SITE}/ar/` : `${SITE}/` }, { "@type": "ListItem", position: 2, name: title, item: canonical }] },
+        { "@type": "FAQPage", mainEntity: [1,2,3,4].map((i) => ({ "@type": "Question", name: t[`faq${i}_q`], acceptedAnswer: { "@type": "Answer", text: t[`faq${i}_a`] } })) },
+      ] },
     }))
     urls.push({ loc: canonical, en: enUrl, ar: arUrl, priority: "0.8" })
   }

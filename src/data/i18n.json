@@ -361,7 +361,9 @@
     "gal_d7_sub": "Personal branding · monogram and identity",
     "gal_d8_sub": "Social media design · food photography posts",
     "gal_photo_sub": "Photography · food and business",
-    "gal_video_sub": "Video · short-form clip"
+    "gal_video_sub": "Video · short-form clip",
+    "svc_learn": "Service details",
+    "svc_related": "Related services"
   },
   "ar": {
     "doc_title": "NEDLSALAH | تسويق يساعد عملك على النمو",
@@ -725,6 +727,8 @@
     "gal_d7_sub": "هوية شخصية · مونوغرام وهوية بصرية",
     "gal_d8_sub": "تصميم سوشيال ميديا · منشورات تصوير طعام",
     "gal_photo_sub": "تصوير · طعام وأعمال",
-    "gal_video_sub": "فيديو · مقطع قصير"
+    "gal_video_sub": "فيديو · مقطع قصير",
+    "svc_learn": "تفاصيل الخدمة",
+    "svc_related": "خدمات ذات صلة"
   }
 }
