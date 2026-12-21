@@ -154,3 +154,11 @@ section h2{max-width:12ch}
 /* Clickable affordance: work cards, links and buttons show pointer on hover */
 a[href],button:not(:disabled),[role="button"],summary,.work-frame{cursor:pointer}
 button:disabled{cursor:not-allowed}
+
+/* Brand teal native scrollbar (right-side scroll indicator) */
+html{scrollbar-color:var(--brand) var(--background);scrollbar-width:thin}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--background)}
+::-webkit-scrollbar-thumb{background:var(--brand);border:2px solid var(--background);border-radius:999px}
+::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+::-webkit-scrollbar-corner{background:var(--background)}
