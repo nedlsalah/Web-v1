@@ -17,6 +17,7 @@ const services = [
   { n: 6, slug: "photography-video", work: "photo" },
 ]
 
+const designProjects = ["beni-mellal","food-social","bonita","social-vol1","flyers","seafood","ns-branding","social-media"].map((slug,i)=>({slug,n:i+1}))
 const workCategories = [
   { slug: "design", count: 8, countKey: "work_count_design", descKey: "work_design_desc" },
   { slug: "photo", count: 35, countKey: "work_count_photo", descKey: "work_photo_desc" },
@@ -228,6 +229,7 @@ ${faqSection}`,
 <div class="grid"><div class="card"><p class="count">${c.count}</p><h2>${esc(countLabel(c))}</h2><p>${esc(t.work_note)}</p></div>${workCategories.filter((x) => x.slug !== c.slug).map((x) => `<a class="card" href="/Web-v1/${prefix}work/${x.slug}/" style="text-decoration:none"><p class="count">${x.count}</p><h2>${esc(t[`filter_${x.slug}`])}</h2><p>${esc(t[x.descKey])}</p></a>`).join("")}</div>
 <div class="cta"><a class="btn" href="${WA}?text=${waText}" target="_blank" rel="noopener noreferrer">${esc(t.work_cta)}</a><a class="btn ghost" href="/Web-v1/#/work/${c.slug}">${esc(t.work_view_all)}</a><a class="btn ghost" href="/Web-v1/#contact">${esc(t.nav_contact)}</a></div>
 <section class="faq"><h2>${esc(t.svc_related)}</h2><div class="grid">${related.map((s) => `<a class="card" href="/Web-v1/${prefix}services/${s.slug}/" style="text-decoration:none"><h3>${esc(t[`svc${s.n}_title`])}</h3><p>${esc(t[`svc${s.n}_desc`])}</p></a>`).join("")}</div></section>
+${c.slug==="design"?`<section class="section"><h2>${esc(t.work_more_design)}</h2><div class="grid">${designProjects.map((pr)=>`<a class="card" href="/Web-v1/${prefix}work/design/${pr.slug}/" style="text-decoration:none"><h3>${esc(t[`gal_d${pr.n}`])}</h3><p>${esc(t.work_design_desc)}</p></a>`).join("")}</div></section>`:""}
 ${faqSection}`,
       schema: { "@context": "https://schema.org", "@graph": [
         { "@type": "CollectionPage", name: title, description: desc, url: canonical, inLanguage: lang },
@@ -236,6 +238,36 @@ ${faqSection}`,
       ] },
     }))
     urls.push({ loc: canonical, en: enUrl, ar: arUrl, priority: "0.85" })
+  }
+}
+
+
+// Static bilingual design project pages: one real URL per project for
+// crawlers/AI citation, linking into the interactive gallery detail.
+for (const lang of ["en","ar"]) {
+  const t=i18n[lang]; const prefix=lang==="ar"?"ar/":""
+  const faqSection=`<section class="faq"><h2>${esc(strip(t.faq_title))}</h2><p class="lead">${esc(t.faq_desc)}</p>${[1,2,3,4,5,6,7,8].map((i)=>`<details><summary>${esc(t[`faq${i}_q`])}</summary><p>${esc(t[`faq${i}_a`])}</p></details>`).join("")}</section>`
+  const faqSchema={ "@type":"FAQPage", mainEntity:[1,2,3,4,5,6,7,8].map((i)=>({ "@type":"Question", name:t[`faq${i}_q`], acceptedAnswer:{ "@type":"Answer", text:t[`faq${i}_a`] } })) }
+  for (const pr of designProjects) {
+    const title=t[`gal_d${pr.n}`]; const desc=`${title}. ${t.work_design_desc}`
+    const enUrl=`${SITE}/work/design/${pr.slug}/`; const arUrl=`${SITE}/ar/work/design/${pr.slug}/`
+    const canonical=lang==="ar"?arUrl:enUrl
+    const waText=encodeURIComponent(lang==="ar"?`مرحباً، أريد عملاً مشابهاً: ${title}`:`Hi, I want something like this: ${title}`)
+    write(`${prefix}work/design/${pr.slug}/index.html`, page({ lang, title:`${title} | NEDLSALAH`, desc, canonical,
+      alternates:[["en",enUrl],["ar",arUrl],["x-default",enUrl]],
+      body:`
+<nav class="crumbs" aria-label="Breadcrumb"><a href="${lang==="ar"?"/Web-v1/ar/":"/Web-v1/"}">NEDLSALAH</a><span>/</span><a href="/Web-v1/${prefix}work/">${esc(t.nav_work)}</a><span>/</span><a href="/Web-v1/${prefix}work/design/">${esc(t.filter_design)}</a><span>/</span><span aria-current="page">${esc(title)}</span></nav>
+<p class="eyebrow">${esc(t.work_eyebrow)}</p><h1>${esc(title)}</h1>
+<p class="lead">${esc(t.work_design_desc)} ${esc(t.work_desc)}</p>
+<p class="lead">${esc(t.work_note)}</p>
+<div class="cta"><a class="btn" href="/Web-v1/#/work/design/${pr.slug}">${esc(t.work_open_project)}</a><a class="btn ghost" href="${WA}?text=${waText}" target="_blank" rel="noopener noreferrer">${esc(t.work_cta)}</a><a class="btn ghost" href="/Web-v1/${prefix}services/post-graphic-design/">${esc(t.svc2_title)}</a></div>
+<section class="section"><h2>${esc(t.work_more_design)}</h2><div class="grid">${designProjects.filter((x)=>x.slug!==pr.slug).map((x)=>`<a class="card" href="/Web-v1/${prefix}work/design/${x.slug}/" style="text-decoration:none"><h3>${esc(t[`gal_d${x.n}`])}</h3><p>${esc(t.work_design_desc)}</p></a>`).join("")}</div></section>
+${faqSection}`,
+      schema:{ "@context":"https://schema.org", "@graph":[
+        { "@type":"CreativeWork", name:title, description:desc, url:canonical, inLanguage:lang, creator:{ "@type":"Person", name:"NEDLSALAH", url:`${SITE}/` }, isPartOf:{ "@type":"CollectionPage", name:t.filter_design, url:`${SITE}/${prefix}work/design/` } },
+        { "@type":"BreadcrumbList", itemListElement:[{ "@type":"ListItem", position:1, name:"NEDLSALAH", item:lang==="ar"?`${SITE}/ar/`:`${SITE}/` },{ "@type":"ListItem", position:2, name:t.nav_work, item:`${SITE}/${prefix}work/` },{ "@type":"ListItem", position:3, name:t.filter_design, item:`${SITE}/${prefix}work/design/` },{ "@type":"ListItem", position:4, name:title, item:canonical }] },
+        faqSchema ] } }))
+    urls.push({ loc:canonical, en:enUrl, ar:arUrl, priority:"0.75" })
   }
 }
 

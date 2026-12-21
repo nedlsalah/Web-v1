@@ -41,6 +41,28 @@
 - [فيديو](https://nedlsalah.github.io/Web-v1/ar/work/video/): فيديوهات قصيرة تشتغل هنا مباشرة. اضغط أي مقطع للمشاهدة.
 - [المعرض التفاعلي](https://nedlsalah.github.io/Web-v1/#/work/design)
 
+## Design projects (English)
+
+- [City logo design](https://nedlsalah.github.io/Web-v1/work/design/beni-mellal/)
+- [Social media design, food](https://nedlsalah.github.io/Web-v1/work/design/food-social/)
+- [Logo design, skin care](https://nedlsalah.github.io/Web-v1/work/design/bonita/)
+- [Social media design collection](https://nedlsalah.github.io/Web-v1/work/design/social-vol1/)
+- [Flyer design](https://nedlsalah.github.io/Web-v1/work/design/flyers/)
+- [Logo design, seafood restaurant](https://nedlsalah.github.io/Web-v1/work/design/seafood/)
+- [Personal branding, monogram](https://nedlsalah.github.io/Web-v1/work/design/ns-branding/)
+- [Social media design](https://nedlsalah.github.io/Web-v1/work/design/social-media/)
+
+## مشاريع التصميم (العربية)
+
+- [تصميم شعار مدينة](https://nedlsalah.github.io/Web-v1/ar/work/design/beni-mellal/)
+- [تصميم سوشيال ميديا، طعام](https://nedlsalah.github.io/Web-v1/ar/work/design/food-social/)
+- [تصميم شعار، عناية بالبشرة](https://nedlsalah.github.io/Web-v1/ar/work/design/bonita/)
+- [مجموعة تصاميم سوشيال ميديا](https://nedlsalah.github.io/Web-v1/ar/work/design/social-vol1/)
+- [تصميم فلاير](https://nedlsalah.github.io/Web-v1/ar/work/design/flyers/)
+- [تصميم شعار، مطعم مأكولات بحرية](https://nedlsalah.github.io/Web-v1/ar/work/design/seafood/)
+- [هوية شخصية، مونوغرام](https://nedlsalah.github.io/Web-v1/ar/work/design/ns-branding/)
+- [تصميم سوشيال ميديا](https://nedlsalah.github.io/Web-v1/ar/work/design/social-media/)
+
 ## Contact
 
 - [WhatsApp](https://wa.me/971588546363)

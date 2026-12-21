@@ -65,7 +65,7 @@ for(const f of pageFiles){ const html=fs.readFileSync(f,'utf8'); if(!html.includ
 console.log('QA fallback/security: noscript links, home FAQ 8, CSP all pages')
 
 // Static bilingual work pages: real URLs for crawlers/AI, true counts only
-if(urls.length!==22) fail.push(`sitemap urls ${urls.length}/22`)
+if(urls.length!==38) fail.push(`sitemap urls ${urls.length}/38`)
 for(const f of ['public/work/index.html','public/work/design/index.html','public/work/photo/index.html','public/work/video/index.html','public/ar/work/index.html','public/ar/work/design/index.html','public/ar/work/photo/index.html','public/ar/work/video/index.html']){
   if(!fs.existsSync(f)){ fail.push(`work page missing ${f}`); continue }
   const html=fs.readFileSync(f,'utf8')
@@ -73,6 +73,8 @@ for(const f of ['public/work/index.html','public/work/design/index.html','public
 }
 for(const need of ['/Web-v1/work/','/Web-v1/ar/work/']) if(!home.includes(need)) fail.push(`home noscript missing ${need}`)
 console.log('QA work pages: 8 static EN/AR work URLs, CollectionPage + FAQ schema')
+for(const slug of ['beni-mellal','food-social','bonita','social-vol1','flyers','seafood','ns-branding','social-media']) for(const f of [`public/work/design/${slug}/index.html`,`public/ar/work/design/${slug}/index.html`]){ if(!fs.existsSync(f)){fail.push(`project page missing ${f}`);continue} const html=fs.readFileSync(f,'utf8'); for(const need of ['CreativeWork','BreadcrumbList','FAQPage',`/#/work/design/${slug}`]) if(!html.includes(need)) fail.push(`${f} missing ${need}`) }
+console.log('QA project pages: 16 static EN/AR design project URLs, CreativeWork + FAQ schema')
 if(fail.length){console.error(fail.join('\n'));process.exit(1)}
 console.log('QA passed')
 // 404 + manifest checks (appended after pass log; failures exit below via second guard)
