@@ -113,3 +113,13 @@ section{position:relative}
 .font-display{font-weight:700}
 .work-frame{box-shadow:inset 0 0 0 1px var(--frame-ring)}
 @media (hover:hover){.work-frame:hover{box-shadow:inset 0 0 0 1px var(--accent),0 18px 40px -28px var(--glow)}}
+
+/* v43 next phases, teal identity kept: hero proof rail, showcase depth,
+   skills/testimonials/contact/footer polish, purposeful light motion. */
+#hero::after{content:"";position:absolute;inset-inline:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.45}
+.work-frame{transition:box-shadow .3s cubic-bezier(.22,1,.36,1)}
+#skills li,#certifications li{transition:border-color .2s ease-out,color .2s ease-out,transform .2s cubic-bezier(.22,1,.36,1)}
+@media (hover:hover){#skills li:hover,#certifications li:hover{transform:translateY(-1px)}}
+#contact a svg{transition:transform .2s cubic-bezier(.22,1,.36,1)}
+@media (hover:hover){#contact a:hover svg{transform:translate(2px,-2px)}[dir=rtl] #contact a:hover svg{transform:translate(-2px,-2px)}}
+@media (prefers-reduced-motion:reduce){.hero-rv{animation-duration:.01ms}}

@@ -636,7 +636,7 @@ export default function App() {
                 </div>
               </div>
               <div className="hero-rv" style={{ "--d": "320ms" } as CSSProperties}>
-                <ul className="mt-7 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm font-medium text-muted-foreground">
+                <ul className="mx-auto mt-8 flex w-fit flex-wrap items-center justify-center gap-x-3 gap-y-2 border-y border-border/70 px-5 py-2.5 text-sm font-medium text-muted-foreground">
                   {["trust1", "trust2", "trust3"].map((k, i) => <li key={k} className="flex items-center gap-3">{i > 0 && <span className="size-1 rounded-full bg-accent" aria-hidden="true" />}{t(k)}</li>)}
                 </ul>
               </div>
@@ -794,7 +794,7 @@ export default function App() {
                   {range(4).map((n) => (
                     <figure key={n} dir={lang === "ar" ? "rtl" : "ltr"} className="relative flex min-h-[190px] w-[85vw] max-w-[330px] shrink-0 flex-col overflow-hidden rounded-lg border border-border bg-surface/60 p-5 text-start transition-colors hover:border-accent/50 sm:w-[340px] sm:max-w-none">
                       <span className="inline-flex w-fit rounded-full bg-brand/15 px-2.5 py-1 text-xs font-semibold text-accent">{t(`tst${n}_label`)}</span>
-                      <blockquote className="mt-3 text-[15px] leading-relaxed">“{t(`tst${n}_q`)}”</blockquote>
+                      <span aria-hidden="true" className="font-display mt-2 block text-3xl leading-none text-accent/70">“</span><blockquote className="mt-1 text-[15px] leading-relaxed">“{t(`tst${n}_q`)}”</blockquote>
                       <figcaption className="mt-auto border-t border-border pt-3 text-[13px] font-medium text-muted-foreground">{t(`tst${n}_role`)}</figcaption>
                     </figure>
                   ))}
@@ -853,7 +853,7 @@ export default function App() {
         </div>
       ) })()}
 
-      <footer className="border-t border-border py-7">
+      <footer className="overflow-hidden border-t border-border pt-7">
         <div className="mx-auto flex max-w-[1120px] flex-col gap-2.5 px-5 text-sm text-muted-foreground sm:px-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <a href="#hero" className="font-display inline-flex min-h-11 items-center text-lg font-extrabold text-foreground">NEDL<span className="text-accent">SALAH</span></a>
@@ -864,7 +864,7 @@ export default function App() {
             <a className="inline-flex min-h-11 items-center font-medium text-foreground hover:text-accent" href={`mailto:${EMAIL}`}>{EMAIL}</a>
           </div>
         </div>
-      </footer>
+      <p aria-hidden="true" className="font-display pointer-events-none mt-4 select-none text-center text-[clamp(3rem,11vw,8rem)] font-extrabold leading-[.8] tracking-[-.04em] text-foreground/[.06]">NEDLSALAH</p></footer>
       <a href={wa(t)} target="_blank" rel="noopener noreferrer" aria-label={lang === "ar" ? "تواصل عبر واتساب" : "Chat on WhatsApp"} className="wa-glow fixed bottom-6 left-6 z-40 grid size-11 shadow-lg place-items-center rounded-full bg-[#25D366] text-white transition-transform hover:scale-110 focus-visible:scale-110">
         <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden="true"><path d={WA_PATH} /></svg><span className="sr-only">{t("ext_new")}</span>
       </a>
