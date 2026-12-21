@@ -87,10 +87,10 @@ function Eyebrow({ n, children }: { n: string; children: ReactNode }) {
 }
 function Heading({ text, className }: { text: string; className?: string }) {
   const [a, ...rest] = text.split(/<span>|<\/span>/).filter(Boolean)
-  return <div className="rv" style={{ transitionDelay: "60ms" }}><h2 className={cn("font-display text-[1.75rem] font-bold leading-[1.05] sm:text-4xl", className)}>{a}<span className="text-accent">{rest.join("")}</span></h2></div>
+  return <div className="rv" style={{ transitionDelay: "60ms" }}><h2 className={cn("font-display text-4xl font-extrabold leading-[.98] sm:text-6xl", className)}>{a}<span className="text-accent">{rest.join("")}</span></h2></div>
 }
 const Section = ({ id, alt, children }: { id: string; alt?: boolean; children: ReactNode }) => (
-  <section id={id} className={cn("relative scroll-mt-24 overflow-hidden py-10 sm:py-12 lg:py-14", alt && "border-y border-border/60 bg-surface/60")}><div className="relative mx-auto w-full max-w-[1120px] px-5 sm:px-8">{children}</div></section>
+  <section id={id} className={cn("relative scroll-mt-24 overflow-hidden py-14 sm:py-20 lg:py-24", alt && "border-y border-border/60 bg-surface/60")}><div className="relative mx-auto w-full max-w-[1240px] px-5 sm:px-8">{children}</div></section>
 )
 
 /* Brand-cyan scroll progress, plain scroll listener, transform only */
@@ -322,6 +322,7 @@ export default function App() {
   useEffect(() => {
     const el = document.getElementById("work")
     if (!el || !("IntersectionObserver" in window)) return
+    void (window.requestIdleCallback ? window.requestIdleCallback(() => loadGallery("design"), { timeout: 1200 }) : window.setTimeout(() => loadGallery("design"), 600))
     const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { loadGallery("design"); io.disconnect() } }, { rootMargin: "600px 0px" })
     io.observe(el)
     return () => io.disconnect()
@@ -603,7 +604,7 @@ export default function App() {
 
       {route.page === "work" ? (
       <main id="main" tabIndex={-1} className="pt-24 outline-none sm:pt-28">
-        <section className="relative overflow-hidden pb-14"><div className="relative mx-auto w-full max-w-[1120px] px-5 sm:px-8">
+        <section className="relative overflow-hidden pb-14"><div className="relative mx-auto w-full max-w-[1240px] px-5 sm:px-8">
           {route.project ? (() => { const i = DESIGN_WORK.indexOf(route.project as typeof DESIGN_WORK[number]); const imgs = projImgs[route.project]; const cover = designAll[route.project]; return (<>
             <a href="#/work/design" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-accent hover:underline"><ArrowLeft className="size-4 flip" aria-hidden="true" />{t("work_back")}</a>
             <h1 className="font-display mt-3 text-3xl font-extrabold leading-tight sm:text-5xl">{i >= 0 ? t(`gal_d${i + 1}`) : t("nav_work")}</h1>
@@ -635,34 +636,25 @@ export default function App() {
       </main>
       ) : (
       <main id="main" tabIndex={-1} className="outline-none">
-        {/* HERO, centered text only, exactly 100svh, no image/orb/visual */}
-        <section id="hero" className="relative flex h-svh flex-col items-center justify-center overflow-x-clip px-5 pt-16 sm:px-8">
-          <div aria-hidden="true" className="hero-glow pointer-events-none absolute left-1/2 top-1/2 size-[min(720px,120vw)] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-70" />
-          <div className="relative mx-auto w-full max-w-4xl text-center">
-              <div className="hero-rv">
-                <div className="relative mb-4 inline-flex items-center gap-2 rounded-full border border-border bg-surface/70 px-4 py-1.5 text-sm">
-                  <span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-70" /><span className="relative inline-flex size-2 rounded-full bg-accent" /></span>
-                  <span>{t("hero_badge")}</span>
-                </div>
+        <section id="hero" onPointerMove={(e)=>{const r=e.currentTarget.getBoundingClientRect();e.currentTarget.style.setProperty("--mx",String((e.clientX-r.left)/r.width-.5));e.currentTarget.style.setProperty("--my",String((e.clientY-r.top)/r.height-.5))}} className="hero-bold relative flex min-h-svh items-center overflow-x-clip px-5 pb-10 pt-28 sm:px-8 lg:pt-24">
+          <p aria-hidden="true" className="hero-ghost font-display pointer-events-none absolute -bottom-4 start-0 select-none whitespace-nowrap text-[19vw] font-extrabold leading-none">NEDLSALAH</p>
+          <div className="relative mx-auto grid w-full max-w-[1240px] items-center gap-10 lg:grid-cols-[1.05fr_.95fr]">
+            <div className="text-start">
+              <div className="hero-rv"><div className="mb-6 inline-flex items-center gap-2 border border-accent/50 px-3 py-1.5 text-xs font-bold uppercase tracking-[.18em] text-accent"><span className="size-2 animate-pulse rounded-full bg-accent" />{t("hero_badge")}</div></div>
+              <h1 key={lang} style={{ "--d": "80ms" } as CSSProperties} className="hero-rv font-display text-[clamp(3.6rem,10vw,8.5rem)] font-extrabold leading-[.88] tracking-[-0.045em]"><span className="block">{t("hero_h1").split(" ").slice(0,-1).join(" ")}</span><span className="block text-accent">{t("hero_h1").split(" ").slice(-1)[0]}</span></h1>
+              <p className="hero-rv mt-7 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-xl" style={{ "--d": "160ms" } as CSSProperties}>{t("hero_lead")}</p>
+              <div className="hero-rv mt-8 flex flex-wrap items-center gap-4" style={{ "--d": "240ms" } as CSSProperties}>
+                <a href={wa(t)} target="_blank" rel="noopener noreferrer" className="inline-flex h-14 items-center bg-[#067490] px-8 text-sm font-bold text-white shadow-2xl shadow-brand/30 hover:-translate-y-0.5">{t("hero_cta_services")}<ArrowUpRight className="ms-2 size-4 flip" />{ext}</a>
+                <a href="#work" className="group inline-flex min-h-11 items-center gap-2 border-b-2 border-accent pb-1 text-sm font-bold">{t("hero_cta_contact")}<ArrowUpRight className="size-4 flip transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" /></a>
               </div>
-              <h1 key={lang} style={{ "--d": "80ms" } as CSSProperties} className="hero-rv font-display text-[clamp(2.9rem,min(11vw,14vh),7rem)] font-extrabold leading-[0.95] tracking-[-0.03em]">
-                <span className="inline">{t("hero_h1").split(" ").slice(0, -1).join(" ") + " "}</span>
-                <span className="inline text-accent">{t("hero_h1").split(" ").slice(-1)[0]}</span>
-              </h1>
-              <div className="hero-rv" style={{ "--d": "160ms" } as CSSProperties}>
-                <p className="mx-auto mt-5 max-w-2xl text-balance text-[15px] leading-relaxed text-muted-foreground sm:text-lg">{t("hero_lead")}</p>
+              <ul className="hero-rv mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-muted-foreground" style={{ "--d": "320ms" } as CSSProperties}>{["trust1","trust2","trust3"].map(k=><li key={k} className="flex items-center gap-2"><span className="size-1.5 rotate-45 bg-accent" />{t(k)}</li>)}</ul>
+            </div>
+            <div className="hero-work hero-rv relative" style={{ "--d": "200ms" } as CSSProperties} aria-label={t("work_eyebrow")}>
+              <div className="grid grid-cols-3 gap-3 sm:gap-4">
+                {["beni-mellal","bonita","food-social"].map((id,i)=><a key={id} href={`#/work/design/${id}`} className={`work-frame group relative block overflow-hidden border border-border ${i===1?"mt-10":""} ${i===2?"mt-20 hidden sm:block":""}`} aria-label={t("work_open_project")}><GridImg src={designAll[id]} alt={t(`gal_d${DESIGN_WORK.indexOf(id as typeof DESIGN_WORK[number])+1}`)} width={720} height={900} aspect="aspect-[4/5]" delay={i*80} />{overlay()}</a>)}
               </div>
-              <div className="hero-rv" style={{ "--d": "240ms" } as CSSProperties}>
-                <div className="mt-7 flex flex-wrap items-center justify-center gap-3 sm:gap-5">
-                  <a href={wa(t)} target="_blank" rel="noopener noreferrer" className="transition-transform hover:-translate-y-0.5"><span className="inline-flex h-13 items-center justify-center rounded-full bg-[#067490] px-8 text-sm font-semibold text-white shadow-xl shadow-brand/25 transition-colors hover:bg-[#067490]">{t("hero_cta_services")}<ArrowUpRight className="ms-2 size-4 flip" />{ext}</span></a>
-                  <a href="#work" className="group inline-flex min-h-11 items-center gap-1.5 px-2 text-sm font-semibold hover:text-accent">{t("hero_cta_contact")}<ArrowUpRight className="size-4 flip transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" /></a>
-                </div>
-              </div>
-              <div className="hero-rv" style={{ "--d": "320ms" } as CSSProperties}>
-                <ul className="mx-auto mt-8 flex w-fit flex-wrap items-center justify-center gap-x-3 gap-y-2 border-y border-border/70 px-5 py-2.5 text-sm font-medium text-muted-foreground">
-                  {["trust1", "trust2", "trust3"].map((k, i) => <li key={k} className="flex items-center gap-3">{i > 0 && <span className="size-1 rounded-full bg-accent" aria-hidden="true" />}{t(k)}</li>)}
-                </ul>
-              </div>
+              <div className="mt-5 flex items-center justify-between border-t border-border pt-4 text-sm"><span className="font-display text-3xl font-extrabold text-accent">8 · 35 · 46</span><a href="#/work" className="font-bold hover:text-accent">{t("work_view_all")} ↗</a></div>
+            </div>
           </div>
         </section>
         <div dir="ltr" className="mq-viewport border-y border-border bg-surface/50 py-3" aria-hidden="true">

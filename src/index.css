@@ -135,3 +135,13 @@ section{position:relative}
   .animate-ping{animation:none!important}
 }
 @media (hover:none){.work-frame:hover{transform:none}}
+
+/* v45 bold teal editorial: visible difference, real work first screen */
+.hero-ghost{color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--accent) 22%,transparent);opacity:.5}
+.hero-work{transform:translate3d(calc(var(--mx,0)*10px),calc(var(--my,0)*8px),0);transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.hero-bold{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 7%,transparent) 1px,transparent 1px) 0 0/25% 100%,radial-gradient(60% 50% at 85% 35%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%)}
+.work-frame{border-radius:3px!important}
+header>div{border-radius:3px!important}
+section h2{max-width:12ch}
+@media(max-width:640px){.hero-work .grid{grid-template-columns:1fr 1fr}.hero-ghost{font-size:28vw}}
+@media(prefers-reduced-motion:reduce){.hero-work{transform:none;transition:none}}
