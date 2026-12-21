@@ -126,4 +126,76 @@
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://nedlsalah.github.io/Web-v1/work/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nedlsalah.github.io/Web-v1/work/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nedlsalah.github.io/Web-v1/ar/work/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nedlsalah.github.io/Web-v1/work/" />
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://nedlsalah.github.io/Web-v1/work/design/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nedlsalah.github.io/Web-v1/work/design/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nedlsalah.github.io/Web-v1/ar/work/design/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nedlsalah.github.io/Web-v1/work/design/" />
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://nedlsalah.github.io/Web-v1/work/photo/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nedlsalah.github.io/Web-v1/work/photo/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nedlsalah.github.io/Web-v1/ar/work/photo/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nedlsalah.github.io/Web-v1/work/photo/" />
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://nedlsalah.github.io/Web-v1/work/video/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nedlsalah.github.io/Web-v1/work/video/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nedlsalah.github.io/Web-v1/ar/work/video/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nedlsalah.github.io/Web-v1/work/video/" />
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://nedlsalah.github.io/Web-v1/ar/work/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nedlsalah.github.io/Web-v1/work/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nedlsalah.github.io/Web-v1/ar/work/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nedlsalah.github.io/Web-v1/work/" />
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://nedlsalah.github.io/Web-v1/ar/work/design/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nedlsalah.github.io/Web-v1/work/design/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nedlsalah.github.io/Web-v1/ar/work/design/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nedlsalah.github.io/Web-v1/work/design/" />
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://nedlsalah.github.io/Web-v1/ar/work/photo/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nedlsalah.github.io/Web-v1/work/photo/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nedlsalah.github.io/Web-v1/ar/work/photo/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nedlsalah.github.io/Web-v1/work/photo/" />
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://nedlsalah.github.io/Web-v1/ar/work/video/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nedlsalah.github.io/Web-v1/work/video/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nedlsalah.github.io/Web-v1/ar/work/video/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nedlsalah.github.io/Web-v1/work/video/" />
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
 </urlset>

@@ -1,7 +1,7 @@
 # Bing Webmaster Tools prep (2026-12-21)
 
 Site: https://nedlsalah.github.io/Web-v1/
-Sitemap: https://nedlsalah.github.io/Web-v1/sitemap.xml (14 URLs, EN + AR)
+Sitemap: https://nedlsalah.github.io/Web-v1/sitemap.xml (22 URLs, EN + AR)
 Robots: https://nedlsalah.github.io/Web-v1/robots.txt (allows Bingbot + AI crawlers)
 llms.txt: https://nedlsalah.github.io/Web-v1/llms.txt
 
@@ -14,4 +14,4 @@ llms.txt: https://nedlsalah.github.io/Web-v1/llms.txt
 ## IndexNow (Bing + Yandex instant indexing)
 - Key file is live after publish: https://nedlsalah.github.io/Web-v1/f3b5e0ce8adb4d1d8402ba53038d9bb2.txt
 - After publish, run: node scripts/indexnow-submit.mjs
-  It POSTs all 14 sitemap URLs to api.indexnow.org. Run only after the key file is live, otherwise IndexNow rejects it.
+  It POSTs all 22 sitemap URLs to api.indexnow.org. Run only after the key file is live, otherwise IndexNow rejects it.

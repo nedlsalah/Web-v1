@@ -25,12 +25,21 @@
 - [المواقع وصفحات الهبوط](https://nedlsalah.github.io/Web-v1/ar/services/websites-landing-pages/): مواقع ووردبريس سريعة ونظيفة تشرح عملك وتُسهّل التواصل، هاتفاً وحاسوباً.
 - [التصوير والفيديو (إضافة)](https://nedlsalah.github.io/Web-v1/ar/services/photography-video/): تصوير فوتوغرافي وفيديو عند حاجة المشروع. أغلب العمل عن بُعد يبدأ بمقاطعك الحالية.
 
-## Work
+## Work (English)
 
-- [Selected work](https://nedlsalah.github.io/Web-v1/#/work): 8 design projects, 35 photos, 46 videos.
-- [Design work](https://nedlsalah.github.io/Web-v1/#/work/design)
-- [Photography](https://nedlsalah.github.io/Web-v1/#/work/photo)
-- [Video work](https://nedlsalah.github.io/Web-v1/#/work/video)
+- [All work, by category](https://nedlsalah.github.io/Web-v1/work/): 8 design projects, 35 photos, 46 videos.
+- [Design](https://nedlsalah.github.io/Web-v1/work/design/): Logos, branding, social media and print. Open a project to see colors, typography and applications.
+- [Photography](https://nedlsalah.github.io/Web-v1/work/photo/): Food and business photography, shown in full here.
+- [Video](https://nedlsalah.github.io/Web-v1/work/video/): Short videos that play right here. Tap any clip to watch.
+- [Interactive gallery](https://nedlsalah.github.io/Web-v1/#/work/design)
+
+## الأعمال (العربية)
+
+- [كل الأعمال، حسب النوع](https://nedlsalah.github.io/Web-v1/ar/work/): 8 مشاريع تصميم، 35 صورة، 46 فيديو.
+- [تصميم](https://nedlsalah.github.io/Web-v1/ar/work/design/): شعارات وهوية وسوشيال ميديا ومطبوعات. افتح أي مشروع لمشاهدة الألوان والخطوط والتطبيقات.
+- [تصوير](https://nedlsalah.github.io/Web-v1/ar/work/photo/): تصوير طعام وأعمال، معروض كاملاً هنا.
+- [فيديو](https://nedlsalah.github.io/Web-v1/ar/work/video/): فيديوهات قصيرة تشتغل هنا مباشرة. اضغط أي مقطع للمشاهدة.
+- [المعرض التفاعلي](https://nedlsalah.github.io/Web-v1/#/work/design)
 
 ## Contact
 

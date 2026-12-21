@@ -17,6 +17,12 @@ const services = [
   { n: 6, slug: "photography-video", work: "photo" },
 ]
 
+const workCategories = [
+  { slug: "design", count: 8, countKey: "work_count_design", descKey: "work_design_desc" },
+  { slug: "photo", count: 35, countKey: "work_count_photo", descKey: "work_photo_desc" },
+  { slug: "video", count: 46, countKey: "work_count_video", descKey: "work_video_desc" },
+]
+
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
 const strip = (s) => String(s).replace(/<[^>]+>/g, "")
 
@@ -38,7 +44,7 @@ h1{font-family:"Bricolage Grotesque","IBM Plex Sans Arabic",sans-serif;font-size
 .lead{color:var(--muted);font-size:1.15rem;max-width:62ch;margin:0 0 34px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:34px 0}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px}
-.card h2,.card h3{margin:0 0 8px;font-size:1.05rem}.card p{margin:0;color:var(--muted)}
+.card h2,.card h3{margin:0 0 8px;font-size:1.05rem}.card p{margin:0;color:var(--muted)}.count{font-family:"Bricolage Grotesque","IBM Plex Sans Arabic",sans-serif;font-size:2.6rem;font-weight:800;line-height:1;color:var(--accent);margin:0 0 12px}
 ul{list-style:none;padding:0;margin:0;display:grid;gap:12px}li{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px 20px}
 li::before{content:"◆";color:var(--accent);margin-inline-end:10px;font-size:.7em}
 .cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:38px}
@@ -94,13 +100,13 @@ ${schema ? `<script type="application/ld+json">${JSON.stringify(schema).replace(
 <header><div class="wrap"><nav>
 <a class="logo" href="${lang === "ar" ? "/Web-v1/ar/" : "/Web-v1/"}">NEDL<span>SALAH</span></a>
 <div class="links">
-<a href="/Web-v1/#work">${esc(t.nav_work)}</a>
+<a href="${lang === "ar" ? "/Web-v1/ar/work/" : "/Web-v1/work/"}">${esc(t.nav_work)}</a>
 <a href="${lang === "ar" ? "/Web-v1/ar/" : "/Web-v1/#services"}">${esc(t.nav_services)}</a>
 <a href="/Web-v1/#contact">${esc(t.nav_contact)}</a>
 <a href="${alternates.find(([l]) => l === other)[1]}" hreflang="${other}">${other.toUpperCase()}</a>
 </div></nav></div></header>
 <main><div class="wrap">${body}</div></main>
-<footer><div class="wrap"><p>NEDLSALAH · ${esc(t.svc_desc)}</p><div class="links" style="flex-wrap:wrap">${services.map((x)=>`<a href="/Web-v1/${lang === "ar" ? "ar/" : ""}services/${x.slug}/">${esc(t[`svc${x.n}_title`])}</a>`).join("")}<a href="/Web-v1/#work">${esc(t.nav_work)}</a><a href="/Web-v1/#contact">${esc(t.nav_contact)}</a></div></div></footer>
+<footer><div class="wrap"><p>NEDLSALAH · ${esc(t.svc_desc)}</p><div class="links" style="flex-wrap:wrap">${services.map((x)=>`<a href="/Web-v1/${lang === "ar" ? "ar/" : ""}services/${x.slug}/">${esc(t[`svc${x.n}_title`])}</a>`).join("")}<a href="${lang === "ar" ? "/Web-v1/ar/work/" : "/Web-v1/work/"}">${esc(t.nav_work)}</a><a href="/Web-v1/#contact">${esc(t.nav_contact)}</a></div></div></footer>
 </body>
 </html>
 `
@@ -137,6 +143,7 @@ for (const lang of ["en", "ar"]) {
 <div class="cta">
 <a class="btn" href="${WA}?text=${waText}" target="_blank" rel="noopener noreferrer">${esc(t.hero_cta_services)}</a>
 <a class="btn ghost" href="/Web-v1/#/work/${s.work}">${esc(t.svc_examples)}</a>
+<a class="btn ghost" href="/Web-v1/${lang === "ar" ? "ar/" : ""}work/${s.work}/">${esc(t[`filter_${s.work}`])}</a>
 <a class="btn ghost" href="/Web-v1/#contact">${esc(t.nav_contact)}</a>
 </div>
 <section class="faq"><h2>${esc(t.svc_related)}</h2><div class="grid">${services.filter((x) => x.n !== s.n).map((x) => `<a class="card" href="/Web-v1/${lang === "ar" ? "ar/" : ""}services/${x.slug}/" style="text-decoration:none"><h3>${esc(t[`svc${x.n}_title`])}</h3><p>${esc(t[`svc${x.n}_desc`])}</p></a>`).join("")}</div></section>
@@ -160,6 +167,78 @@ ${faqNums.map((i) => `<details><summary>${esc(t[`faq${i}_q`])}</summary><p>${esc
   }
 }
 
+// Static, indexable work overview and category pages in both languages.
+// The interactive galleries stay at hash routes; these pages give crawlers
+// and AI answers a real URL, true counts, context, and internal links.
+for (const lang of ["en", "ar"]) {
+  const t = i18n[lang]
+  const prefix = lang === "ar" ? "ar/" : ""
+  const faqSection = `<section class="faq"><h2>${esc(strip(t.faq_title))}</h2><p class="lead">${esc(t.faq_desc)}</p>${[1,2,3,4,5,6,7,8].map((i) => `<details><summary>${esc(t[`faq${i}_q`])}</summary><p>${esc(t[`faq${i}_a`])}</p></details>`).join("")}</section>`
+  const faqSchema = { "@type": "FAQPage", mainEntity: [1,2,3,4,5,6,7,8].map((i) => ({ "@type": "Question", name: t[`faq${i}_q`], acceptedAnswer: { "@type": "Answer", text: t[`faq${i}_a`] } })) }
+  const countLabel = (c) => c.slug === "design" ? t[c.countKey] : `${c.count} ${t[c.countKey]}`
+  const categoryCards = workCategories.map((c) => `<a class="card" href="/Web-v1/${prefix}work/${c.slug}/" style="text-decoration:none"><p class="count">${c.count}</p><h3>${esc(t[`filter_${c.slug}`])}</h3><p>${esc(t[c.descKey])}</p></a>`).join("")
+
+  const overviewEn = `${SITE}/work/`
+  const overviewAr = `${SITE}/ar/work/`
+  const overviewCanonical = lang === "ar" ? overviewAr : overviewEn
+  const overviewTitle = strip(t.work_page_title)
+  write(`${prefix}work/index.html`, page({
+    lang,
+    title: `${overviewTitle} | NEDLSALAH`,
+    desc: t.work_page_desc,
+    canonical: overviewCanonical,
+    alternates: [["en", overviewEn], ["ar", overviewAr], ["x-default", overviewEn]],
+    body: `
+<nav class="crumbs" aria-label="Breadcrumb"><a href="${lang === "ar" ? "/Web-v1/ar/" : "/Web-v1/"}">NEDLSALAH</a><span>/</span><span aria-current="page">${esc(t.nav_work)}</span></nav>
+<p class="eyebrow">${esc(t.work_eyebrow)}</p>
+<h1>${esc(overviewTitle)}</h1>
+<p class="lead">${esc(t.work_page_desc)} ${esc(t.work_desc)}</p>
+<div class="grid">${categoryCards}</div>
+<section class="section"><h2>${esc(strip(t.work_title))}</h2><p class="lead">${esc(t.work_note)}</p></section>
+<div class="cta"><a class="btn" href="${WA}" target="_blank" rel="noopener noreferrer">${esc(t.work_cta)}</a><a class="btn ghost" href="/Web-v1/#/work/design">${esc(t.work_view_all)}</a><a class="btn ghost" href="/Web-v1/#contact">${esc(t.nav_contact)}</a></div>
+${faqSection}`,
+    schema: { "@context": "https://schema.org", "@graph": [
+      { "@type": "CollectionPage", name: overviewTitle, description: t.work_page_desc, url: overviewCanonical, inLanguage: lang },
+      { "@type": "ItemList", itemListElement: workCategories.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: t[`filter_${c.slug}`], url: `${SITE}/${prefix}work/${c.slug}/` })) },
+      { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "NEDLSALAH", item: lang === "ar" ? `${SITE}/ar/` : `${SITE}/` }, { "@type": "ListItem", position: 2, name: t.nav_work, item: overviewCanonical }] },
+      faqSchema,
+    ] },
+  }))
+  urls.push({ loc: overviewCanonical, en: overviewEn, ar: overviewAr, priority: "0.9" })
+
+  for (const c of workCategories) {
+    const enUrl = `${SITE}/work/${c.slug}/`
+    const arUrl = `${SITE}/ar/work/${c.slug}/`
+    const canonical = lang === "ar" ? arUrl : enUrl
+    const title = t[`filter_${c.slug}`]
+    const desc = t[c.descKey]
+    const related = services.filter((s) => s.work === c.slug)
+    const waText = encodeURIComponent(lang === "ar" ? `مرحباً، أريد عملاً مشابهاً: ${title}` : `Hi, I want something like this: ${title}`)
+    write(`${prefix}work/${c.slug}/index.html`, page({
+      lang,
+      title: `${title} | NEDLSALAH`,
+      desc,
+      canonical,
+      alternates: [["en", enUrl], ["ar", arUrl], ["x-default", enUrl]],
+      body: `
+<nav class="crumbs" aria-label="Breadcrumb"><a href="${lang === "ar" ? "/Web-v1/ar/" : "/Web-v1/"}">NEDLSALAH</a><span>/</span><a href="/Web-v1/${prefix}work/">${esc(t.nav_work)}</a><span>/</span><span aria-current="page">${esc(title)}</span></nav>
+<p class="eyebrow">${esc(t.work_eyebrow)}</p>
+<h1>${esc(title)}</h1>
+<p class="lead">${esc(desc)} ${esc(t.work_desc)}</p>
+<div class="grid"><div class="card"><p class="count">${c.count}</p><h2>${esc(countLabel(c))}</h2><p>${esc(t.work_note)}</p></div>${workCategories.filter((x) => x.slug !== c.slug).map((x) => `<a class="card" href="/Web-v1/${prefix}work/${x.slug}/" style="text-decoration:none"><p class="count">${x.count}</p><h2>${esc(t[`filter_${x.slug}`])}</h2><p>${esc(t[x.descKey])}</p></a>`).join("")}</div>
+<div class="cta"><a class="btn" href="${WA}?text=${waText}" target="_blank" rel="noopener noreferrer">${esc(t.work_cta)}</a><a class="btn ghost" href="/Web-v1/#/work/${c.slug}">${esc(t.work_view_all)}</a><a class="btn ghost" href="/Web-v1/#contact">${esc(t.nav_contact)}</a></div>
+<section class="faq"><h2>${esc(t.svc_related)}</h2><div class="grid">${related.map((s) => `<a class="card" href="/Web-v1/${prefix}services/${s.slug}/" style="text-decoration:none"><h3>${esc(t[`svc${s.n}_title`])}</h3><p>${esc(t[`svc${s.n}_desc`])}</p></a>`).join("")}</div></section>
+${faqSection}`,
+      schema: { "@context": "https://schema.org", "@graph": [
+        { "@type": "CollectionPage", name: title, description: desc, url: canonical, inLanguage: lang },
+        { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "NEDLSALAH", item: lang === "ar" ? `${SITE}/ar/` : `${SITE}/` }, { "@type": "ListItem", position: 2, name: t.nav_work, item: `${SITE}/${prefix}work/` }, { "@type": "ListItem", position: 3, name: title, item: canonical }] },
+        faqSchema,
+      ] },
+    }))
+    urls.push({ loc: canonical, en: enUrl, ar: arUrl, priority: "0.85" })
+  }
+}
+
 // Arabic home counterpart
 {
   const t = i18n.ar
@@ -171,7 +250,7 @@ ${faqNums.map((i) => `<details><summary>${esc(t[`faq${i}_q`])}</summary><p>${esc
 <h1>${esc(t.hero_h1)}</h1>
 <p class="lead">${esc(t.hero_lead)}</p>
 <div class="cta"><a class="btn" href="${WA}" target="_blank" rel="noopener noreferrer">${esc(t.hero_cta_services)}</a>
-<a class="btn ghost" href="/Web-v1/#/work/design">${esc(t.hero_cta_contact)}</a></div>
+<a class="btn ghost" href="/Web-v1/ar/work/">${esc(t.work_view_all)}</a></div>
 <div class="grid">${cards}</div><section class="section"><h2>${esc(strip(t.why_title))}</h2><p class="lead">${esc(t.why_desc)}</p><div class="grid">${[1,2,3,4].map((i)=>`<div class="card"><h3>${esc(t[`why${i}_title`])}</h3><p>${esc(t[`why${i}_desc`])}</p></div>`).join("")}</div></section><section class="faq"><h2>${esc(strip(t.faq_title))}</h2>${[1,2,3,4,5,6,7,8].map((i)=>`<details><summary>${esc(t[`faq${i}_q`])}</summary><p>${esc(t[`faq${i}_a`])}</p></details>`).join("")}</section>`
   write("ar/index.html", page({
     lang: "ar",
@@ -206,4 +285,4 @@ ${sitemapUrls.map((u) => `  <url>
 </urlset>
 `
 writeFileSync(path.join(root, "public/sitemap.xml"), sitemap)
-console.log(`Generated ${urls.length} service pages + Arabic home, sitemap with ${sitemapUrls.length} URLs`)
+console.log(`Generated ${urls.length} service/work pages + Arabic home, sitemap with ${sitemapUrls.length} URLs`)
