@@ -525,7 +525,7 @@ export default function App() {
         <figure key={id}>
           <a href={`#/work/design/${id}`} className="work-frame group relative block overflow-hidden rounded-lg border border-border shadow-sm transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/25 focus-visible:-translate-y-0.5 focus-visible:border-accent/70" aria-label={`${t("work_open_project")}: ${t(`gal_d${i + 1}`)}`}>
             <GridImg src={designAll[id]} alt={t(`gal_d${i + 1}`)} width={720} height={563} aspect="aspect-[4/3]" delay={Math.min(idx, 11) * 40} />
-            {overlay(t(`gal_d${i + 1}`), t(`gal_d${i + 1}_sub`))}
+            {overlay(t(`gal_d${i + 1}`))}
           </a>
         </figure>) })}
     </div>
@@ -536,7 +536,7 @@ export default function App() {
         <figure key={n}>
           <button type="button" disabled={!photoAll[n]} onClick={() => photoAll[n] && openPhoto(n, items)} className="work-frame group relative block w-full overflow-hidden rounded-lg border border-border shadow-sm transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/25 focus-visible:-translate-y-0.5" aria-label={`${t("gal_photo_cap")} ${n}`}>
             <GridImg src={photoAll[n]} alt={t("gal_photo_cap")} width={800} height={601} aspect="aspect-[4/3]" delay={Math.min(idx, 11) * 40} />
-            {overlay(t("gal_photo_cap"), t("gal_photo_sub"))}
+            {overlay()}
           </button>
         </figure>
       ))}
@@ -554,7 +554,6 @@ export default function App() {
                 <GridImg src={posterAll[v.id]} alt={`${t("gal_video_cap")} ${i + 1}`} width={360} height={640} aspect="aspect-[9/16]" delay={Math.min(i % 12, 11) * 40} />
                 <span className="absolute inset-0 bg-gradient-to-t from-[#000000]/85 via-transparent to-transparent opacity-70 transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out group-hover:opacity-100" aria-hidden="true" />
                 <span className="absolute inset-0 grid place-items-center"><span className={cn("grid size-14 place-items-center rounded-full bg-[#067490] text-white shadow-xl shadow-black/40 transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out group-hover:scale-105 group-hover:bg-[#25bddc]", loadingVid === v.id && "animate-pulse")}><Play className="ms-0.5 size-6" fill="currentColor" aria-hidden="true" /></span></span>
-                <span aria-hidden="true" className="absolute bottom-3 start-3 max-w-[70%] translate-y-2 text-start opacity-0 transition-[transform,opacity] duration-300 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100"><span className="block text-sm font-bold text-white">{t("gal_video_cap")}</span><span className="block text-xs font-semibold text-white/90">{t("gal_video_sub")}</span></span>
                 <span className="absolute bottom-3 end-3 rounded-full bg-black/70 px-2.5 py-1 text-xs font-semibold tabular-nums text-white">{v.dur}</span>
               </button>
             )}
