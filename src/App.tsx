@@ -582,7 +582,7 @@ export default function App() {
         <div className="flex h-14 w-full max-w-[1120px] items-center justify-between gap-2 rounded-lg border border-border bg-background px-3 sm:gap-4 sm:px-5 shadow-2xl shadow-black/20">
           <a href="#hero" className="font-display shrink-0 text-base font-extrabold sm:text-lg" aria-label="NEDLSALAH">NEDL<span className="text-accent">SALAH</span></a>
           <nav aria-label={t("aria_main")} className="hidden lg:block"><ul className="flex gap-1">
-            {NAV.map(([id, k]) => <li key={id}><a href={id === "work" ? "#/work" : `#${id}`} aria-current={active === id ? "page" : undefined} className={cn("inline-flex min-h-11 items-center rounded-full px-3 py-1.5 text-sm font-medium transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out hover:bg-brand/20 hover:text-foreground", active === id ? "bg-brand/15 text-accent shadow-[inset_0_-2px_0_var(--accent)]" : "text-muted-foreground")}>{t(k)}</a></li>)}
+            {NAV.map(([id, k]) => <li key={id}><a href={id === "work" ? "#/work" : `#${id}`} aria-current={active === id ? "page" : undefined} className={cn("inline-flex min-h-11 items-center px-3 py-1.5 text-sm font-medium transition-[color,box-shadow] duration-200 ease-out hover:text-foreground", active === id ? "text-accent shadow-[inset_0_-1px_0_var(--accent)]" : "text-muted-foreground")}>{t(k)}</a></li>)}
           </ul></nav>
           <div className="flex items-center gap-1">
             <button type="button" onClick={() => setLang(lang === "en" ? "ar" : "en")} aria-label={t("aria_lang")} aria-pressed={lang === "ar"} className="min-h-11 min-w-11 rounded-full px-2 py-1.5 text-xs sm:px-3 font-semibold hover:bg-brand/20">
