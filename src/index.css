@@ -162,3 +162,8 @@ html{scrollbar-color:var(--brand) var(--background);scrollbar-width:thin}
 ::-webkit-scrollbar-thumb{background:var(--brand);border:2px solid var(--background);border-radius:999px}
 ::-webkit-scrollbar-thumb:hover{background:var(--accent)}
 ::-webkit-scrollbar-corner{background:var(--background)}
+
+/* No layered wall/line shadows behind sections or Load more: flat panels */
+section,.work-frame,header>div{box-shadow:none!important}
+.work-frame::after{box-shadow:none!important}
+@media (hover:hover){.work-frame:hover{box-shadow:none!important}}

@@ -90,7 +90,7 @@ function Heading({ text, className }: { text: string; className?: string }) {
   return <div className="rv" style={{ transitionDelay: "60ms" }}><h2 className={cn("font-display text-4xl font-extrabold leading-[.98] sm:text-6xl", className)}>{a}<span className="text-accent">{rest.join("")}</span></h2></div>
 }
 const Section = ({ id, alt, children }: { id: string; alt?: boolean; children: ReactNode }) => (
-  <section id={id} className={cn("relative scroll-mt-24 overflow-hidden py-14 sm:py-20 lg:py-24", alt && "border-y border-border/60 bg-surface/60")}><div className="relative mx-auto w-full max-w-[1240px] px-5 sm:px-8">{children}</div></section>
+  <section id={id} className={cn("relative scroll-mt-24 overflow-hidden py-14 sm:py-20 lg:py-24", alt && "")}><div className="relative mx-auto w-full max-w-[1240px] px-5 sm:px-8">{children}</div></section>
 )
 
 /* Brand-cyan scroll progress, plain scroll listener, transform only */
@@ -849,7 +849,7 @@ export default function App() {
 
         {/* CONTACT, copy left, details right */}
         <Section id="contact">
-          <div className="relative overflow-hidden rounded-lg border border-border bg-surface/70 px-6 py-8 shadow-2xl shadow-black/10 sm:px-10 sm:py-10">
+          <div className="relative overflow-hidden rounded-lg border border-border bg-surface/70 px-6 py-8 sm:px-10 sm:py-10">
             <div className="hero-glow pointer-events-none absolute inset-x-0 -top-24 mx-auto size-[420px] rounded-full" />
             <div className="relative grid gap-8 lg:grid-cols-[1fr_1fr] lg:gap-14">
               <div className="text-center lg:text-start">
