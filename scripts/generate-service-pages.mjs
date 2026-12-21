@@ -1,0 +1,185 @@
+// Generates static, indexable EN/AR service pages from src/data/i18n.json.
+// Preview build only until approved: pages land in public/ and are copied by Vite.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import path from "node:path"
+
+const root = path.resolve(import.meta.dirname, "..")
+const i18n = JSON.parse(readFileSync(path.join(root, "src/data/i18n.json"), "utf8"))
+const SITE = "https://nedlsalah.github.io/Web-v1"
+const WA = "https://wa.me/971588546363"
+
+const services = [
+  { n: 1, slug: "social-media-strategy-management", work: "design" },
+  { n: 2, slug: "post-graphic-design", work: "design" },
+  { n: 3, slug: "motion-graphic-videos", work: "video" },
+  { n: 4, slug: "paid-advertising", work: "design" },
+  { n: 5, slug: "websites-landing-pages", work: "design" },
+  { n: 6, slug: "photography-video", work: "photo" },
+]
+
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
+const strip = (s) => String(s).replace(/<[^>]+>/g, "")
+
+const css = `
+@font-face{font-family:"Bricolage Grotesque";src:url(/Web-v1/fonts/display.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:"Geist";src:url(/Web-v1/fonts/body.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"IBM Plex Sans Arabic";src:url(/Web-v1/fonts/arabic-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Sans Arabic";src:url(/Web-v1/fonts/arabic-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"IBM Plex Sans Arabic";src:url(/Web-v1/fonts/arabic-700.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--background:#0e0d12;--foreground:#f5f3ee;--surface:#15141a;--muted:#acaab4;--border:rgba(245,243,238,.1);--accent:#3cc1da;--brand:#0892b1}
+*{box-sizing:border-box}html{background:var(--background)}body{margin:0;background:var(--background);color:var(--foreground);font-family:"Geist",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+[dir=rtl] body{font-family:"IBM Plex Sans Arabic","Geist",system-ui,sans-serif}
+a{color:inherit}.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--border)}nav{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px}
+.logo{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;letter-spacing:.02em;text-decoration:none}.logo span{color:var(--accent)}
+.links{display:flex;gap:22px;align-items:center;font-size:14px}.links a{text-decoration:none;color:var(--muted)}.links a:hover{color:var(--foreground)}
+main{padding:72px 0 88px}.eyebrow{color:var(--accent);font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+h1{font-family:"Bricolage Grotesque","IBM Plex Sans Arabic",sans-serif;font-size:clamp(2.4rem,6vw,4.5rem);line-height:1.05;letter-spacing:-.02em;margin:14px 0 18px;max-width:16ch}
+.lead{color:var(--muted);font-size:1.15rem;max-width:62ch;margin:0 0 34px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:34px 0}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px}
+.card h2,.card h3{margin:0 0 8px;font-size:1.05rem}.card p{margin:0;color:var(--muted)}
+ul{list-style:none;padding:0;margin:0;display:grid;gap:12px}li{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px 20px}
+li::before{content:"◆";color:var(--accent);margin-inline-end:10px;font-size:.7em}
+.cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:38px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 26px;border-radius:999px;background:var(--brand);color:#fff;font-weight:700;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--brand)}
+.faq{margin-top:64px}.faq h2{font-size:1.8rem}.faq details{border-top:1px solid var(--border);padding:16px 0}.faq summary{cursor:pointer;font-weight:600}.faq p{color:var(--muted)}
+footer{border-top:1px solid var(--border);padding:28px 0;color:var(--muted);font-size:14px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:640px){.links a:not(:last-child){display:none}main{padding:48px 0 64px}}
+`
+
+function page({ lang, title, desc, canonical, alternates, body }) {
+  const t = i18n[lang]
+  const dir = lang === "ar" ? "rtl" : "ltr"
+  const other = lang === "ar" ? "en" : "ar"
+  return `<!doctype html>
+<html lang="${lang}" dir="${dir}" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="dark light" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1" />
+<meta name="description" content="${esc(desc)}" />
+<meta name="author" content="NEDLSALAH" />
+<meta name="theme-color" content="#0e0d12" />
+<meta property="og:title" content="${esc(title)}" />
+<meta property="og:description" content="${esc(desc)}" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="NEDLSALAH" />
+<meta property="og:locale" content="${lang === "ar" ? "ar_AE" : "en_US"}" />
+<meta property="og:locale:alternate" content="${lang === "ar" ? "en_US" : "ar_AE"}" />
+<meta property="og:url" content="${canonical}" />
+<meta property="og:image" content="${SITE}/img/og-cover.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="${esc(title)}" />
+<meta name="twitter:description" content="${esc(desc)}" />
+<meta name="twitter:image" content="${SITE}/img/og-cover.png" />
+<link rel="canonical" href="${canonical}" />
+${alternates.map(([l, href]) => `<link rel="alternate" hreflang="${l}" href="${href}" />`).join("\n")}
+<link rel="icon" type="image/png" sizes="32x32" href="/Web-v1/img/favicon/favicon-32x32.png" />
+<title>${esc(title)}</title>
+<style>${css}</style>
+</head>
+<body>
+<header><div class="wrap"><nav>
+<a class="logo" href="${lang === "ar" ? "/Web-v1/ar/" : "/Web-v1/"}">NEDL<span>SALAH</span></a>
+<div class="links">
+<a href="/Web-v1/#work">${esc(t.nav_work)}</a>
+<a href="${lang === "ar" ? "/Web-v1/ar/" : "/Web-v1/#services"}">${esc(t.nav_services)}</a>
+<a href="/Web-v1/#contact">${esc(t.nav_contact)}</a>
+<a href="${alternates.find(([l]) => l === other)[1]}" hreflang="${other}">${other.toUpperCase()}</a>
+</div></nav></div></header>
+<main><div class="wrap">${body}</div></main>
+<footer><div class="wrap">NEDLSALAH · ${esc(t.svc_desc)}</div></footer>
+</body>
+</html>
+`
+}
+
+const urls = []
+function write(rel, html) {
+  const file = path.join(root, "public", rel)
+  mkdirSync(path.dirname(file), { recursive: true })
+  writeFileSync(file, html)
+}
+
+for (const lang of ["en", "ar"]) {
+  const t = i18n[lang]
+  for (const s of services) {
+    const title = t[`svc${s.n}_title`]
+    const desc = t[`svc${s.n}_desc`]
+    const items = [1, 2, 3, 4].map((i) => t[`svc${s.n}_li${i}`])
+    const enUrl = `${SITE}/services/${s.slug}/`
+    const arUrl = `${SITE}/ar/services/${s.slug}/`
+    const canonical = lang === "ar" ? arUrl : enUrl
+    const waText = encodeURIComponent(lang === "ar" ? `مرحباً، أحتاج: ${title}` : `Hi, I need: ${title}`)
+    const body = `
+<p class="eyebrow">${esc(t.svc_eyebrow)}</p>
+<h1>${esc(title)}</h1>
+<p class="lead">${esc(desc)}</p>
+<ul>${items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>
+<div class="cta">
+<a class="btn" href="${WA}?text=${waText}" target="_blank" rel="noopener noreferrer">${esc(t.hero_cta_services)}</a>
+<a class="btn ghost" href="/Web-v1/#/work/${s.work}">${esc(t.svc_examples)}</a>
+</div>
+<section class="faq"><h2>${esc(strip(t.faq_title))}</h2>
+${[1, 2, 3, 4].map((i) => `<details><summary>${esc(t[`faq${i}_q`])}</summary><p>${esc(t[`faq${i}_a`])}</p></details>`).join("")}
+</section>`
+    write(lang === "ar" ? `ar/services/${s.slug}/index.html` : `services/${s.slug}/index.html`, page({
+      lang,
+      title: `${title} | NEDLSALAH`,
+      desc,
+      canonical,
+      alternates: [["en", enUrl], ["ar", arUrl], ["x-default", enUrl]],
+      body,
+    }))
+    urls.push({ loc: canonical, en: enUrl, ar: arUrl, priority: "0.8" })
+  }
+}
+
+// Arabic home counterpart
+{
+  const t = i18n.ar
+  const cards = services.map((s) => `
+<a class="card" href="/Web-v1/ar/services/${s.slug}/" style="text-decoration:none">
+<h3>${esc(t[`svc${s.n}_title`])}</h3><p>${esc(t[`svc${s.n}_desc`])}</p></a>`).join("")
+  const body = `
+<p class="eyebrow">${esc(t.hero_badge)}</p>
+<h1>${esc(t.hero_h1)}</h1>
+<p class="lead">${esc(t.hero_lead)}</p>
+<div class="cta"><a class="btn" href="${WA}" target="_blank" rel="noopener noreferrer">${esc(t.hero_cta_services)}</a>
+<a class="btn ghost" href="/Web-v1/#/work/design">${esc(t.hero_cta_contact)}</a></div>
+<div class="grid">${cards}</div>`
+  write("ar/index.html", page({
+    lang: "ar",
+    title: `NEDLSALAH | ${t.hero_h1}`,
+    desc: t.hero_lead,
+    canonical: `${SITE}/ar/`,
+    alternates: [["en", `${SITE}/`], ["ar", `${SITE}/ar/`], ["x-default", `${SITE}/`]],
+    body,
+  }))
+}
+
+const sitemapUrls = [
+  { loc: `${SITE}/`, en: `${SITE}/`, ar: `${SITE}/ar/`, priority: "1.0" },
+  { loc: `${SITE}/ar/`, en: `${SITE}/`, ar: `${SITE}/ar/`, priority: "1.0" },
+  ...urls,
+]
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${sitemapUrls.map((u) => `  <url>
+    <loc>${u.loc}</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="${u.en}" />
+    <xhtml:link rel="alternate" hreflang="ar" href="${u.ar}" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="${u.en}" />
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>${u.priority}</priority>
+  </url>`).join("\n")}
+</urlset>
+`
+writeFileSync(path.join(root, "public/sitemap.xml"), sitemap)
+console.log(`Generated ${urls.length} service pages + Arabic home, sitemap with ${sitemapUrls.length} URLs`)

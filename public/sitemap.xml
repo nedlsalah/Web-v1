@@ -1,9 +1,129 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://nedlsalah.github.io/Web-v1/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nedlsalah.github.io/Web-v1/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nedlsalah.github.io/Web-v1/ar/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nedlsalah.github.io/Web-v1/" />
     <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://nedlsalah.github.io/Web-v1/ar/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nedlsalah.github.io/Web-v1/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nedlsalah.github.io/Web-v1/ar/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nedlsalah.github.io/Web-v1/" />
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://nedlsalah.github.io/Web-v1/services/social-media-strategy-management/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nedlsalah.github.io/Web-v1/services/social-media-strategy-management/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nedlsalah.github.io/Web-v1/ar/services/social-media-strategy-management/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nedlsalah.github.io/Web-v1/services/social-media-strategy-management/" />
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nedlsalah.github.io/Web-v1/services/post-graphic-design/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nedlsalah.github.io/Web-v1/services/post-graphic-design/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nedlsalah.github.io/Web-v1/ar/services/post-graphic-design/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nedlsalah.github.io/Web-v1/services/post-graphic-design/" />
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nedlsalah.github.io/Web-v1/services/motion-graphic-videos/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nedlsalah.github.io/Web-v1/services/motion-graphic-videos/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nedlsalah.github.io/Web-v1/ar/services/motion-graphic-videos/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nedlsalah.github.io/Web-v1/services/motion-graphic-videos/" />
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nedlsalah.github.io/Web-v1/services/paid-advertising/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nedlsalah.github.io/Web-v1/services/paid-advertising/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nedlsalah.github.io/Web-v1/ar/services/paid-advertising/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nedlsalah.github.io/Web-v1/services/paid-advertising/" />
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nedlsalah.github.io/Web-v1/services/websites-landing-pages/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nedlsalah.github.io/Web-v1/services/websites-landing-pages/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nedlsalah.github.io/Web-v1/ar/services/websites-landing-pages/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nedlsalah.github.io/Web-v1/services/websites-landing-pages/" />
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nedlsalah.github.io/Web-v1/services/photography-video/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nedlsalah.github.io/Web-v1/services/photography-video/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nedlsalah.github.io/Web-v1/ar/services/photography-video/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nedlsalah.github.io/Web-v1/services/photography-video/" />
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nedlsalah.github.io/Web-v1/ar/services/social-media-strategy-management/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nedlsalah.github.io/Web-v1/services/social-media-strategy-management/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nedlsalah.github.io/Web-v1/ar/services/social-media-strategy-management/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nedlsalah.github.io/Web-v1/services/social-media-strategy-management/" />
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nedlsalah.github.io/Web-v1/ar/services/post-graphic-design/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nedlsalah.github.io/Web-v1/services/post-graphic-design/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nedlsalah.github.io/Web-v1/ar/services/post-graphic-design/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nedlsalah.github.io/Web-v1/services/post-graphic-design/" />
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nedlsalah.github.io/Web-v1/ar/services/motion-graphic-videos/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nedlsalah.github.io/Web-v1/services/motion-graphic-videos/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nedlsalah.github.io/Web-v1/ar/services/motion-graphic-videos/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nedlsalah.github.io/Web-v1/services/motion-graphic-videos/" />
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nedlsalah.github.io/Web-v1/ar/services/paid-advertising/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nedlsalah.github.io/Web-v1/services/paid-advertising/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nedlsalah.github.io/Web-v1/ar/services/paid-advertising/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nedlsalah.github.io/Web-v1/services/paid-advertising/" />
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nedlsalah.github.io/Web-v1/ar/services/websites-landing-pages/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nedlsalah.github.io/Web-v1/services/websites-landing-pages/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nedlsalah.github.io/Web-v1/ar/services/websites-landing-pages/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nedlsalah.github.io/Web-v1/services/websites-landing-pages/" />
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nedlsalah.github.io/Web-v1/ar/services/photography-video/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nedlsalah.github.io/Web-v1/services/photography-video/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://nedlsalah.github.io/Web-v1/ar/services/photography-video/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nedlsalah.github.io/Web-v1/services/photography-video/" />
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
 </urlset>
