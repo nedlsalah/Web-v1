@@ -137,6 +137,12 @@ section{position:relative}
 @media (hover:none){.work-frame:hover{transform:none}}
 
 /* v45 bold teal editorial sections, hero restored text-only */
-.work-frame{border-radius:3px!important}
-header>div{border-radius:3px!important}
+
 section h2{max-width:12ch}
+
+/* v50 unified radius system: cards/frames/nav 16px, fields/chips 12px, pills stay pill */
+:root{--radius-card:1rem;--radius-control:.75rem}
+.rounded-lg,.rounded-xl,.work-frame,header>div{border-radius:var(--radius-card)!important}
+.rounded-md{border-radius:var(--radius-control)!important}
+:focus-visible{border-radius:var(--radius-card)}
+.tst-viewport:focus-within{border-radius:var(--radius-card)}

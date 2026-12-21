@@ -519,7 +519,7 @@ export default function App() {
     </span>
   )
   const designGrid = (items: readonly string[]) => (
-    <div className="mt-6 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-3">
+    <div className="mt-6 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
       {items.map((id, idx) => { const i = DESIGN_WORK.indexOf(id as typeof DESIGN_WORK[number]); return (
         <figure key={id}>
           <a href={`#/work/design/${id}`} className="work-frame group relative block overflow-hidden rounded-lg border border-border shadow-sm transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/25 focus-visible:-translate-y-0.5 focus-visible:border-accent/70" aria-label={`${t("work_open_project")}: ${t(`gal_d${i + 1}`)}`}>
@@ -685,7 +685,7 @@ export default function App() {
           </ul></R>
           {catTabs(filter, false)}
           <p role="status" aria-live="polite" className="sr-only">{(filter === "design" && !gal.design) || (filter === "photo" && !gal.photoA) || (filter === "video" && !gal.postersA) ? t("gallery_loading") : ""}</p>
-          {filter === "design" && designGrid(DESIGN_WORK.slice(0, 6))}
+          {filter === "design" && designGrid(DESIGN_WORK)}
           {filter === "photo" && photoGrid(PHOTO_WORK.slice(0, 8))}
           {filter === "video" && videoGrid(VIDEO_WORK.slice(0, 4))}
           <R d={100}><p className="mx-auto mt-7 max-w-2xl text-center text-sm leading-relaxed text-muted-foreground">{t("work_note")}</p></R>
