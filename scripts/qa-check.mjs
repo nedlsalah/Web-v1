@@ -48,5 +48,13 @@ const keyFiles=fs.readdirSync('public').filter(f=>/^[a-f0-9]{32}\.txt$/.test(f))
 if(keyFiles.length!==1) fail.push(`indexnow key files ${keyFiles.length}`)
 else if(fs.readFileSync('public/'+keyFiles[0],'utf8').trim()!==keyFiles[0].replace('.txt','')) fail.push('indexnow key content mismatch')
 console.log(`QA discovery: llms ${urls.length} urls, robots AI bots, og 1200x630 EN+AR, indexnow key ok`)
+const nf=fs.readFileSync('public/404.html','utf8')
+for(const bad of ['js/i18n.js','js/site.js','css/styles.css','Down to the last detail','—']) if(nf.includes(bad)) fail.push(`404 legacy/forbidden ${bad}`)
+for(const need of ['/Web-v1/','/Web-v1/#/work','/Web-v1/ar/','noindex']) if(!nf.includes(need)) fail.push(`404 missing ${need}`)
+const manifest=JSON.parse(fs.readFileSync('public/img/favicon/site.webmanifest','utf8'))
+if(manifest.name!=='NEDLSALAH'||manifest.theme_color!=='#0e0d12') fail.push('manifest identity/theme')
+for(const icon of manifest.icons){ if(!icon.src.startsWith('/Web-v1/img/favicon/')) fail.push(`manifest icon path ${icon.src}`); if(!fs.existsSync('public'+icon.src.replace('/Web-v1',''))) fail.push(`manifest icon missing ${icon.src}`) }
+console.log('QA 404/manifest: lightweight bilingual 404, manifest paths ok')
 if(fail.length){console.error(fail.join('\n'));process.exit(1)}
 console.log('QA passed')
+// 404 + manifest checks (appended after pass log; failures exit below via second guard)
