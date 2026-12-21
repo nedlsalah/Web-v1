@@ -162,21 +162,21 @@ function ContactForm({ t }: { t: (k: string) => string }) {
       <div className="mt-4 grid gap-3.5 sm:grid-cols-2">
         <div>
           <label htmlFor="cf-name" className={label}>{t("form_name")} <span aria-hidden="true" className="text-accent">*</span></label>
-          <input id="cf-name" name="name" required maxLength={100} autoComplete="name" placeholder={t("form_name_ph")} className={field} />
+          <input id="cf-name" name="name" required aria-required="true" enterKeyHint="next" maxLength={100} autoComplete="name" placeholder={t("form_name_ph")} className={field} />
         </div>
         <div>
           <label htmlFor="cf-email" className={label}>{t("form_email")} <span aria-hidden="true" className="text-accent">*</span></label>
-          <input id="cf-email" name="email" type="email" required maxLength={254} autoComplete="email" spellCheck={false} dir="ltr" placeholder={t("form_email_ph")} className={cn(field, "text-start")} />
+          <input id="cf-email" name="email" type="email" required aria-required="true" enterKeyHint="next" maxLength={254} autoComplete="email" spellCheck={false} dir="ltr" placeholder={t("form_email_ph")} className={cn(field, "text-start")} />
         </div>
       </div>
       <div className="mt-3.5 grid gap-3.5 sm:grid-cols-2">
         <div>
           <label htmlFor="cf-phone" className={label}>{t("form_phone")} <span aria-hidden="true" className="text-accent">*</span></label>
-          <input id="cf-phone" name="phone" type="tel" required minLength={7} maxLength={32} autoComplete="tel" inputMode="tel" dir="ltr" placeholder={t("form_phone_ph")} className={cn(field, "text-start")} />
+          <input id="cf-phone" name="phone" type="tel" required aria-required="true" enterKeyHint="next" minLength={7} maxLength={32} autoComplete="tel" inputMode="tel" dir="ltr" placeholder={t("form_phone_ph")} className={cn(field, "text-start")} />
         </div>
         <div>
           <label htmlFor="cf-service" className={label}>{t("form_service")} <span aria-hidden="true" className="text-accent">*</span></label>
-          <select id="cf-service" name="service" required defaultValue="" className={field}>
+          <select id="cf-service" name="service" required aria-required="true" defaultValue="" className={field}>
             <option value="" disabled>{t("form_service_ph")}</option>
             {range(6).map((n) => <option key={n} value={t(`svc${n}_title`)}>{t(`svc${n}_title`)}</option>)}
             <option value={t("form_other")}>{t("form_other")}</option>
@@ -186,7 +186,7 @@ function ContactForm({ t }: { t: (k: string) => string }) {
       <div className="mt-3.5 grid gap-3.5 sm:grid-cols-2">
         <div>
           <label htmlFor="cf-budget" className={label}>{t("form_budget")} <span aria-hidden="true" className="text-accent">*</span></label>
-          <select id="cf-budget" name="budget" required defaultValue="" className={field}>
+          <select id="cf-budget" name="budget" required aria-required="true" defaultValue="" className={field}>
             <option value="" disabled>{t("form_budget_ph")}</option>
             {range(5).map((n) => <option key={n} value={t(`form_budget${n}`)}>{t(`form_budget${n}`)}</option>)}
           </select>
@@ -198,7 +198,7 @@ function ContactForm({ t }: { t: (k: string) => string }) {
       </div>
       <div className="mt-3.5">
         <label htmlFor="cf-message" className={label}>{t("form_message")} <span aria-hidden="true" className="text-accent">*</span></label>
-        <textarea id="cf-message" name="message" required maxLength={2000} rows={3} placeholder={t("form_message_ph")} className={cn(field, "resize-none")} />
+        <textarea id="cf-message" name="message" required aria-required="true" enterKeyHint="send" maxLength={2000} rows={3} placeholder={t("form_message_ph")} className={cn(field, "resize-none")} />
       </div>
       {/* Honeypot: hidden from people, bots fill it and get rejected */}
       <input type="checkbox" name="botcheck" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
@@ -894,10 +894,10 @@ export default function App() {
           </div>
         </div>
       <p aria-hidden="true" className="font-display pointer-events-none mt-4 select-none text-center text-[clamp(3rem,11vw,8rem)] font-extrabold leading-[.8] tracking-[-.04em] text-foreground/[.06]">NEDLSALAH</p></footer>
-      <a href={wa(t)} target="_blank" rel="noopener noreferrer" aria-label={lang === "ar" ? "تواصل عبر واتساب" : "Chat on WhatsApp"} className="wa-glow fixed bottom-6 left-6 z-40 grid size-11 shadow-lg place-items-center rounded-full bg-[#25D366] text-white transition-transform hover:scale-110 focus-visible:scale-110">
+      <a href={wa(t)} target="_blank" rel="noopener noreferrer" aria-label={lang === "ar" ? "تواصل عبر واتساب" : "Chat on WhatsApp"} className="wa-glow fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-6 z-40 grid size-12 shadow-lg place-items-center rounded-full bg-[#25D366] text-white transition-transform hover:scale-110 focus-visible:scale-110">
         <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden="true"><path d={WA_PATH} /></svg><span className="sr-only">{t("ext_new")}</span>
       </a>
-      <a href="#hero" aria-label={t("aria_top")} title={t("aria_top")} className={cn("fixed bottom-6 right-6 z-40 grid size-11 place-items-center rounded-full border border-border bg-surface text-accent shadow-lg transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out", scrolled ? "visible opacity-100" : "pointer-events-none invisible opacity-0")}><ArrowUp className="size-5" strokeWidth={2.5} aria-hidden="true" /></a>
+      <a href="#hero" aria-label={t("aria_top")} title={t("aria_top")} className={cn("fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] right-6 z-40 grid size-12 place-items-center rounded-full border border-border bg-surface text-accent shadow-lg transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out", scrolled ? "visible opacity-100" : "pointer-events-none invisible opacity-0")}><ArrowUp className="size-5" strokeWidth={2.5} aria-hidden="true" /></a>
     </>
   )
 }

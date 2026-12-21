@@ -167,3 +167,9 @@ html{scrollbar-color:var(--brand) var(--background);scrollbar-width:thin}
 section,.work-frame,header>div{box-shadow:none!important}
 .work-frame::after{box-shadow:none!important}
 @media (hover:hover){.work-frame:hover{box-shadow:none!important}}
+
+/* Final phases: mobile safe areas, tap clarity, text scaling, print */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+@media (max-width:640px){input,select,textarea{font-size:16px}footer{padding-bottom:5.5rem}}
+@media print{header,footer a[href^="https://wa.me"],.wa-glow{display:none!important}body{background:#fff;color:#000}section{break-inside:avoid}}
