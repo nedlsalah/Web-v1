@@ -60,7 +60,7 @@ function R({ children, className, d = 0 }: { children: ReactNode; className?: st
 function DetailImg({ src, cover, alt, label, delay, onClick }: { src: string; cover?: string; alt: string; label: string; delay: number; onClick: () => void }) {
   const [loaded, setLoaded] = useState(false)
   return <button type="button" onClick={onClick} aria-label={label} className="work-frame group relative mb-5 block min-h-44 w-full break-inside-avoid overflow-hidden rounded-lg border border-border bg-surface shadow-sm transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/20 sm:mb-6">
-    {cover && <img src={cover} alt="" aria-hidden="true" className={cn("absolute inset-0 h-full w-full scale-110 object-cover blur-2xl transition-opacity duration-700", loaded ? "opacity-0" : "animate-pulse opacity-70")} />}
+    {cover && !loaded && <img src={cover} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-110 animate-pulse object-cover opacity-70 blur-2xl" />}
     {!loaded && <span aria-hidden="true" className="absolute inset-0 animate-pulse bg-brand/10" />}
     <img src={src} alt={alt} loading="lazy" decoding="async" ref={(el) => { if (el?.complete && el.naturalWidth > 0) setLoaded(true) }} onLoad={() => setLoaded(true)} onError={() => setLoaded(true)} style={{ transitionDelay: `${delay}ms` }} className={cn("relative w-full object-cover transition-[opacity,filter,transform] duration-700 ease-out group-hover:scale-[1.015]", loaded ? "scale-100 opacity-100 blur-0" : "scale-[1.03] opacity-0 blur-xl")} />
   </button>
@@ -76,7 +76,7 @@ function GridImg({ src, alt, width, height, aspect, delay = 0 }: { src?: string;
   const markLoaded = () => { if (!marked.current) { marked.current = true; requestAnimationFrame(() => requestAnimationFrame(() => setLoaded(true))) } }
   if (!src) return <span className={cn("relative block w-full animate-pulse overflow-hidden bg-surface", aspect)} aria-hidden="true"><span className="absolute inset-0 animate-pulse bg-gradient-to-br from-brand/25 via-brand/10 to-transparent" /></span>
   return <span className={cn("relative block w-full overflow-hidden bg-surface", aspect)}>
-    <img src={src} alt="" aria-hidden="true" className={cn("absolute inset-0 h-full w-full scale-110 object-cover blur-2xl transition-opacity duration-700", loaded ? "opacity-0" : "animate-pulse opacity-70")} />
+    {!loaded && <img src={src} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-110 animate-pulse object-cover opacity-70 blur-2xl" />}
     {!loaded && <span aria-hidden="true" className="absolute inset-0 animate-pulse bg-brand/10" />}
     <img src={src} alt={alt} loading="lazy" decoding="async" width={width} height={height} ref={(el) => { if (el?.complete && el.naturalWidth > 0) markLoaded() }} onLoad={markLoaded} onError={markLoaded} style={{ transitionDelay: `${delay}ms` }} className={cn("absolute inset-0 h-full w-full object-cover transition-[opacity,filter,transform] duration-700 ease-out group-hover:scale-[1.03]", loaded ? "scale-100 opacity-100 blur-0" : "scale-[1.03] opacity-0 blur-xl")} />
   </span>
@@ -215,8 +215,8 @@ function ContactForm({ t }: { t: (k: string) => string }) {
       </button>
       </div>
       <p id="form-note" className="mt-3 text-[13px] leading-relaxed text-muted-foreground">{t("form_note")}</p>
-      {state === "success" && <p role="status" className="mt-2.5 flex items-center gap-1.5 text-sm font-medium text-accent"><Check className="size-4 shrink-0" />{t("form_success")}</p>}
-      {state === "error" && <p role="alert" className="mt-2.5 text-sm font-medium text-red-600 dark:text-red-400">{t("form_error")}</p>}
+      <div aria-live="polite" aria-atomic="true">{state === "success" && <p role="status" className="mt-2.5 flex items-center gap-1.5 text-sm font-medium text-accent"><Check className="size-4 shrink-0" />{t("form_success")}</p>}
+      {state === "error" && <p role="alert" className="mt-2.5 text-sm font-medium text-red-600 dark:text-red-400">{t("form_error")}</p>}</div>
     </form>
   )
 }
@@ -242,6 +242,9 @@ export default function App() {
   const [faq, setFaq] = useState(-1)
   const [scrolled, setScrolled] = useState(false)
   const [active, setActive] = useState("")
+  const returnFocus = useRef<HTMLElement | null>(null)
+  const lightboxTouch = useRef<number | null>(null)
+  const tstVisible = useRef(true)
 
   const t = (k: string) => { const v = D[lang][k] ?? D.en[k]; return typeof v === "string" ? v : "" }
 
@@ -327,21 +330,38 @@ export default function App() {
   useEffect(() => {
     const d = document.documentElement
     d.lang = lang; d.dir = lang === "ar" ? "rtl" : "ltr"; d.dataset.theme = theme
-    document.title = t("doc_title")
-    document.querySelector('meta[name="description"]')?.setAttribute("content", t("hero_lead"))
+    const pageTitle = route.page === "work" ? `${t("nav_work")} | NEDLSALAH` : t("doc_title")
+    const pageDesc = route.page === "work" ? t("work_page_desc") : t("hero_lead")
+    document.title = pageTitle
+    document.querySelector('meta[name="description"]')?.setAttribute("content", pageDesc)
+    document.querySelector('meta[property="og:title"]')?.setAttribute("content", pageTitle)
+    document.querySelector('meta[property="og:description"]')?.setAttribute("content", pageDesc)
+    document.querySelector('meta[name="twitter:title"]')?.setAttribute("content", pageTitle)
+    document.querySelector('meta[name="twitter:description"]')?.setAttribute("content", pageDesc)
     document.querySelector('meta[property="og:locale"]')?.setAttribute("content", lang === "ar" ? "ar_AE" : "en_US")
     store.set("site-lang", lang)
-  }, [lang, theme])
+  }, [lang, theme, route.page])
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { setLightbox(null); setMenu(false) }
+      if (e.key === "Tab" && (lightbox || menu)) {
+        const root = document.querySelector(lightbox ? '[role="dialog"]' : "#mobile-menu")
+        const focusables = root ? Array.from(root.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input,select,textarea,[tabindex]:not([tabindex="-1"])')).filter((el) => el.offsetParent !== null) : []
+        if (focusables.length) {
+          const first = focusables[0], last = focusables[focusables.length - 1]
+          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+        }
+      }
+      else if (e.key === "Escape") { setLightbox(null); setMenu(false) }
       else if (lightbox && e.key === "ArrowRight") stepLightbox(lang === "ar" ? -1 : 1)
       else if (lightbox && e.key === "ArrowLeft") stepLightbox(lang === "ar" ? 1 : -1)
     }
     addEventListener("keydown", onKey)
     return () => removeEventListener("keydown", onKey)
-  }, [lightbox, lang])
+  }, [lightbox, menu, lang])
   useEffect(() => {
+    if (menu || lightbox) { if (!returnFocus.current) returnFocus.current = document.activeElement as HTMLElement | null }
+    else if (returnFocus.current) { returnFocus.current.focus({ preventScroll: true }); returnFocus.current = null }
     document.body.style.overflow = menu || lightbox ? "hidden" : ""
     return () => { document.body.style.overflow = "" }
   }, [menu, lightbox])
@@ -383,7 +403,10 @@ export default function App() {
     if (!track) return
     // Always auto-move: no reduced-motion / fx gating (owner's explicit requirement)
     let raf = 0; let last = performance.now()
+    const io = new IntersectionObserver((es) => { tstVisible.current = es.some((e) => e.isIntersecting) }, { rootMargin: "120px 0px" })
+    io.observe(track)
     const tick = (now: number) => {
+      if (document.hidden || !tstVisible.current) { last = now; raf = requestAnimationFrame(tick); return }
       const dt = Math.min((now - last) / 1000, 0.05); last = now
       const half = (track.children[0] as HTMLElement | undefined)?.offsetWidth ?? 0
       if (tstDrag.current?.active) {
@@ -405,7 +428,7 @@ export default function App() {
       raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
+    return () => { cancelAnimationFrame(raf); io.disconnect() }
   }, [route.page])
   const tstPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     tstDrag.current = { id: e.pointerId, startX: e.clientX, startY: e.clientY, lastX: e.clientX, lastT: performance.now(), vel: 0, moved: false, active: true }
@@ -455,7 +478,7 @@ export default function App() {
     const Icon = SVC_ICONS[i]
     return <li key={n} className="rv border-b border-border" style={{ transitionDelay: `${i * 50}ms` }}>
       <h3><button type="button" onClick={() => setOpen(isOpen ? -1 : i)} aria-expanded={isOpen} aria-controls={`svc${n}`} className="flex min-h-11 w-full items-center gap-3 py-3 text-start">
-        <span className={cn("grid size-9 shrink-0 place-items-center rounded-md transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out", isOpen ? "bg-brand text-white" : "bg-brand/15 text-accent")}><Icon className="size-5" aria-hidden="true" /></span>
+        <span className={cn("grid size-9 shrink-0 place-items-center rounded-md transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out", isOpen ? "bg-[#067490] text-white" : "bg-brand/15 text-accent")}><Icon className="size-5" aria-hidden="true" /></span>
         <span className="font-display flex-1 text-base font-semibold sm:text-lg">{t(`svc${n}_title`)}</span>
         <span className="text-sm tabular-nums text-accent">0{n}</span>
         <Plus aria-hidden="true" className={cn("size-5 shrink-0 text-accent transition-transform duration-200 ease-out", isOpen && "rotate-45")} />
@@ -490,7 +513,7 @@ export default function App() {
   const posterAll = { ...gal.postersA, ...gal.postersB, ...gal.postersC, ...gal.postersD }
   const overlay = () => (
     <span aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-end justify-end bg-gradient-to-t from-[#04222b]/70 via-[#0892b1]/15 to-transparent p-4 opacity-0 transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out group-hover:opacity-100 group-focus-visible:opacity-100">
-      <span className="grid size-10 translate-y-3 place-items-center rounded-full bg-brand text-white shadow-lg shadow-black/30 transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out group-hover:translate-y-0 group-focus-visible:translate-y-0">
+      <span className="grid size-10 translate-y-3 place-items-center rounded-full bg-[#067490] text-white shadow-lg shadow-black/30 transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out group-hover:translate-y-0 group-focus-visible:translate-y-0">
         <ArrowUpRight className="size-5 flip" aria-hidden="true" />
       </span>
     </span>
@@ -529,7 +552,7 @@ export default function App() {
               <button type="button" disabled={!posterAll[v.id]} onClick={() => playVideo(v.id)} onPointerEnter={() => prefetchVideo(v.id)} onFocus={() => prefetchVideo(v.id)} onTouchStart={() => prefetchVideo(v.id)} className="group relative block w-full" aria-label={`${t("gal_play")}: ${`${t("gal_video_cap")} ${i + 1}`}`}>
                 <GridImg src={posterAll[v.id]} alt={`${t("gal_video_cap")} ${i + 1}`} width={360} height={640} aspect="aspect-[9/16]" delay={Math.min(i % 12, 11) * 40} />
                 <span className="absolute inset-0 bg-gradient-to-t from-[#000000]/85 via-transparent to-transparent opacity-70 transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out group-hover:opacity-100" aria-hidden="true" />
-                <span className="absolute inset-0 grid place-items-center"><span className={cn("grid size-14 place-items-center rounded-full bg-brand text-white shadow-xl shadow-black/40 transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out group-hover:scale-105 group-hover:bg-[#25bddc]", loadingVid === v.id && "animate-pulse")}><Play className="ms-0.5 size-6" fill="currentColor" aria-hidden="true" /></span></span>
+                <span className="absolute inset-0 grid place-items-center"><span className={cn("grid size-14 place-items-center rounded-full bg-[#067490] text-white shadow-xl shadow-black/40 transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out group-hover:scale-105 group-hover:bg-[#25bddc]", loadingVid === v.id && "animate-pulse")}><Play className="ms-0.5 size-6" fill="currentColor" aria-hidden="true" /></span></span>
                 <span className="absolute bottom-3 end-3 rounded-full bg-black/70 px-2.5 py-1 text-xs font-semibold tabular-nums text-white">{v.dur}</span>
               </button>
             )}
@@ -540,24 +563,24 @@ export default function App() {
   const catTabs = (current: string, hrefMode: boolean) => (
     <div role="group" aria-label={t("aria_filter")} className="mt-5 flex flex-wrap gap-2">
       {FILTERS.map(([f, k]) => hrefMode
-        ? <a key={f} href={`#/work/${f}`} aria-current={current === f ? "page" : undefined} className={cn("inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm font-medium transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out hover:-translate-y-0.5", current === f ? "border-transparent bg-brand text-white" : "border-border hover:bg-brand/15")}>{t(k)}<span className="ms-2 font-semibold tabular-nums">{f === "design" ? DESIGN_WORK.length : f === "photo" ? PHOTO_WORK.length : VIDEO_WORK.length}</span></a>
-        : <button key={f} type="button" aria-pressed={current === f} onClick={() => { setFilter(f); setPlaying(null); loadGallery(f) }} className={cn("min-h-11 rounded-full border px-4 py-2 text-sm font-medium transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out hover:-translate-y-0.5", current === f ? "border-transparent bg-brand text-white" : "border-border hover:bg-brand/15")}>{t(k)}<span className="ms-2 font-semibold tabular-nums">{f === "design" ? DESIGN_WORK.length : f === "photo" ? PHOTO_WORK.length : VIDEO_WORK.length}</span></button>)}
+        ? <a key={f} href={`#/work/${f}`} aria-current={current === f ? "page" : undefined} className={cn("inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm font-medium transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out hover:-translate-y-0.5", current === f ? "border-transparent bg-[#067490] text-white" : "border-border hover:bg-brand/15")}>{t(k)}<span className="ms-2 font-semibold tabular-nums">{f === "design" ? DESIGN_WORK.length : f === "photo" ? PHOTO_WORK.length : VIDEO_WORK.length}</span></a>
+        : <button key={f} type="button" aria-pressed={current === f} onClick={() => { setFilter(f); setPlaying(null); loadGallery(f) }} className={cn("min-h-11 rounded-full border px-4 py-2 text-sm font-medium transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out hover:-translate-y-0.5", current === f ? "border-transparent bg-[#067490] text-white" : "border-border hover:bg-brand/15")}>{t(k)}<span className="ms-2 font-semibold tabular-nums">{f === "design" ? DESIGN_WORK.length : f === "photo" ? PHOTO_WORK.length : VIDEO_WORK.length}</span></button>)}
     </div>
   )
   const btn = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold transition-[transform,background-color,border-color,color,opacity] duration-200 ease-out hover:-translate-y-0.5"
-  const btnPrimary = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand px-8 text-sm font-semibold text-white shadow-xl shadow-brand/25 hover:bg-[#067490] transition-[transform,box-shadow,opacity] duration-200 ease-out hover:-translate-y-0.5"
+  const btnPrimary = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#067490] px-8 text-sm font-semibold text-white shadow-xl shadow-brand/25 hover:bg-[#067490] transition-[transform,box-shadow,opacity] duration-200 ease-out hover:-translate-y-0.5"
   const proofCounts = [["design", "8", "work_count_design"], ["photo", String(PHOTO_WORK.length), "work_count_photo"], ["video", String(VIDEO_WORK.length), "work_count_video"]] as const
 
   return (
     <>
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-brand focus:px-4 focus:py-2 focus:text-white">{t("skip")}</a>
+      <a href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus() }} className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-[#067490] focus:px-4 focus:py-2 focus:text-white">{t("skip")}</a>
       <ScrollProgress />
 
       <header className="fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3">
         <div className="flex h-14 w-full max-w-[1120px] items-center justify-between gap-2 rounded-lg border border-border bg-background px-3 sm:gap-4 sm:px-5 shadow-2xl shadow-black/20">
           <a href="#hero" className="font-display shrink-0 text-base font-extrabold sm:text-lg" aria-label="NEDLSALAH">NEDL<span className="text-accent">SALAH</span></a>
           <nav aria-label={t("aria_main")} className="hidden lg:block"><ul className="flex gap-1">
-            {NAV.map(([id, k]) => <li key={id}><a href={id === "work" ? "#/work" : `#${id}`} aria-current={active === id ? "true" : undefined} className={cn("inline-flex min-h-11 items-center rounded-full px-3 py-1.5 text-sm font-medium transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out hover:bg-brand/20 hover:text-foreground", active === id ? "bg-brand/15 text-accent shadow-[inset_0_-2px_0_var(--accent)]" : "text-muted-foreground")}>{t(k)}</a></li>)}
+            {NAV.map(([id, k]) => <li key={id}><a href={id === "work" ? "#/work" : `#${id}`} aria-current={active === id ? "page" : undefined} className={cn("inline-flex min-h-11 items-center rounded-full px-3 py-1.5 text-sm font-medium transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out hover:bg-brand/20 hover:text-foreground", active === id ? "bg-brand/15 text-accent shadow-[inset_0_-2px_0_var(--accent)]" : "text-muted-foreground")}>{t(k)}</a></li>)}
           </ul></nav>
           <div className="flex items-center gap-1">
             <button type="button" onClick={() => setLang(lang === "en" ? "ar" : "en")} aria-label={t("aria_lang")} aria-pressed={lang === "ar"} className="min-h-11 min-w-11 rounded-full px-2 py-1.5 text-xs sm:px-3 font-semibold hover:bg-brand/20">
@@ -631,8 +654,8 @@ export default function App() {
               </div>
               <div className="hero-rv" style={{ "--d": "240ms" } as CSSProperties}>
                 <div className="mt-7 flex flex-wrap items-center justify-center gap-3 sm:gap-5">
-                  <a href={wa(t)} target="_blank" rel="noopener noreferrer" className="transition-transform hover:-translate-y-0.5"><span className="inline-flex h-13 items-center justify-center rounded-full bg-brand px-8 text-sm font-semibold text-white shadow-xl shadow-brand/25 transition-colors hover:bg-[#067490]">{t("hero_cta_services")}<ArrowUpRight className="ms-2 size-4 flip" />{ext}</span></a>
-                  <a href="#work" className="group inline-flex items-center gap-1.5 text-sm font-semibold hover:text-accent">{t("hero_cta_contact")}<ArrowUpRight className="size-4 flip transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" /></a>
+                  <a href={wa(t)} target="_blank" rel="noopener noreferrer" className="transition-transform hover:-translate-y-0.5"><span className="inline-flex h-13 items-center justify-center rounded-full bg-[#067490] px-8 text-sm font-semibold text-white shadow-xl shadow-brand/25 transition-colors hover:bg-[#067490]">{t("hero_cta_services")}<ArrowUpRight className="ms-2 size-4 flip" />{ext}</span></a>
+                  <a href="#work" className="group inline-flex min-h-11 items-center gap-1.5 px-2 text-sm font-semibold hover:text-accent">{t("hero_cta_contact")}<ArrowUpRight className="size-4 flip transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" /></a>
                 </div>
               </div>
               <div className="hero-rv" style={{ "--d": "320ms" } as CSSProperties}>
@@ -661,6 +684,7 @@ export default function App() {
             {proofCounts.map(([f, n, k]) => <li key={f}><a href={`#/work/${f}`} className="group inline-flex min-h-11 items-baseline gap-2"><span className="font-display text-2xl font-extrabold tabular-nums text-accent">{n}</span><span className="text-sm text-muted-foreground group-hover:text-foreground group-hover:underline">{f === "design" ? t("filter_design") : t(k)}</span></a></li>)}
           </ul></R>
           {catTabs(filter, false)}
+          <p role="status" aria-live="polite" className="sr-only">{(filter === "design" && !gal.design) || (filter === "photo" && !gal.photoA) || (filter === "video" && !gal.postersA) ? t("gallery_loading") : ""}</p>
           {filter === "design" && designGrid(DESIGN_WORK.slice(0, 6))}
           {filter === "photo" && photoGrid(PHOTO_WORK.slice(0, 8))}
           {filter === "video" && videoGrid(VIDEO_WORK.slice(0, 4))}
@@ -680,7 +704,7 @@ export default function App() {
               <R d={120}><p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted-foreground">{t("svc_desc")}</p></R>
             </div>
             <R d={160}><div className="flex flex-wrap items-center gap-3 pb-0.5">
-              <a href={wa(t)} target="_blank" rel="noopener noreferrer" className={cn(btn, "bg-brand text-white hover:bg-[#067490]")}>{t("cta_whatsapp")}<ArrowUpRight className="size-4 flip" />{ext}</a>
+              <a href={wa(t)} target="_blank" rel="noopener noreferrer" className={cn(btn, "bg-[#067490] text-white hover:bg-[#067490]")}>{t("cta_whatsapp")}<ArrowUpRight className="size-4 flip" />{ext}</a>
             </div></R>
           </div>
           <div className="mt-7 grid items-start border-t border-border lg:grid-cols-2 lg:gap-x-12">
@@ -747,7 +771,7 @@ export default function App() {
           </div>
           <ol className="relative mt-7 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
             {range(4).map((n) => <li key={n} className="relative h-full"><R className="h-full" d={(n - 1) * 70}><div className="h-full rounded-lg border border-border border-t-2 border-t-brand/60 bg-background/60 p-5 transition-[transform,border-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent/50">
-              <span className="relative z-10 grid size-9 place-items-center rounded-md bg-brand font-display text-lg font-bold text-white shadow-lg shadow-brand/40">{n}</span>
+              <span className="relative z-10 grid size-9 place-items-center rounded-md bg-[#067490] font-display text-lg font-bold text-white shadow-lg shadow-brand/40">{n}</span>
               <h3 className="font-display mt-2.5 text-lg font-semibold">{t(`proc${n}_title`)}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{t(`proc${n}_desc`)}</p>
             </div></R></li>)}
@@ -763,7 +787,7 @@ export default function App() {
           </div>
           <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {SKILLS.map(([k, items], si) => (
-              <R className="h-full" d={si * 60}><div className="h-full rounded-lg border border-border bg-background/60 p-5 transition-[transform,border-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent/50">
+              <R key={k} className="h-full" d={si * 60}><div className="h-full rounded-lg border border-border bg-background/60 p-5 transition-[transform,border-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent/50">
                 {(() => { const SkillIcon = SKILL_ICONS[k] ?? Target; return <h3 className="flex items-center gap-2 font-semibold"><SkillIcon className="size-5 text-accent" aria-hidden="true" />{t(k)}</h3> })()}
                 <ul className="mt-2.5 flex flex-wrap gap-1.5">{items.map((s) => <li key={s} className="rounded-md border border-border bg-surface/70 px-3 py-1 text-[13px] transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out hover:border-accent/60 hover:text-accent">{s}</li>)}</ul>
               </div></R>
@@ -837,16 +861,16 @@ export default function App() {
       </main>
       )}
       {lightbox && (() => { const cur = lightbox.items[lightbox.index]; const many = lightbox.items.length > 1; const navBtn = "absolute top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full border border-white/30 bg-black/50 text-white transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out hover:bg-white/15"; return (
-        <div role="dialog" aria-modal="true" aria-label={t("work_project_images")} className="fixed inset-0 z-[70] grid place-items-center bg-black/85 p-5" onClick={() => setLightbox(null)}>
+        <div role="dialog" aria-modal="true" aria-label={t("work_project_images")} aria-describedby="lightbox-counter" className="fixed inset-0 z-[70] grid place-items-center bg-black/85 p-5" onClick={() => setLightbox(null)} onTouchStart={(e) => { lightboxTouch.current = e.touches[0].clientX }} onTouchEnd={(e) => { const start = lightboxTouch.current; lightboxTouch.current = null; if (start === null || !many) return; const dx = e.changedTouches[0].clientX - start; if (Math.abs(dx) > 48) stepLightbox((dx < 0) !== (lang === "ar") ? 1 : -1) }}>
           <figure className="relative max-h-full" onClick={(e) => e.stopPropagation()}>
-            <span className="relative block">{lightbox.loading && cur.thumb && <img src={cur.thumb} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-105 rounded-md object-contain blur-xl" />}<img key={`${lightbox.index}-${cur.src.slice(0, 64)}`} ref={(el) => { if (el?.complete && el.naturalWidth > 0) setLightbox((lb) => lb?.loading ? { ...lb, loading: false } : lb) }} src={cur.src} alt="" className={cn("relative max-h-[82svh] w-auto rounded-md object-contain transition-opacity duration-500", lightbox.loading && "opacity-0")} onLoad={() => setLightbox((lb) => lb ? { ...lb, loading: false } : lb)} onError={() => setLightbox((lb) => lb ? { ...lb, loading: false } : lb)} /></span>
+            <span className="relative block">{lightbox.loading && cur.thumb && <img src={cur.thumb} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-105 rounded-md object-contain blur-xl" />}<img key={`${lightbox.index}-${cur.src.slice(0, 64)}`} ref={(el) => { if (el?.complete && el.naturalWidth > 0) setLightbox((lb) => lb?.loading ? { ...lb, loading: false } : lb) }} src={cur.src} alt={`${t("lightbox_image")} ${lightbox.index + 1} / ${lightbox.items.length}`} className={cn("relative max-h-[82svh] w-auto rounded-md object-contain transition-opacity duration-500", lightbox.loading && "opacity-0")} onLoad={() => setLightbox((lb) => lb ? { ...lb, loading: false } : lb)} onError={() => setLightbox((lb) => lb ? { ...lb, loading: false } : lb)} /></span>
             {lightbox.loading && <span role="status" className="mt-2 block animate-pulse text-center text-sm text-white/80">{t("work_loading")}</span>}
             {many && <>
               <button type="button" onClick={() => stepLightbox(-1)} aria-label={lang === "ar" ? "السابق" : "Previous image"} className={cn(navBtn, "start-2 sm:-start-16")}><ChevronLeft className="size-6 flip" aria-hidden="true" /></button>
               <button type="button" onClick={() => stepLightbox(1)} aria-label={lang === "ar" ? "التالي" : "Next image"} className={cn(navBtn, "end-2 sm:-end-16")}><ChevronRight className="size-6 flip" aria-hidden="true" /></button>
             </>}
             <figcaption className="mt-3 flex items-center justify-between gap-4 text-sm font-medium tabular-nums text-white">
-              <span>{many ? `${lightbox.index + 1} / ${lightbox.items.length}` : ""}</span>
+              <span id="lightbox-counter" aria-live="polite">{many ? `${lightbox.index + 1} / ${lightbox.items.length}` : ""}</span>
               <button type="button" autoFocus onClick={() => setLightbox(null)} aria-label={t("gal_close")} className="grid size-11 shrink-0 place-items-center rounded-full border border-white/30 text-white transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out hover:bg-white/10"><X className="size-5" aria-hidden="true" /></button>
             </figcaption>
           </figure>

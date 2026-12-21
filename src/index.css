@@ -123,3 +123,15 @@ section{position:relative}
 #contact a svg{transition:transform .2s cubic-bezier(.22,1,.36,1)}
 @media (hover:hover){#contact a:hover svg{transform:translate(2px,-2px)}[dir=rtl] #contact a:hover svg{transform:translate(-2px,-2px)}}
 @media (prefers-reduced-motion:reduce){.hero-rv{animation-duration:.01ms}}
+
+/* v44 continuous phases: accessibility, responsive, performance, showcase.
+   Owner rule preserved: marquee/testimonials/reveal keep moving. */
+.work-frame:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media (max-width:380px){.mq-half{gap:1.5rem}section .grid{gap:.75rem}}
+@media (max-height:560px) and (orientation:landscape){#hero{padding-top:4.5rem}#hero h1{font-size:clamp(2.4rem,13vh,4rem)}#hero ul{margin-top:1rem}}
+@supports (padding:max(0px)){body{padding-bottom:env(safe-area-inset-bottom)}}
+@media (prefers-reduced-motion:reduce){
+  button,a,.work-frame,#skills li,#certifications li{transition-duration:.01ms!important}
+  .animate-ping{animation:none!important}
+}
+@media (hover:none){.work-frame:hover{transform:none}}
