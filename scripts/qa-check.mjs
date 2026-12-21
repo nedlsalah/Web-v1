@@ -55,6 +55,14 @@ const manifest=JSON.parse(fs.readFileSync('public/img/favicon/site.webmanifest',
 if(manifest.name!=='NEDLSALAH'||manifest.theme_color!=='#0e0d12') fail.push('manifest identity/theme')
 for(const icon of manifest.icons){ if(!icon.src.startsWith('/Web-v1/img/favicon/')) fail.push(`manifest icon path ${icon.src}`); if(!fs.existsSync('public'+icon.src.replace('/Web-v1',''))) fail.push(`manifest icon missing ${icon.src}`) }
 console.log('QA 404/manifest: lightweight bilingual 404, manifest paths ok')
+
+// Crawler fallback, home FAQ schema and CSP checks
+const home=fs.readFileSync('index.html','utf8')
+for(const need of ['Content-Security-Policy','<noscript>','/Web-v1/ar/services/paid-advertising/','https://wa.me/971588546363']) if(!home.includes(need)) fail.push(`home missing ${need}`)
+const homeFaq=(home.match(/"@type":"Question"/g)||[]).length
+if(homeFaq!==8) fail.push(`home FAQ schema ${homeFaq}/8`)
+for(const f of pageFiles){ const html=fs.readFileSync(f,'utf8'); if(!html.includes('Content-Security-Policy')) fail.push(`${f} missing CSP`) }
+console.log('QA fallback/security: noscript links, home FAQ 8, CSP all pages')
 if(fail.length){console.error(fail.join('\n'));process.exit(1)}
 console.log('QA passed')
 // 404 + manifest checks (appended after pass log; failures exit below via second guard)
