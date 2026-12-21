@@ -44,7 +44,7 @@ li::before{content:"◆";color:var(--accent);margin-inline-end:10px;font-size:.7
 .cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:38px}
 .btn{display:inline-flex;align-items:center;min-height:48px;padding:0 26px;border-radius:999px;background:var(--brand);color:#fff;font-weight:700;text-decoration:none}
 .btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--brand)}
-.faq{margin-top:64px}.faq h2{font-size:1.8rem}.faq details{border-top:1px solid var(--border);padding:16px 0}.faq summary{cursor:pointer;font-weight:600}.faq p{color:var(--muted)}
+.section{margin-top:64px}.section h2{font-size:1.8rem}.crumbs{display:flex;flex-wrap:wrap;gap:8px;color:var(--muted);font-size:14px;margin-bottom:28px}.crumbs a{color:var(--accent);text-decoration:none}.faq{margin-top:64px}.faq h2{font-size:1.8rem}.faq details{border-top:1px solid var(--border);padding:16px 0}.faq summary{cursor:pointer;font-weight:600}.faq p{color:var(--muted)}
 footer{border-top:1px solid var(--border);padding:28px 0;color:var(--muted);font-size:14px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(max-width:640px){.links a:not(:last-child){display:none}main{padding:48px 0 64px}}
@@ -94,7 +94,7 @@ ${schema ? `<script type="application/ld+json">${JSON.stringify(schema).replace(
 <a href="${alternates.find(([l]) => l === other)[1]}" hreflang="${other}">${other.toUpperCase()}</a>
 </div></nav></div></header>
 <main><div class="wrap">${body}</div></main>
-<footer><div class="wrap">NEDLSALAH · ${esc(t.svc_desc)}</div></footer>
+<footer><div class="wrap"><p>NEDLSALAH · ${esc(t.svc_desc)}</p><div class="links" style="flex-wrap:wrap">${services.map((x)=>`<a href="/Web-v1/${lang === "ar" ? "ar/" : ""}services/${x.slug}/">${esc(t[`svc${x.n}_title`])}</a>`).join("")}<a href="/Web-v1/#work">${esc(t.nav_work)}</a><a href="/Web-v1/#contact">${esc(t.nav_contact)}</a></div></div></footer>
 </body>
 </html>
 `
@@ -117,18 +117,25 @@ for (const lang of ["en", "ar"]) {
     const arUrl = `${SITE}/ar/services/${s.slug}/`
     const canonical = lang === "ar" ? arUrl : enUrl
     const waText = encodeURIComponent(lang === "ar" ? `مرحباً، أحتاج: ${title}` : `Hi, I need: ${title}`)
+    const faqNums = [1,2,3,4,5,6,7,8]
+    const workDesc = s.work === "video" ? t.work_video_desc : s.work === "photo" ? t.work_photo_desc : t.work_design_desc
     const body = `
+<nav class="crumbs" aria-label="Breadcrumb"><a href="${lang === "ar" ? "/Web-v1/ar/" : "/Web-v1/"}">NEDLSALAH</a><span>/</span><a href="${lang === "ar" ? "/Web-v1/ar/" : "/Web-v1/#services"}">${esc(t.nav_services)}</a><span>/</span><span aria-current="page">${esc(title)}</span></nav>
 <p class="eyebrow">${esc(t.svc_eyebrow)}</p>
 <h1>${esc(title)}</h1>
-<p class="lead">${esc(desc)}</p>
-<ul>${items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>
+<p class="lead">${esc(desc)} ${esc(t.svc_desc)}</p>
+<section class="section"><h2>${esc(t.svc_learn)}</h2><ul>${items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></section>
+<section class="section"><h2>${esc(strip(t.why_title))}</h2><p class="lead">${esc(t.why_desc)}</p><div class="grid">${[1,2,3,4].map((i)=>`<div class="card"><h3>${esc(t[`why${i}_title`])}</h3><p>${esc(t[`why${i}_desc`])}</p></div>`).join("")}</div></section>
+<section class="section"><h2>${esc(strip(t.about_title))}</h2><p class="lead">${esc(t.about_p1)} ${esc(t.about_p2)}</p><ul><li>${esc(t.about_c1)}</li><li>${esc(t.about_c2)}</li><li>${esc(t.about_c3)}</li></ul></section>
+<section class="section"><h2>${esc(strip(t.work_title))}</h2><p class="lead">${esc(workDesc)} ${esc(t.work_note)}</p></section>
 <div class="cta">
 <a class="btn" href="${WA}?text=${waText}" target="_blank" rel="noopener noreferrer">${esc(t.hero_cta_services)}</a>
 <a class="btn ghost" href="/Web-v1/#/work/${s.work}">${esc(t.svc_examples)}</a>
+<a class="btn ghost" href="/Web-v1/#contact">${esc(t.nav_contact)}</a>
 </div>
-<section class="faq"><h2>${esc(t.svc_related)}</h2><div class="grid">${services.filter((x) => x.n !== s.n).slice(0, 3).map((x) => `<a class="card" href="/Web-v1/${lang === "ar" ? "ar/" : ""}services/${x.slug}/" style="text-decoration:none"><h3>${esc(t[`svc${x.n}_title`])}</h3><p>${esc(t[`svc${x.n}_desc`])}</p></a>`).join("")}</div></section>
-<section class="faq"><h2>${esc(strip(t.faq_title))}</h2>
-${[1, 2, 3, 4].map((i) => `<details><summary>${esc(t[`faq${i}_q`])}</summary><p>${esc(t[`faq${i}_a`])}</p></details>`).join("")}
+<section class="faq"><h2>${esc(t.svc_related)}</h2><div class="grid">${services.filter((x) => x.n !== s.n).map((x) => `<a class="card" href="/Web-v1/${lang === "ar" ? "ar/" : ""}services/${x.slug}/" style="text-decoration:none"><h3>${esc(t[`svc${x.n}_title`])}</h3><p>${esc(t[`svc${x.n}_desc`])}</p></a>`).join("")}</div></section>
+<section class="faq"><h2>${esc(strip(t.faq_title))}</h2><p class="lead">${esc(t.faq_desc)}</p>
+${faqNums.map((i) => `<details><summary>${esc(t[`faq${i}_q`])}</summary><p>${esc(t[`faq${i}_a`])}</p></details>`).join("")}
 </section>`
     write(lang === "ar" ? `ar/services/${s.slug}/index.html` : `services/${s.slug}/index.html`, page({
       lang,
@@ -140,7 +147,7 @@ ${[1, 2, 3, 4].map((i) => `<details><summary>${esc(t[`faq${i}_q`])}</summary><p>
       schema: { "@context": "https://schema.org", "@graph": [
         { "@type": "Service", name: title, description: desc, url: canonical, inLanguage: lang, provider: { "@type": "Person", name: "NEDLSALAH", url: `${SITE}/` }, areaServed: ["AE", "Worldwide"], serviceType: title },
         { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "NEDLSALAH", item: lang === "ar" ? `${SITE}/ar/` : `${SITE}/` }, { "@type": "ListItem", position: 2, name: title, item: canonical }] },
-        { "@type": "FAQPage", mainEntity: [1,2,3,4].map((i) => ({ "@type": "Question", name: t[`faq${i}_q`], acceptedAnswer: { "@type": "Answer", text: t[`faq${i}_a`] } })) },
+        { "@type": "FAQPage", mainEntity: [1,2,3,4,5,6,7,8].map((i) => ({ "@type": "Question", name: t[`faq${i}_q`], acceptedAnswer: { "@type": "Answer", text: t[`faq${i}_a`] } })) },
       ] },
     }))
     urls.push({ loc: canonical, en: enUrl, ar: arUrl, priority: "0.8" })
@@ -159,7 +166,7 @@ ${[1, 2, 3, 4].map((i) => `<details><summary>${esc(t[`faq${i}_q`])}</summary><p>
 <p class="lead">${esc(t.hero_lead)}</p>
 <div class="cta"><a class="btn" href="${WA}" target="_blank" rel="noopener noreferrer">${esc(t.hero_cta_services)}</a>
 <a class="btn ghost" href="/Web-v1/#/work/design">${esc(t.hero_cta_contact)}</a></div>
-<div class="grid">${cards}</div>`
+<div class="grid">${cards}</div><section class="section"><h2>${esc(strip(t.why_title))}</h2><p class="lead">${esc(t.why_desc)}</p><div class="grid">${[1,2,3,4].map((i)=>`<div class="card"><h3>${esc(t[`why${i}_title`])}</h3><p>${esc(t[`why${i}_desc`])}</p></div>`).join("")}</div></section><section class="faq"><h2>${esc(strip(t.faq_title))}</h2>${[1,2,3,4,5,6,7,8].map((i)=>`<details><summary>${esc(t[`faq${i}_q`])}</summary><p>${esc(t[`faq${i}_a`])}</p></details>`).join("")}</section>`
   write("ar/index.html", page({
     lang: "ar",
     title: `NEDLSALAH | ${t.hero_h1}`,
@@ -167,6 +174,10 @@ ${[1, 2, 3, 4].map((i) => `<details><summary>${esc(t[`faq${i}_q`])}</summary><p>
     canonical: `${SITE}/ar/`,
     alternates: [["en", `${SITE}/`], ["ar", `${SITE}/ar/`], ["x-default", `${SITE}/`]],
     body,
+    schema: { "@context": "https://schema.org", "@graph": [
+      { "@type": "WebPage", name: t.hero_h1, description: t.hero_lead, url: `${SITE}/ar/`, inLanguage: "ar" },
+      { "@type": "FAQPage", mainEntity: [1,2,3,4,5,6,7,8].map((i) => ({ "@type": "Question", name: t[`faq${i}_q`], acceptedAnswer: { "@type": "Answer", text: t[`faq${i}_a`] } })) },
+    ] },
   }))
 }
 
