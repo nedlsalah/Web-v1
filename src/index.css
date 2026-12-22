@@ -100,24 +100,19 @@ h2{letter-spacing:-.025em;line-height:1.08}
 h3{letter-spacing:-.015em;line-height:1.2}
 [dir=rtl] h1,[dir=rtl] h2,[dir=rtl] h3{letter-spacing:0;line-height:1.25}
 p{max-width:68ch}
-.work-frame{box-shadow:inset 0 0 0 1px var(--frame-ring),var(--frame-shadow);isolation:isolate}
-.work-frame::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -18px 32px -28px rgba(4,34,43,.55)}
+.work-frame{isolation:isolate}
 .work-frame img{backface-visibility:hidden}
 svg.lucide{stroke-width:2;flex:none}
-@media (hover:hover){.work-frame:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 55%,transparent),0 24px 55px -28px var(--glow)}}
 
 /* v42 editorial structure kept, brand color restored to teal identity.
    Sharp frames, hairline rules, flat teal CTA, no glass/gradient cards.
    Reduced-motion: smooth scroll off; marquee/testimonials keep moving per owner rule (conflict noted in report). */
 section{position:relative}
 .font-display{font-weight:700}
-.work-frame{box-shadow:inset 0 0 0 1px var(--frame-ring)}
-@media (hover:hover){.work-frame:hover{box-shadow:inset 0 0 0 1px var(--accent),0 18px 40px -28px var(--glow)}}
 
 /* v43 next phases, teal identity kept: hero proof rail, showcase depth,
    skills/testimonials/contact/footer polish, purposeful light motion. */
 #hero::after{content:"";position:absolute;inset-inline:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.45}
-.work-frame{transition:box-shadow .3s cubic-bezier(.22,1,.36,1)}
 #skills li,#certifications li{transition:border-color .2s ease-out,color .2s ease-out,transform .2s cubic-bezier(.22,1,.36,1)}
 @media (hover:hover){#skills li:hover,#certifications li:hover{transform:translateY(-1px)}}
 #contact a svg{transition:transform .2s cubic-bezier(.22,1,.36,1)}
@@ -147,9 +142,6 @@ section h2{max-width:12ch}
 :focus-visible{border-radius:var(--radius-card)}
 .tst-viewport:focus-within{border-radius:var(--radius-card)}
 
-/* v54 real covers, unified teal frame */
-.work-frame{border-color:color-mix(in srgb,var(--accent) 38%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 38%,transparent),0 18px 40px -30px var(--glow)}
-@media (hover:hover){.work-frame:hover{border-color:var(--accent)!important;box-shadow:inset 0 0 0 1px var(--accent),0 24px 55px -28px var(--glow)}}
 
 /* Clickable affordance: work cards, links and buttons show pointer on hover */
 a[href],button:not(:disabled),[role="button"],summary,.work-frame{cursor:pointer}
