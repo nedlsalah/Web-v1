@@ -610,7 +610,7 @@ export default function App() {
     </div>
   )
   const catTabs = (current: string, hrefMode: boolean) => (
-    <div role="group" aria-label={t("aria_filter")} className="mt-5 flex flex-wrap gap-2">
+    <div role="group" aria-label={t("aria_filter")} className="mt-3 flex flex-wrap gap-2 sm:mt-4">
       {FILTERS.map(([f, k]) => hrefMode
         ? <a key={f} href={`#/work/${f}`} aria-current={current === f ? "page" : undefined} className={cn("inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm font-medium transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out hover:-translate-y-0.5", current === f ? "border-transparent bg-[#067490] text-white" : "border-border hover:bg-brand/15")}>{t(k)}<span className="ms-2 font-semibold tabular-nums"><CountUp to={f === "design" ? DESIGN_WORK.length : f === "photo" ? PHOTO_WORK.length : VIDEO_WORK.length} /></span></a>
         : <button key={f} type="button" aria-pressed={current === f} onClick={() => { setFilter(f); setPlaying(null); loadGallery(f) }} className={cn("min-h-11 rounded-full border px-4 py-2 text-sm font-medium transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out hover:-translate-y-0.5", current === f ? "border-transparent bg-[#067490] text-white" : "border-border hover:bg-brand/15")}>{t(k)}<span className="ms-2 font-semibold tabular-nums"><CountUp to={f === "design" ? DESIGN_WORK.length : f === "photo" ? PHOTO_WORK.length : VIDEO_WORK.length} /></span></button>)}
@@ -745,11 +745,11 @@ export default function App() {
         <Section id="work" alt>
           <Heading text={t("work_title")} />
           <R d={120}><p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">{t("work_desc")}</p></R>
-          {designAll[DESIGN_WORK[0]] && <R d={140}><figure className="mt-6"><a href={`#/work/design/${DESIGN_WORK[0]}`} className="work-frame group relative block overflow-hidden rounded-lg" aria-label={`${t("work_open_project")}: ${t("gal_d1")}`}><GridImg src={designAll[DESIGN_WORK[0]]} alt={t("gal_d1")} width={1440} height={620} aspect="aspect-[16/10] sm:aspect-[21/9]" />{overlay(t("gal_d1"))}</a></figure></R>}
-          <R d={160}><ul className="mt-5 flex flex-wrap gap-x-7 gap-y-2" aria-label={t("work_eyebrow")}>
+          <R d={160}><ul className="mt-3 flex flex-wrap gap-x-7 gap-y-1 sm:mt-4" aria-label={t("work_eyebrow")}>
             {proofCounts.map(([f, n, k]) => <li key={f}><a href={`#/work/${f}`} className="group inline-flex min-h-11 items-baseline gap-2"><span className="font-display text-2xl font-extrabold tabular-nums text-accent"><CountUp to={Number(n)} /></span><span className="text-sm text-muted-foreground group-hover:text-foreground group-hover:underline">{f === "design" ? t("filter_design") : t(k)}</span></a></li>)}
           </ul></R>
           {catTabs(filter, false)}
+          {designAll[DESIGN_WORK[0]] && <R d={140}><figure className="mt-5 sm:mt-6"><a href={`#/work/design/${DESIGN_WORK[0]}`} className="work-frame group relative block overflow-hidden rounded-lg" aria-label={`${t("work_open_project")}: ${t("gal_d1")}`}><GridImg src={designAll[DESIGN_WORK[0]]} alt={t("gal_d1")} width={1440} height={620} aspect="aspect-[16/10] sm:aspect-[21/9]" />{overlay(t("gal_d1"))}</a></figure></R>}
           <p role="status" aria-live="polite" className="sr-only">{(filter === "design" && !gal.design) || (filter === "photo" && !gal.photoA) || (filter === "video" && !gal.postersA) ? t("gallery_loading") : ""}</p>
           {filter === "design" && designGrid(DESIGN_WORK)}
           {filter === "photo" && photoGrid(PHOTO_WORK.slice(0, 8))}
