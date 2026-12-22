@@ -578,6 +578,20 @@ export default function App() {
      (#/work, #/work/design|photo|video, project detail) it is Work,
      since those pages have no home sections for the scrollspy to see. */
   const navActive = route.page === "work" ? "work" : active
+  /* Hero cursor glow sample (SN approved 2026-12-22): CSS gradient only,
+     desktop fine pointer, rAF-throttled CSS vars, no re-render. */
+  const heroGlowRaf = useRef(0)
+  const onHeroPointerMove = (e: { pointerType: string; clientX: number; clientY: number; currentTarget: HTMLElement }) => {
+    if (e.pointerType !== "mouse") return
+    const el = e.currentTarget, x = e.clientX, y = e.clientY
+    if (heroGlowRaf.current) return
+    heroGlowRaf.current = requestAnimationFrame(() => {
+      heroGlowRaf.current = 0
+      const r = el.getBoundingClientRect()
+      el.style.setProperty("--mx", `${x - r.left}px`)
+      el.style.setProperty("--my", `${y - r.top}px`)
+    })
+  }
 
   return (
     <>
@@ -643,8 +657,9 @@ export default function App() {
       ) : (
       <main id="main" tabIndex={-1} className="outline-none">
         {/* HERO, centered text only, exactly 100svh, no image/orb/visual */}
-        <section id="hero" className="relative flex h-svh flex-col items-center justify-center overflow-x-clip px-5 pt-16 sm:px-8">
+        <section id="hero" onPointerMove={onHeroPointerMove} className="relative flex h-svh flex-col items-center justify-center overflow-x-clip px-5 pt-16 sm:px-8">
           <div aria-hidden="true" className="hero-glow pointer-events-none absolute left-1/2 top-1/2 size-[min(720px,120vw)] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-70" />
+          <div aria-hidden="true" className="hero-cursor-glow pointer-events-none absolute inset-0" />
           <div className="relative mx-auto w-full max-w-4xl text-center">
               <div className="hero-rv">
                 <div className="relative mb-4 inline-flex items-center gap-2 rounded-full border border-border bg-surface/70 px-4 py-1.5 text-sm">
