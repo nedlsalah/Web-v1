@@ -173,3 +173,14 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
 @media (max-width:640px){input,select,textarea{font-size:16px}footer{padding-bottom:5.5rem}}
 @media print{header,footer a[href^="https://wa.me"],.wa-glow{display:none!important}body{background:#fff;color:#000}section{break-inside:avoid}}
+
+/* Approved 2026-12-18: light concentric circles pattern, fixed layer site-wide.
+   Ring opacity dark .11 / light .08; soft top glow; readability intact. */
+:root,[data-theme=dark]{--circles:rgba(8,146,177,.11)}
+[data-theme=light]{--circles:rgba(8,146,177,.08)}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+background:
+radial-gradient(ellipse 90% 55% at 50% -10%,color-mix(in srgb,var(--brand) 14%,transparent),transparent 70%),
+repeating-radial-gradient(circle at 85% -10%,transparent 0 118px,var(--circles) 118px 119px),
+repeating-radial-gradient(circle at -10% 110%,transparent 0 138px,var(--circles) 138px 139px)}
+#root{position:relative;z-index:1}
