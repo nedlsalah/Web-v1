@@ -213,3 +213,8 @@ figure{margin:0;padding:0;background:transparent;border:none;box-shadow:none}
 .work-frame::before,.work-frame::after{content:none!important;display:none!important}
 .work-frame img,.work-frame video{border:none!important;outline:none!important;box-shadow:none!important}
 .work-frame:focus-visible{outline:2px solid var(--accent)!important;outline-offset:3px}
+
+/* SN 2026-12-22: gallery cards borderless, scoped hard override.
+   Root cause was a teal frame baked into design cover images, cropped out. */
+#work .work-frame,#work .work-frame img,#work .work-frame button,#work .work-frame a,#work figure,#work figure a,#work figure button,#work figure img{border:0!important;outline:none!important;box-shadow:none!important}
+#work .work-frame::before,#work .work-frame::after,#work figure::before,#work figure::after{content:none!important;display:none!important}
