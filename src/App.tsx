@@ -702,30 +702,24 @@ export default function App() {
       ) : (
       <main id="main" tabIndex={-1} className="outline-none">
         {/* HERO, centered text only, exactly 100svh, no image/orb/visual */}
-        <section id="hero" onPointerMove={onHeroPointerMove} className="relative flex h-svh flex-col items-center justify-center overflow-x-clip px-5 pt-16 sm:px-8">
+        <section id="hero" onPointerMove={onHeroPointerMove} className="relative flex min-h-svh flex-col items-center justify-center overflow-x-clip px-5 pb-10 pt-24 sm:px-8 sm:pb-14 sm:pt-28">
           <div aria-hidden="true" className="hero-glow pointer-events-none absolute left-1/2 top-1/2 size-[min(720px,120vw)] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-70" />
           <div aria-hidden="true" className="hero-cursor-glow pointer-events-none absolute inset-0" />
           <div className="relative mx-auto w-full max-w-4xl text-center">
-              <div className="hero-rv">
-                <div className="relative mb-4 inline-flex items-center gap-2 rounded-full border border-border bg-surface/70 px-4 py-1.5 text-sm">
-                  <span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-70" /><span className="relative inline-flex size-2 rounded-full bg-accent" /></span>
-                  <span>{t("hero_badge")}</span>
-                </div>
-              </div>
-              <h1 key={lang} style={{ "--d": "80ms" } as CSSProperties} className="hero-rv font-display text-[clamp(2.9rem,min(11vw,14vh),7rem)] font-extrabold leading-[0.95] tracking-[-0.03em]">
+              <h1 key={lang} style={{ "--d": "80ms" } as CSSProperties} className="hero-rv font-display text-[clamp(2.35rem,10.5vw,3.4rem)] font-extrabold leading-[1.04] tracking-[-0.03em] sm:text-[clamp(3.5rem,min(8vw,12vh),7rem)] sm:leading-[0.98]">
                 {t("hero_h1")}
               </h1>
               <div className="hero-rv" style={{ "--d": "160ms" } as CSSProperties}>
-                <p className="mx-auto mt-5 max-w-2xl text-balance text-[15px] leading-relaxed text-muted-foreground sm:text-lg">{t("hero_lead")}</p>
+                <p className="mx-auto mt-4 max-w-2xl sm:mt-5 text-balance text-[15px] leading-relaxed text-muted-foreground sm:text-lg">{t("hero_lead")}</p>
               </div>
               <div className="hero-rv" style={{ "--d": "240ms" } as CSSProperties}>
-                <div className="mt-7 flex flex-wrap items-center justify-center gap-3 sm:gap-5">
+                <div className="mt-6 flex flex-wrap items-center justify-center gap-3 sm:mt-7 sm:gap-5">
                   <a href={wa(t)} target="_blank" rel="noopener noreferrer" className="transition-transform hover:-translate-y-0.5"><span className="inline-flex h-13 items-center justify-center rounded-full bg-[#067490] px-8 text-sm font-semibold text-white shadow-xl shadow-brand/25 transition-colors hover:bg-[#067490]">{t("hero_cta_services")}<ArrowUpRight className="ms-2 size-4 flip" />{ext}</span></a>
                   <a href="#work" className="group inline-flex min-h-11 items-center gap-1.5 px-2 text-sm font-semibold hover:text-accent">{t("hero_cta_contact")}<ArrowUpRight className="size-4 flip transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" /></a>
                 </div>
               </div>
               <div className="hero-rv" style={{ "--d": "320ms" } as CSSProperties}>
-                <ul className="mx-auto mt-8 flex w-fit flex-wrap items-center justify-center gap-x-3 gap-y-2 border-y border-border/70 px-5 py-2.5 text-sm font-medium text-muted-foreground">
+                <ul className="mx-auto mt-6 flex sm:mt-8 w-fit flex-wrap items-center justify-center gap-x-3 gap-y-2 border-y border-border/70 px-5 py-2.5 text-sm font-medium text-muted-foreground">
                   {["trust1", "trust2", "trust3"].map((k, i) => <li key={k} className="flex items-center gap-3">{i > 0 && <span className="size-1 rounded-full bg-accent" aria-hidden="true" />}{t(k)}</li>)}
                 </ul>
               </div>
