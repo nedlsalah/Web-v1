@@ -87,7 +87,7 @@ function Heading({ text, className }: { text: string; className?: string }) {
   return <div className="rv" style={{ transitionDelay: "60ms" }}><h2 className={cn("font-display text-4xl font-extrabold leading-[.98] sm:text-6xl", className)}>{plain}</h2></div>
 }
 const Section = ({ id, alt, children }: { id: string; alt?: boolean; children: ReactNode }) => (
-  <section id={id} className={cn("relative scroll-mt-24 overflow-hidden py-14 sm:py-20 lg:py-24", alt && "")}><div className="relative mx-auto w-full max-w-[1240px] px-5 sm:px-8">{children}</div></section>
+  <section id={id} className={cn("relative scroll-mt-24 overflow-hidden py-10 sm:py-20 lg:py-24", alt && "")}><div className="relative mx-auto w-full max-w-[1240px] px-5 sm:px-8">{children}</div></section>
 )
 
 /* Brand-cyan scroll progress, plain scroll listener, transform only */
@@ -645,7 +645,7 @@ export default function App() {
 
       <header className="fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3">
         <div className="flex h-14 w-full max-w-[1120px] items-center justify-between gap-2 rounded-lg border border-border bg-background px-3 sm:gap-4 sm:px-5 shadow-2xl shadow-black/20">
-          <a href="#hero" className="font-display shrink-0 text-base font-extrabold sm:text-lg" aria-label="NEDLSALAH">NEDL<span className="text-accent">SALAH</span></a>
+          <a href="#hero" className="font-display inline-flex min-h-11 shrink-0 items-center text-base font-extrabold sm:text-lg" aria-label="NEDLSALAH">NEDL<span className="text-accent">SALAH</span></a>
           <nav aria-label={t("aria_main")} className="hidden lg:block"><ul className="flex gap-1">
             {NAV.map(([id, k]) => <li key={id}><a href={id === "work" ? "#/work" : `#${id}`} aria-current={navActive === id ? "page" : undefined} className={cn("inline-flex min-h-11 items-center px-3 py-1.5 text-sm font-medium transition-[color,box-shadow] duration-200 ease-out hover:text-foreground", navActive === id ? "text-accent shadow-[inset_0_-1px_0_var(--accent)]" : "text-muted-foreground")}>{t(k)}</a></li>)}
           </ul></nav>
@@ -702,7 +702,7 @@ export default function App() {
       ) : (
       <main id="main" tabIndex={-1} className="outline-none">
         {/* HERO, centered text only, exactly 100svh, no image/orb/visual */}
-        <section id="hero" onPointerMove={onHeroPointerMove} className="relative flex min-h-svh flex-col items-center justify-center overflow-x-clip px-5 pb-10 pt-24 sm:px-8 sm:pb-14 sm:pt-28">
+        <section id="hero" onPointerMove={onHeroPointerMove} className="relative flex flex-col items-center justify-center overflow-x-clip px-5 pb-12 pt-28 sm:min-h-svh sm:px-8 sm:pb-14 sm:pt-28">
           <div aria-hidden="true" className="hero-glow pointer-events-none absolute left-1/2 top-1/2 size-[min(720px,120vw)] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-70" />
           <div aria-hidden="true" className="hero-cursor-glow pointer-events-none absolute inset-0" />
           <div className="relative mx-auto w-full max-w-4xl text-center">
@@ -806,8 +806,8 @@ export default function App() {
         {/* ABOUT, logo clean, no icon over it */}
         <Section id="about" alt>
           <div className="grid items-center gap-5 lg:grid-cols-[.5fr_1.5fr] lg:gap-8">
-            <R><div className="relative overflow-hidden rounded-lg bg-[#0e0d12] transition-transform duration-300 hover:scale-[1.01]">
-              <picture><source type="image/webp" srcSet={`${import.meta.env.BASE_URL}img/me-640.webp 640w, ${import.meta.env.BASE_URL}img/me-1100.webp 1100w`} sizes="(min-width:1024px) 34vw, 100vw" /><img src={`${import.meta.env.BASE_URL}img/me.jpg`} alt={t("about_alt")} loading="lazy" decoding="async" fetchPriority="low" width={1100} height={1100} className="mx-auto aspect-[4/3] max-h-64 w-full object-contain lg:max-h-none" /></picture>
+            <R><div className="relative overflow-hidden rounded-lg transition-transform duration-300 hover:scale-[1.01]">
+              <picture><source type="image/webp" srcSet={`${import.meta.env.BASE_URL}img/me-640.webp 640w, ${import.meta.env.BASE_URL}img/me-1100.webp 1100w`} sizes="(min-width:1024px) 34vw, 100vw" /><img src={`${import.meta.env.BASE_URL}img/me.jpg`} alt={t("about_alt")} loading="lazy" decoding="async" fetchPriority="low" width={1100} height={1100} className="mx-auto aspect-[4/3] max-h-64 w-full object-cover lg:max-h-none" /></picture>
             </div></R>
             <div>
               <Heading text={t("about_title")} />
@@ -824,8 +824,8 @@ export default function App() {
             <Heading text={t("proc_title")} />
             <R d={120}><p className="pb-0.5 text-[15px] leading-relaxed text-muted-foreground">{t("proc_desc")}</p></R>
           </div>
-          <ol className="relative mt-10 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4"><ProcessLine />
-            {range(4).map((n) => <li key={n} className="relative h-full"><R className="h-full" d={(n - 1) * 70}><div className="h-full rounded-lg border border-border border-t-2 border-t-brand/60 bg-background/60 p-5 transition-[transform,border-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent/50">
+          <ol className="relative mt-7 grid grid-cols-2 sm:mt-10 gap-4 sm:gap-5 lg:grid-cols-4"><ProcessLine />
+            {range(4).map((n) => <li key={n} className="relative h-full"><R className="h-full" d={(n - 1) * 70}><div className="h-full rounded-lg border border-border border-t-2 border-t-brand/60 bg-background/60 p-4 sm:p-5 transition-[transform,border-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent/50">
               <span className="relative z-10 grid size-9 place-items-center rounded-md bg-[#067490] font-display text-lg font-bold text-white shadow-lg shadow-brand/40">{n}</span>
               <h3 className="font-display mt-2.5 text-lg font-semibold">{t(`proc${n}_title`)}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{t(`proc${n}_desc`)}</p>
@@ -896,14 +896,14 @@ export default function App() {
 
         {/* CONTACT, copy left, details right */}
         <Section id="contact">
-          <div className="relative overflow-hidden rounded-lg border border-border bg-surface/70 px-6 py-8 sm:px-10 sm:py-10">
+          <div className="relative overflow-hidden rounded-lg border border-border bg-surface/70 px-5 py-7 sm:px-10 sm:py-10">
             <div className="hero-glow pointer-events-none absolute inset-x-0 -top-24 mx-auto size-[420px] rounded-full" />
-            <div className="relative grid gap-8 lg:grid-cols-[1fr_1fr] lg:gap-14">
+            <div className="relative grid gap-6 lg:gap-8 lg:grid-cols-[1fr_1fr] lg:gap-14">
               <div className="text-center lg:text-start">
                 <Heading text={t("cta_title")} />
                 <R d={120}><p className="mx-auto mt-2.5 max-w-xl text-[15px] leading-relaxed text-muted-foreground lg:mx-0">{t("cta_desc")}</p></R>
                 <R d={180}><a href={wa(t)} target="_blank" rel="noopener noreferrer" className={cn(btnPrimary, "mt-5")}>{t("cta_btn")}<ArrowUpRight className="size-4 flip" aria-hidden="true" />{ext}</a></R>
-                <R d={220}><p className="mt-6 text-sm text-muted-foreground"><a href={`mailto:${EMAIL}`} className="font-medium text-foreground hover:text-accent">{EMAIL}</a><span aria-hidden="true"> · </span>{t("skill_langs")}<span aria-hidden="true"> · </span>{t("exp_loc1")}</p></R>
+                <R d={220}><p className="mt-6 text-sm text-muted-foreground"><a href={`mailto:${EMAIL}`} className="inline-flex min-h-11 items-center font-medium text-foreground hover:text-accent">{EMAIL}</a><span aria-hidden="true"> · </span>{t("skill_langs")}<span aria-hidden="true"> · </span>{t("exp_loc1")}</p></R>
               </div>
               <R d={140}><ContactForm t={t} /></R>
             </div>
@@ -928,7 +928,7 @@ export default function App() {
         </div>
       ) })()}
 
-      <footer className="overflow-hidden border-t border-border pt-7">
+      <footer className="overflow-hidden border-t border-border pb-28 pt-7 sm:pb-10">
         <div className="mx-auto flex max-w-[1120px] flex-col gap-2.5 px-5 text-sm text-muted-foreground sm:px-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <a href="#hero" className="font-display inline-flex min-h-11 items-center text-lg font-extrabold text-foreground">NEDL<span className="text-accent">SALAH</span></a>
