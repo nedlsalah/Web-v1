@@ -136,7 +136,13 @@ function ContactForm({ t }: { t: (k: string) => string }) {
           access_key: WEB3FORMS_KEY,
           subject: `New website enquiry: ${String(data.service || "General").replace(/[\r\n]/g, " ").slice(0, 80)}`,
           from_name: "NEDLSALAH Website",
-          ...data,
+          name: String(data.name || "").slice(0, 100),
+          email: String(data.email || "").slice(0, 254),
+          phone: String(data.phone || "").slice(0, 32),
+          service: String(data.service || "").slice(0, 80),
+          budget: String(data.budget || "").slice(0, 80),
+          call_time: String(data.call_time || "").slice(0, 40),
+          message: String(data.message || "").slice(0, 2000),
           botcheck: Boolean(data.botcheck),
         }),
       })
@@ -225,7 +231,7 @@ const VIDEO_LOADERS: Record<string, () => Promise<{ default: string }>> = { v01:
 
 export default function App() {
   const [lang, setLang] = useState<Lang>(() => { const q = new URLSearchParams(location.search).get("lang"); return q === "ar" || q === "en" ? q : store.get("site-lang") === "ar" ? "ar" : "en" })
-  const [theme, setTheme] = useState<"dark" | "light">("dark")
+  const [theme, setTheme] = useState<"dark" | "light">(() => store.get("site-theme") === "light" ? "light" : "dark")
   const [menu, setMenu] = useState(false)
   const [filter, setFilter] = useState<string>("design")
   const [route, setRoute] = useState(parseRoute)
@@ -339,7 +345,7 @@ export default function App() {
     document.querySelector('meta[name="twitter:title"]')?.setAttribute("content", pageTitle)
     document.querySelector('meta[name="twitter:description"]')?.setAttribute("content", pageDesc)
     document.querySelector('meta[property="og:locale"]')?.setAttribute("content", lang === "ar" ? "ar_AE" : "en_US")
-    store.set("site-lang", lang)
+    store.set("site-lang", lang); store.set("site-theme", theme)
   }, [lang, theme, route.page])
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -830,8 +836,8 @@ export default function App() {
                 </div>
               ))}
             </div>
-            <div className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-20 bg-gradient-to-r from-background to-transparent" />
-            <div className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-20 bg-gradient-to-l from-background to-transparent" />
+            <div className="pointer-events-none absolute inset-y-0 left-0 w-8 sm:w-20 bg-gradient-to-r from-background to-transparent" />
+            <div className="pointer-events-none absolute inset-y-0 right-0 w-8 sm:w-20 bg-gradient-to-l from-background to-transparent" />
           </div></R>
         </Section>
 
