@@ -195,3 +195,18 @@ repeating-radial-gradient(circle at -10% 110%,transparent 0 138px,var(--circles)
 .hero-cursor-glow{opacity:0;transition:opacity .45s ease;background:radial-gradient(480px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--glow) 55%,transparent),transparent 70%)}
 @media (hover:hover) and (pointer:fine){#hero:hover .hero-cursor-glow{opacity:1}}
 @media (prefers-reduced-motion:reduce){.hero-cursor-glow{display:none}}
+
+/* SN 2026-12-22 final: NO border/ring/inset-shadow on ANY image or its
+   frame, all breakpoints, light+dark, hover included. Earlier rule only
+   covered .work-frame via CSS while border classes stayed in markup and
+   about/placeholder frames were missed; classes now removed in App.tsx
+   and this guards every img/video/picture. Focus outline kept. */
+img,video,picture{border:none!important;outline:none;box-shadow:none!important}
+.work-frame,.work-frame:hover{border:none!important;outline:none;box-shadow:none!important}
+.work-frame::after{display:none!important;content:none!important}
+.work-frame:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+/* Subtle tilt, desktop fine pointer only */
+@media (hover:hover) and (pointer:fine){
+.work-frame{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s cubic-bezier(.22,1,.36,1);will-change:transform}
+}
+@media (prefers-reduced-motion:reduce){.work-frame{transform:none!important;transition:none!important}}
