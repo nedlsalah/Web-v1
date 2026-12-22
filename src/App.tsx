@@ -59,7 +59,7 @@ function R({ children, className, d = 0 }: { children: ReactNode; className?: st
    sharp image fades in from blur so chunk arrivals never pop. */
 function DetailImg({ src, cover, alt, label, delay, onClick }: { src: string; cover?: string; alt: string; label: string; delay: number; onClick: () => void }) {
   const [loaded, setLoaded] = useState(false)
-  return <button type="button" onClick={onClick} aria-label={label} className="work-frame group relative mb-5 block min-h-44 w-full break-inside-avoid overflow-hidden rounded-lg bg-surface sm:mb-6">
+  return <button type="button" onClick={onClick} aria-label={label} className="work-frame group relative mb-5 block min-h-44 w-full break-inside-avoid overflow-hidden rounded-lg sm:mb-6">
     {cover && !loaded && <img src={cover} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-110 animate-pulse object-cover opacity-70 blur-2xl" />}
     {!loaded && <span aria-hidden="true" className="absolute inset-0 animate-pulse bg-brand/10" />}
     <img src={src} alt={alt} loading="lazy" decoding="async" ref={(el) => { if (el?.complete && el.naturalWidth > 0) setLoaded(true) }} onLoad={() => setLoaded(true)} onError={() => setLoaded(true)} style={{ transitionDelay: `${delay}ms` }} className={cn("relative w-full object-cover transition-[opacity,filter,transform] duration-700 ease-out group-hover:scale-[1.015]", loaded ? "scale-100 opacity-100 blur-0" : "scale-[1.03] opacity-0 blur-xl")} />
@@ -74,8 +74,8 @@ function GridImg({ src, alt, width, height, aspect, delay = 0 }: { src?: string;
   useEffect(() => { marked.current = false; setLoaded(false) }, [src])
   /* Defer past first paint so data-URI images still fade in from blur. */
   const markLoaded = () => { if (!marked.current) { marked.current = true; requestAnimationFrame(() => requestAnimationFrame(() => setLoaded(true))) } }
-  if (!src) return <span className={cn("relative block w-full animate-pulse overflow-hidden bg-surface", aspect)} aria-hidden="true"><span className="absolute inset-0 animate-pulse bg-gradient-to-br from-brand/25 via-brand/10 to-transparent" /></span>
-  return <span className={cn("relative block w-full overflow-hidden bg-surface", aspect)}>
+  if (!src) return <span className={cn("relative block w-full animate-pulse overflow-hidden", aspect)} aria-hidden="true"></span>
+  return <span className={cn("relative block w-full overflow-hidden", aspect)}>
     {!loaded && <img src={src} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-110 animate-pulse object-cover opacity-70 blur-2xl" />}
     {!loaded && <span aria-hidden="true" className="absolute inset-0 animate-pulse bg-brand/10" />}
     <img src={src} alt={alt} loading="lazy" decoding="async" width={width} height={height} ref={(el) => { if (el?.complete && el.naturalWidth > 0) markLoaded() }} onLoad={markLoaded} onError={markLoaded} style={{ transitionDelay: `${delay}ms` }} className={cn("absolute inset-0 h-full w-full object-cover transition-[opacity,filter,transform] duration-700 ease-out group-hover:scale-[1.03]", loaded ? "scale-100 opacity-100 blur-0" : "scale-[1.03] opacity-0 blur-xl")} />
@@ -560,7 +560,7 @@ export default function App() {
   photoAllRef.current = photoAll
   const posterAll = { ...gal.postersA, ...gal.postersB, ...gal.postersC, ...gal.postersD }
   const overlay = (title?: string, sub?: string) => (
-    <span aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-end justify-between gap-3 bg-gradient-to-t from-[#04222b]/95 via-[#067490]/70 to-[#0892b1]/20 shadow-[inset_0_-90px_70px_rgba(6,116,144,.85)] p-4 opacity-0 transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out group-hover:opacity-100 group-focus-visible:opacity-100">
+    <span aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-end justify-between gap-3 bg-gradient-to-t from-[#04222b]/95 via-[#067490]/70 to-[#0892b1]/20 p-4 opacity-0 transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out group-hover:opacity-100 group-focus-visible:opacity-100">
       {title ? <span className="translate-y-3 text-start transition-[transform,opacity] duration-300 ease-out group-hover:translate-y-0 group-focus-visible:translate-y-0"><span className="block text-sm font-bold leading-snug text-white">{title}</span>{sub ? <span className="mt-1 block text-xs font-semibold leading-snug text-white/90">{sub}</span> : null}</span> : <span />}
       <span className="grid size-10 shrink-0 translate-y-3 place-items-center rounded-full bg-[#067490] text-white shadow-lg shadow-black/30 transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out group-hover:translate-y-0 group-focus-visible:translate-y-0">
         <ArrowUpRight className="size-5 flip" aria-hidden="true" />
@@ -594,7 +594,7 @@ export default function App() {
     <div className="mt-6 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
       {items.map((v) => { const i = VIDEO_WORK.findIndex((x) => x.id === v.id); return (
         <figure key={v.id}>
-          <div className="work-frame overflow-hidden rounded-lg bg-black">
+          <div className="work-frame overflow-hidden rounded-lg">
             {playing === v.id && vid[v.id] ? (
               <video src={vid[v.id]} poster={posterAll[v.id]} controls autoPlay playsInline preload="auto" aria-label={`${t("gal_video_cap")} ${i + 1}`} className="aspect-[9/16] w-full object-cover" />
             ) : (
@@ -677,7 +677,7 @@ export default function App() {
             <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">{t("work_design_desc")}</p>
             <h2 className="sr-only">{t("work_project_images")}</h2>
             <div className="mt-7 columns-1 gap-5 sm:columns-2 sm:gap-6">
-              {(!imgs || imgs.length === 0) && ["aspect-[4/3]", "aspect-[3/4]", "aspect-square", "aspect-[16/10]", "aspect-[4/5]", "aspect-[3/2]"].map((a, n) => <span key={n} aria-hidden="true" className={cn("relative mb-5 block w-full break-inside-avoid overflow-hidden rounded-lg bg-surface sm:mb-6", a)}>{cover && <img src={cover} alt="" className="absolute inset-0 h-full w-full scale-110 animate-pulse object-cover opacity-70 blur-2xl" />}<span className="absolute inset-0 animate-pulse bg-brand/10" /></span>)}
+              {(!imgs || imgs.length === 0) && ["aspect-[4/3]", "aspect-[3/4]", "aspect-square", "aspect-[16/10]", "aspect-[4/5]", "aspect-[3/2]"].map((a, n) => <span key={n} aria-hidden="true" className={cn("relative mb-5 block w-full break-inside-avoid overflow-hidden rounded-lg sm:mb-6", a)}>{cover && <img src={cover} alt="" className="absolute inset-0 h-full w-full scale-110 animate-pulse object-cover opacity-70 blur-2xl" />}<span className="absolute inset-0 animate-pulse bg-brand/10" /></span>)}
               {imgs?.map((src, n) => <DetailImg key={`${route.project}-${n}`} src={src} cover={cover} alt={i >= 0 ? t(`gal_d${i + 1}`) : ""} label={t("work_project_images")} delay={Math.min(n, 8) * 60} onClick={() => openImages(imgs, n, cover)} />)}
             </div>
             <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border bg-surface/60 p-5 sm:p-6">
@@ -749,7 +749,6 @@ export default function App() {
             {proofCounts.map(([f, n, k]) => <li key={f}><a href={`#/work/${f}`} className="group inline-flex min-h-11 items-baseline gap-2"><span className="font-display text-2xl font-extrabold tabular-nums text-accent"><CountUp to={Number(n)} /></span><span className="text-sm text-muted-foreground group-hover:text-foreground group-hover:underline">{f === "design" ? t("filter_design") : t(k)}</span></a></li>)}
           </ul></R>
           {catTabs(filter, false)}
-          {designAll[DESIGN_WORK[0]] && <R d={140}><figure className="mt-5 sm:mt-6"><a href={`#/work/design/${DESIGN_WORK[0]}`} className="work-frame group relative block overflow-hidden rounded-lg" aria-label={`${t("work_open_project")}: ${t("gal_d1")}`}><GridImg src={designAll[DESIGN_WORK[0]]} alt={t("gal_d1")} width={1440} height={620} aspect="aspect-[16/10] sm:aspect-[21/9]" />{overlay(t("gal_d1"))}</a></figure></R>}
           <p role="status" aria-live="polite" className="sr-only">{(filter === "design" && !gal.design) || (filter === "photo" && !gal.photoA) || (filter === "video" && !gal.postersA) ? t("gallery_loading") : ""}</p>
           {filter === "design" && designGrid(DESIGN_WORK)}
           {filter === "photo" && photoGrid(PHOTO_WORK.slice(0, 8))}
