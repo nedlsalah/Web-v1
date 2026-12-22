@@ -184,3 +184,8 @@ radial-gradient(ellipse 90% 55% at 50% -10%,color-mix(in srgb,var(--brand) 14%,t
 repeating-radial-gradient(circle at 85% -10%,transparent 0 118px,var(--circles) 118px 119px),
 repeating-radial-gradient(circle at -10% 110%,transparent 0 138px,var(--circles) 138px 139px)}
 #root{position:relative;z-index:1}
+
+/* SN 2026-12-22: no border around work/gallery pictures, all breakpoints.
+   Rounded corners kept; focus outline kept for keyboard accessibility. */
+.work-frame{border:none!important;box-shadow:none!important}
+@media (hover:hover){.work-frame:hover{border:none!important;box-shadow:none!important}}
