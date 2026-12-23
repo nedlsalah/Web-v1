@@ -67,13 +67,12 @@ function DetailImg({ src, alt, label, delay, eager = false, onClick }: { src: st
 
 /* Work grid image (design cover, photo, video poster): pulsing blurred
    placeholder first, then the sharp image fades in from blur. */
-function GridImg({ src, alt, width, height, aspect, delay = 0, eager = false }: { src?: string; alt: string; width: number; height: number; aspect: string; delay?: number; eager?: boolean }) {
-  const [loaded, setLoaded] = useState(false)
-  useEffect(() => { setLoaded(false) }, [src])
-  if (!src) return <span className={cn("relative block w-full animate-pulse overflow-hidden bg-surface", aspect)} aria-hidden="true"><span className="absolute inset-0 animate-pulse bg-gradient-to-br from-brand/25 via-brand/10 to-transparent" /></span>
+function GridImg({ src, alt, width, height, aspect, eager = false }: { src?: string; alt: string; width: number; height: number; aspect: string; eager?: boolean }) {
+  const [loadedSrc, setLoadedSrc] = useState<string | undefined>(undefined)
+  const loaded = loadedSrc === src
+  if (!src) return <span className={cn("relative block w-full overflow-hidden bg-surface", aspect)} aria-hidden="true" />
   return <span className={cn("relative block w-full overflow-hidden bg-surface", aspect)}>
-    {!loaded && <span aria-hidden="true" className="absolute inset-0 animate-pulse bg-brand/10" />}
-    <img src={src} alt={alt} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : "low"} decoding="async" width={width} height={height} ref={(el) => { if (el?.complete && el.naturalWidth > 0) setLoaded(true) }} onLoad={() => setLoaded(true)} onError={() => setLoaded(true)} style={{ transitionDelay: `${Math.min(delay, 120)}ms` }} className={cn("absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ease-out", loaded ? "opacity-100" : "opacity-0")} />
+    <img src={src} alt={alt} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : "low"} decoding="async" width={width} height={height} ref={(el) => { if (el?.complete && el.naturalWidth > 0 && loadedSrc !== src) setLoadedSrc(src) }} onLoad={() => setLoadedSrc(src)} onError={() => setLoadedSrc(src)} className={cn("absolute inset-0 h-full w-full object-cover transition-opacity duration-150 ease-out", loaded ? "opacity-100" : "opacity-0")} />
   </span>
 }
 
@@ -249,15 +248,15 @@ export default function App() {
      later chunks load only on "load more", never all at tab click. */
   const GAL_CHUNKS: Record<string, [string, () => Promise<Record<string, string>>][]> = {
     design: [["design", () => import("@/data/gallery/design").then((m) => m.designMedia)], ["designExtra", () => import("@/data/gallery/design-extra").then((m) => m.designExtra)]],
-    photo: [["photoA", () => import("@/data/gallery/photo-a").then((m) => m.photoMedia as unknown as Record<string, string>)], ["photoB", () => import("@/data/gallery/photo-b").then((m) => m.photoMedia as unknown as Record<string, string>)], ["photoC", () => import("@/data/gallery/photo-c").then((m) => m.photoMedia as unknown as Record<string, string>)]],
+    photo: [["photoCover", () => import("@/data/gallery/photo-cover").then((m) => m.photoCover as unknown as Record<string, string>)], ["photoA", () => import("@/data/gallery/photo-a").then((m) => m.photoMedia as unknown as Record<string, string>)], ["photoB", () => import("@/data/gallery/photo-b").then((m) => m.photoMedia as unknown as Record<string, string>)], ["photoC", () => import("@/data/gallery/photo-c").then((m) => m.photoMedia as unknown as Record<string, string>)]],
     video: [["postersA", () => import("@/data/gallery/video-posters-a").then((m) => m.videoPostersA)], ["postersB", () => import("@/data/gallery/video-posters-b").then((m) => m.videoPostersB)], ["postersC", () => import("@/data/gallery/video-posters-c").then((m) => m.videoPostersC)], ["postersD", () => import("@/data/gallery/video-posters-d").then((m) => m.videoPostersD)]],
   }
-  const loadGallery = (tab: string, upTo = 1) => {
-    ;(GAL_CHUNKS[tab] ?? []).slice(0, tab === "design" ? 2 : upTo).forEach(([key, fn]) => {
+  const loadGallery = (tab: string, upTo = tab === "photo" ? 2 : 1) => {
+    ;(GAL_CHUNKS[tab] ?? []).slice(0, tab === "design" ? 2 : upTo).reduce((chain, [key, fn]) => chain.then(() => {
       if (galLoads.current[key]) return
       galLoads.current[key] = true
-      fn().then((data) => setGal((s) => ({ ...s, [key]: data }))).catch(() => { galLoads.current[key] = false })
-    })
+      return fn().then((data) => setGal((s) => ({ ...s, [key]: data }))).catch(() => { galLoads.current[key] = false })
+    }), Promise.resolve())
   }
   const loadProject = (slug: string) => {
     if (projImgs[slug] || galLoads.current[`proj-${slug}`]) return
@@ -320,7 +319,7 @@ export default function App() {
   useEffect(() => {
     const el = document.getElementById("work")
     if (!el || !("IntersectionObserver" in window)) return
-    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { loadGallery("design"); io.disconnect() } }, { rootMargin: "600px 0px" })
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { loadGallery("design"); loadGallery("photo", 1); io.disconnect() } }, { rootMargin: "600px 0px" })
     io.observe(el)
     return () => io.disconnect()
   }, [])
@@ -506,7 +505,7 @@ export default function App() {
   }
 
   const designAll = { ...gal.design, ...gal.designExtra }
-  const photoAll = { ...gal.photoA, ...gal.photoB, ...gal.photoC }
+  const photoAll = { ...gal.photoCover, ...gal.photoA, ...gal.photoB, ...gal.photoC }
   photoAllRef.current = photoAll
   const posterAll = { ...gal.postersA, ...gal.postersB, ...gal.postersC, ...gal.postersD }
   const overlay = (title?: string, sub?: string) => (
@@ -522,7 +521,7 @@ export default function App() {
       {items.map((id, idx) => { const i = DESIGN_WORK.indexOf(id as typeof DESIGN_WORK[number]); return (
         <figure key={id}>
           <a href={`#/work/design/${id}`} className="work-frame group relative block overflow-hidden rounded-lg border border-border shadow-sm transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/25 focus-visible:-translate-y-0.5 focus-visible:border-accent/70" aria-label={`${t("work_open_project")}: ${t(`gal_d${i + 1}`)}`}>
-            <GridImg src={designAll[id]} alt={t(`gal_d${i + 1}`)} width={640} height={480} aspect="aspect-[4/3]" delay={Math.min(idx, 7) * 25} eager={idx < 4} />
+            <GridImg src={designAll[id]} alt={t(`gal_d${i + 1}`)} width={640} height={480} aspect="aspect-[4/3]" eager={idx < 4} />
             {overlay(t(`gal_d${i + 1}`))}
           </a>
         </figure>) })}
@@ -533,7 +532,7 @@ export default function App() {
       {items.map((n, idx) => (
         <figure key={n}>
           <button type="button" disabled={!photoAll[n]} onClick={() => photoAll[n] && openPhoto(n, items)} className="work-frame group relative block w-full overflow-hidden rounded-lg border border-border shadow-sm transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/25 focus-visible:-translate-y-0.5" aria-label={`${t("gal_photo_cap")} ${n}`}>
-            <GridImg src={photoAll[n]} alt={t("gal_photo_cap")} width={560} height={420} aspect="aspect-[4/3]" delay={Math.min(idx, 7) * 25} eager={idx < 4} />
+            <GridImg src={photoAll[n]} alt={t("gal_photo_cap")} width={560} height={420} aspect="aspect-[4/3]" eager={idx < 8} />
             {overlay()}
           </button>
         </figure>
@@ -549,7 +548,7 @@ export default function App() {
               <video src={vid[v.id]} poster={posterAll[v.id]} controls autoPlay playsInline preload="auto" aria-label={`${t("gal_video_cap")} ${i + 1}`} className="aspect-[9/16] w-full object-cover" />
             ) : (
               <button type="button" disabled={!posterAll[v.id]} onClick={() => playVideo(v.id)} onPointerEnter={() => prefetchVideo(v.id)} onFocus={() => prefetchVideo(v.id)} onTouchStart={() => prefetchVideo(v.id)} className="group relative block w-full" aria-label={`${t("gal_play")}: ${`${t("gal_video_cap")} ${i + 1}`}`}>
-                <GridImg src={posterAll[v.id]} alt={`${t("gal_video_cap")} ${i + 1}`} width={360} height={640} aspect="aspect-[9/16]" delay={Math.min(i % 12, 7) * 25} eager={(i % 12) < 4} />
+                <GridImg src={posterAll[v.id]} alt={`${t("gal_video_cap")} ${i + 1}`} width={360} height={640} aspect="aspect-[9/16]" eager={(i % 12) < 4} />
                 <span className="absolute inset-0 bg-gradient-to-t from-[#000000]/85 via-transparent to-transparent opacity-70 transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out group-hover:opacity-100" aria-hidden="true" />
                 <span className="absolute inset-0 grid place-items-center"><span className={cn("grid size-14 place-items-center rounded-full bg-[#067490] text-white shadow-xl shadow-black/40 transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out group-hover:scale-105 group-hover:bg-[#25bddc]", loadingVid === v.id && "animate-pulse")}><Play className="ms-0.5 size-6" fill="currentColor" aria-hidden="true" /></span></span>
                 <span className="absolute bottom-3 end-3 rounded-full bg-black/70 px-2.5 py-1 text-xs font-semibold tabular-nums text-white">{v.dur}</span>
@@ -630,7 +629,7 @@ export default function App() {
               {FILTERS.map(([f, k]) => <a key={f} href={`#/work/${f}`} aria-current={route.cat === f ? "page" : undefined} className={cn("group rounded-lg border p-4 transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/20", route.cat === f ? "border-accent/60 bg-brand/10" : "border-border bg-surface/60")}><span className="font-display flex items-center justify-between text-lg font-semibold">{t(k)}<ArrowUpRight className="size-5 text-accent transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" aria-hidden="true" /></span><span className="mt-1.5 block text-sm leading-relaxed text-muted-foreground">{t(`work_${f}_desc`)}</span><span className="mt-4 flex items-baseline gap-2"><span className="font-display text-3xl font-extrabold tabular-nums text-accent">{f === "design" ? DESIGN_WORK.length : f === "photo" ? PHOTO_WORK.length : VIDEO_WORK.length}</span><span className="text-[13px] font-semibold text-muted-foreground">{f === "design" ? t("filter_design") : f === "photo" ? t("work_count_photo") : t("work_count_video")}</span></span></a>)}
             </div>
             {route.cat === "design" && designGrid(DESIGN_WORK)}
-            {route.cat === "photo" && <>{photoGrid(PHOTO_WORK.slice(0, shown))}{shown < PHOTO_WORK.length && <div className="mt-8 text-center"><button type="button" onClick={() => { loadGallery("photo", Math.ceil((shown + 12) / 12)); setShown((v) => v + 12) }} className="inline-flex min-h-12 items-center rounded-full border border-accent/60 px-8 text-sm font-semibold text-accent transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out hover:-translate-y-0.5 hover:bg-brand/15">{t("work_load_more")} ({PHOTO_WORK.length - shown})</button></div>}</>}
+            {route.cat === "photo" && <>{photoGrid(PHOTO_WORK.slice(0, shown))}{shown < PHOTO_WORK.length && <div className="mt-8 text-center"><button type="button" onClick={() => { loadGallery("photo", Math.ceil((shown + 12) / 12) + 1); setShown((v) => v + 12) }} className="inline-flex min-h-12 items-center rounded-full border border-accent/60 px-8 text-sm font-semibold text-accent transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out hover:-translate-y-0.5 hover:bg-brand/15">{t("work_load_more")} ({PHOTO_WORK.length - shown})</button></div>}</>}
             {route.cat === "video" && <>{videoGrid(VIDEO_WORK.slice(0, shown))}{shown < VIDEO_WORK.length && <div className="mt-8 text-center"><button type="button" onClick={() => { loadGallery("video", Math.ceil((shown + 12) / 12)); setShown((v) => v + 12) }} className="inline-flex min-h-12 items-center rounded-full border border-accent/60 px-8 text-sm font-semibold text-accent transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out hover:-translate-y-0.5 hover:bg-brand/15">{t("work_load_more")} ({VIDEO_WORK.length - shown})</button></div>}</>}
           </>)}
         </div></section>
