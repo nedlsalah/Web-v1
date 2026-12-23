@@ -206,7 +206,7 @@ function ContactForm({ t }: { t: (k: string) => string }) {
       <button type="submit" disabled={state === "sending"}
         title={state === "sending" ? t("form_sending") : t("form_send")}
         aria-label={state === "sending" ? t("form_sending") : t("form_send")}
-        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-br from-[#0892b1] via-[#067490] to-[#055a70] px-7 text-sm font-semibold text-white shadow-xl shadow-brand/30 transition-[transform,box-shadow,opacity] duration-200 ease-out hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-70 sm:w-auto">
+        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-br from-[#077d99] via-[#067490] to-[#055a70] px-7 text-sm font-semibold text-white shadow-xl shadow-brand/30 transition-[transform,box-shadow,opacity] duration-200 ease-out hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-70 sm:w-auto">
         {state === "sending" ? t("form_sending") : t("form_send")}<Send aria-hidden="true" className="size-4 flip" />
       </button>
       <button type="button" disabled={state === "sending"} onClick={sendWhatsApp}
@@ -589,7 +589,7 @@ export default function App() {
           </ul></nav>
           <div className="flex items-center gap-1">
             <button type="button" onClick={() => setLang(lang === "en" ? "ar" : "en")} aria-label={t("aria_lang")} aria-pressed={lang === "ar"} className="min-h-11 min-w-11 rounded-full px-2 py-1.5 text-xs sm:px-3 font-semibold hover:bg-brand/20">
-              <span className={lang === "en" ? "text-accent" : "opacity-50"}>EN</span> / <span className={lang === "ar" ? "text-accent" : "opacity-50"}>AR</span>
+              <span className={lang === "en" ? "text-accent" : "opacity-60"}>EN</span> / <span className={lang === "ar" ? "text-accent" : "opacity-60"}>AR</span>
             </button>
             <button type="button" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label={t(theme === "dark" ? "aria_light" : "aria_dark")} aria-pressed={theme === "light"} className="grid size-11 place-items-center rounded-full text-accent hover:bg-brand/20">
               {theme === "dark" ? <Sun className="size-4" aria-hidden="true" /> : <Moon className="size-4" aria-hidden="true" />}
