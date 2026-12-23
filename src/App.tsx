@@ -479,13 +479,13 @@ export default function App() {
     return <li key={n} className="rv border-b border-border" style={{ transitionDelay: `${i * 50}ms` }}>
       <h3><button type="button" onClick={() => setOpen(isOpen ? -1 : i)} aria-expanded={isOpen} aria-controls={`svc${n}`} className="flex min-h-11 w-full items-center gap-3 py-3 text-start">
         <span className={cn("grid size-9 shrink-0 place-items-center rounded-md transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out", isOpen ? "bg-[#067490] text-white" : "bg-brand/15 text-accent")}><Icon className="size-5" aria-hidden="true" /></span>
-        <span className="font-display flex-1 text-base font-semibold sm:text-lg">{t(`svc${n}_title`)}</span>
+        <span className="font-display flex-1 text-lg font-semibold leading-snug sm:text-xl">{t(`svc${n}_title`)}</span>
         <span className="text-sm tabular-nums text-accent">0{n}</span>
         <Plus aria-hidden="true" className={cn("size-5 shrink-0 text-accent transition-transform duration-200 ease-out", isOpen && "rotate-45")} />
       </button></h3>
       <div id={`svc${n}`} role="region" inert={!isOpen} className={cn("grid transition-[grid-template-rows] duration-250 ease-out", isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
         <div className="overflow-hidden"><div className="grid gap-3 pb-4 ps-12 text-sm">
-          <p className="text-muted-foreground">{t(`svc${n}_desc`)}</p>
+          <p className="leading-relaxed text-service-desc">{t(`svc${n}_desc`)}</p>
           <ul className="space-y-1.5 text-sm">{range(4).map((l) => <li key={l} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />{t(`svc${n}_li${l}`)}</li>)}</ul>
           <div className="flex flex-wrap gap-x-5"><a href={`#/work/${["design", "design", "video", "design", "design", "photo"][i]}`} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent hover:underline">{t("svc_examples")}<ArrowUpRight className="size-4 flip" aria-hidden="true" /></a><a href={`/Web-v1/${lang === "ar" ? "ar/" : ""}services/${["social-media-strategy-management","post-graphic-design","motion-graphic-videos","paid-advertising","websites-landing-pages","photography-video"][i]}/`} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent hover:underline">{t("svc_learn")}<ArrowUpRight className="size-4 flip" aria-hidden="true" /></a></div>
         </div></div>
@@ -712,8 +712,8 @@ export default function App() {
           <div className="mt-4 grid auto-rows-fr items-stretch gap-4 sm:gap-6 lg:grid-cols-3">
             {range(3).map((n, i) => (
               <R key={n} className="h-full" d={i * 70}><div className="flex h-full flex-col rounded-lg border border-border bg-surface/60 p-4 transition-[transform,border-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent/50">
-                <h4 className="font-display text-lg font-semibold">{t(`eng${n}_title`)}</h4>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{t(`eng${n}_desc`)}</p>
+                <h4 className="font-display text-xl font-semibold leading-snug sm:text-2xl">{t(`eng${n}_title`)}</h4>
+                <p className="mt-2 text-sm leading-relaxed text-service-desc">{t(`eng${n}_desc`)}</p>
                 <ul className="mt-3 space-y-1.5 text-sm">{range(3).map((l) => <li key={l} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />{t(`eng${n}_li${l}`)}</li>)}</ul>
                 <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-4">
                   <a href={wa(t)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[#067490] px-4 text-sm font-semibold text-white transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out hover:-translate-y-0.5 hover:opacity-90">{t("eng_cta")}<ArrowUpRight className="size-4 flip" aria-hidden="true" />{ext}</a>
