@@ -826,6 +826,7 @@ export default function App() {
             <div className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-20 bg-gradient-to-r from-background to-transparent" />
             <div className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-20 bg-gradient-to-l from-background to-transparent" />
           </div></R>
+          <R d={120}><div className="mt-6 flex justify-center"><a href={wa(t)} target="_blank" rel="noopener noreferrer" className={btnPrimary}>{t("cta_whatsapp")}<ArrowUpRight className="size-4 flip" aria-hidden="true" />{ext}</a></div></R>
         </Section>
 
         {/* FAQ, compact header + two-column accordion */}
