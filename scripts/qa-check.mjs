@@ -75,6 +75,12 @@ for(const need of ['/Web-v1/work/','/Web-v1/ar/work/']) if(!home.includes(need))
 console.log('QA work pages: 8 static EN/AR work URLs, CollectionPage + FAQ schema')
 for(const slug of ['beni-mellal','food-social','bonita','social-vol1','flyers','seafood','ns-branding','social-media']) for(const f of [`public/work/design/${slug}/index.html`,`public/ar/work/design/${slug}/index.html`]){ if(!fs.existsSync(f)){fail.push(`project page missing ${f}`);continue} const html=fs.readFileSync(f,'utf8'); for(const need of ['CreativeWork','BreadcrumbList','FAQPage',`/#/work/design/${slug}`]) if(!html.includes(need)) fail.push(`${f} missing ${need}`) }
 console.log('QA project pages: 16 static EN/AR design project URLs, CreativeWork + FAQ schema')
+// No decorative line pattern anywhere: no floating accent rules above cards,
+// no hero hairline, no curved/grid background lines behind sections.
+const appCss=fs.readFileSync('src/App.tsx','utf8')+'\n'+fs.readFileSync('src/index.css','utf8')
+for(const bad of ['border-t-brand','#hero::after','.work-frame::after','repeating-linear-gradient','repeating-radial-gradient','background-image:url','background-image: url']) if(appCss.includes(bad)) fail.push(`decorative line pattern: ${bad}`)
+if(!appCss.includes('body,main,section{background-image:none}')) fail.push('flat section background guard missing')
+console.log('QA decorative lines: none in app or section backgrounds')
 if(fail.length){console.error(fail.join('\n'));process.exit(1)}
 console.log('QA passed')
 // 404 + manifest checks (appended after pass log; failures exit below via second guard)

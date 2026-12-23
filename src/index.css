@@ -100,19 +100,22 @@ h2{letter-spacing:-.025em;line-height:1.08}
 h3{letter-spacing:-.015em;line-height:1.2}
 [dir=rtl] h1,[dir=rtl] h2,[dir=rtl] h3{letter-spacing:0;line-height:1.25}
 p{max-width:68ch}
-.work-frame{isolation:isolate}
+.work-frame{box-shadow:inset 0 0 0 1px var(--frame-ring),var(--frame-shadow);isolation:isolate}
 .work-frame img{backface-visibility:hidden}
 svg.lucide{stroke-width:2;flex:none}
+@media (hover:hover){.work-frame:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 55%,transparent),0 24px 55px -28px var(--glow)}}
 
 /* v42 editorial structure kept, brand color restored to teal identity.
    Sharp frames, hairline rules, flat teal CTA, no glass/gradient cards.
    Reduced-motion: smooth scroll off; marquee/testimonials keep moving per owner rule (conflict noted in report). */
 section{position:relative}
 .font-display{font-weight:700}
+.work-frame{box-shadow:inset 0 0 0 1px var(--frame-ring)}
+@media (hover:hover){.work-frame:hover{box-shadow:inset 0 0 0 1px var(--accent),0 18px 40px -28px var(--glow)}}
 
 /* v43 next phases, teal identity kept: hero proof rail, showcase depth,
    skills/testimonials/contact/footer polish, purposeful light motion. */
-#hero::after{content:"";position:absolute;inset-inline:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.45}
+.work-frame{transition:box-shadow .3s cubic-bezier(.22,1,.36,1)}
 #skills li,#certifications li{transition:border-color .2s ease-out,color .2s ease-out,transform .2s cubic-bezier(.22,1,.36,1)}
 @media (hover:hover){#skills li:hover,#certifications li:hover{transform:translateY(-1px)}}
 #contact a svg{transition:transform .2s cubic-bezier(.22,1,.36,1)}
@@ -142,6 +145,9 @@ section h2{max-width:12ch}
 :focus-visible{border-radius:var(--radius-card)}
 .tst-viewport:focus-within{border-radius:var(--radius-card)}
 
+/* v54 real covers, unified teal frame */
+.work-frame{border-color:color-mix(in srgb,var(--accent) 38%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 38%,transparent),0 18px 40px -30px var(--glow)}
+@media (hover:hover){.work-frame:hover{border-color:var(--accent)!important;box-shadow:inset 0 0 0 1px var(--accent),0 24px 55px -28px var(--glow)}}
 
 /* Clickable affordance: work cards, links and buttons show pointer on hover */
 a[href],button:not(:disabled),[role="button"],summary,.work-frame{cursor:pointer}
@@ -155,9 +161,10 @@ html{scrollbar-color:var(--brand) var(--background);scrollbar-width:thin}
 ::-webkit-scrollbar-thumb:hover{background:var(--accent)}
 ::-webkit-scrollbar-corner{background:var(--background)}
 
-/* No layered wall/line shadows behind sections or Load more: flat panels */
+/* No decorative lines: flat section backgrounds, no layered wall/line
+   shadows behind sections or Load more, no floating accent rules. */
+body,main,section{background-image:none}
 section,.work-frame,header>div{box-shadow:none!important}
-.work-frame::after{box-shadow:none!important}
 @media (hover:hover){.work-frame:hover{box-shadow:none!important}}
 
 /* Final phases: mobile safe areas, tap clarity, text scaling, print */
@@ -165,56 +172,3 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
 @media (max-width:640px){input,select,textarea{font-size:16px}footer{padding-bottom:5.5rem}}
 @media print{header,footer a[href^="https://wa.me"],.wa-glow{display:none!important}body{background:#fff;color:#000}section{break-inside:avoid}}
-
-/* Approved 2026-12-18: light concentric circles pattern, fixed layer site-wide.
-   Ring opacity dark .11 / light .08; soft top glow; readability intact. */
-:root,[data-theme=dark]{--circles:rgba(8,146,177,.11)}
-[data-theme=light]{--circles:rgba(8,146,177,.08)}
-body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
-background:
-radial-gradient(ellipse 90% 55% at 50% -10%,color-mix(in srgb,var(--brand) 14%,transparent),transparent 70%),
-repeating-radial-gradient(circle at 85% -10%,transparent 0 118px,var(--circles) 118px 119px),
-repeating-radial-gradient(circle at -10% 110%,transparent 0 138px,var(--circles) 138px 139px)}
-#root{position:relative;z-index:1}
-
-/* SN 2026-12-22: no border around work/gallery pictures, all breakpoints.
-   Rounded corners kept; focus outline kept for keyboard accessibility. */
-.work-frame{border:none!important;box-shadow:none!important}
-@media (hover:hover){.work-frame:hover{border:none!important;box-shadow:none!important}}
-
-/* SN approved sample 2026-12-22: hero cursor-follow glow. CSS gradient
-   only, desktop fine pointer, reduced-motion off, theme via --glow. */
-.hero-cursor-glow{opacity:0;transition:opacity .45s ease;background:radial-gradient(480px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--glow) 55%,transparent),transparent 70%)}
-@media (hover:hover) and (pointer:fine){#hero:hover .hero-cursor-glow{opacity:1}}
-@media (prefers-reduced-motion:reduce){.hero-cursor-glow{display:none}}
-
-/* SN 2026-12-22 final: NO border/ring/inset-shadow on ANY image or its
-   frame, all breakpoints, light+dark, hover included. Earlier rule only
-   covered .work-frame via CSS while border classes stayed in markup and
-   about/placeholder frames were missed; classes now removed in App.tsx
-   and this guards every img/video/picture. Focus outline kept. */
-img,video,picture{border:none!important;outline:none;box-shadow:none!important}
-.work-frame,.work-frame:hover{border:none!important;outline:none;box-shadow:none!important}
-.work-frame::after{display:none!important;content:none!important}
-.work-frame:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-/* Subtle tilt, desktop fine pointer only */
-@media (hover:hover) and (pointer:fine){
-.work-frame{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s cubic-bezier(.22,1,.36,1);will-change:transform}
-}
-@media (prefers-reduced-motion:reduce){.work-frame{transform:none!important;transition:none!important}}
-
-/* SN 2026-12-22 root fix: featured large image removed from Work section
-   (its reveal/aspect box read as huge blank under filters on mobile);
-   gallery follows filters directly. No frame of any kind on pictures:
-   no border, ring, outline, shadow, pseudo-element, card background or
-   padding, all breakpoints/themes/hover. Focus outline kept. */
-figure{margin:0;padding:0;background:transparent;border:none;box-shadow:none}
-.work-frame{background:transparent!important;padding:0!important;border:none!important;outline:none!important;box-shadow:none!important}
-.work-frame::before,.work-frame::after{content:none!important;display:none!important}
-.work-frame img,.work-frame video{border:none!important;outline:none!important;box-shadow:none!important}
-.work-frame:focus-visible{outline:2px solid var(--accent)!important;outline-offset:3px}
-
-/* SN 2026-12-22: gallery cards borderless, scoped hard override.
-   Root cause was a teal frame baked into design cover images, cropped out. */
-#work .work-frame,#work .work-frame img,#work .work-frame button,#work .work-frame a,#work figure,#work figure a,#work figure button,#work figure img{border:0!important;outline:none!important;box-shadow:none!important}
-#work .work-frame::before,#work .work-frame::after,#work figure::before,#work figure::after{content:none!important;display:none!important}
