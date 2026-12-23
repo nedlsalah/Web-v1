@@ -568,7 +568,6 @@ export default function App() {
   )
   const btn = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold transition-[transform,background-color,border-color,color,opacity] duration-200 ease-out hover:-translate-y-0.5"
   const btnPrimary = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#067490] px-8 text-sm font-semibold text-white shadow-xl shadow-brand/25 hover:bg-[#067490] transition-[transform,box-shadow,opacity] duration-200 ease-out hover:-translate-y-0.5"
-  const proofCounts = [["design", "8", "work_count_design"], ["photo", String(PHOTO_WORK.length), "work_count_photo"], ["video", String(VIDEO_WORK.length), "work_count_video"]] as const
   /* Top nav active item: scrollspy section on home; on every work route
      (#/work, #/work/design|photo|video, project detail) it is Work,
      since those pages have no home sections for the scrollspy to see. */
@@ -675,10 +674,6 @@ export default function App() {
         <Section id="work" alt>
           <Eyebrow n="01">{t("work_eyebrow")}</Eyebrow>
           <Heading text={t("work_title")} />
-          <R d={120}><p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">{t("work_desc")}</p></R>
-          <R d={160}><ul className="mt-4 flex flex-wrap gap-x-8 gap-y-2" aria-label={t("work_eyebrow")}>
-            {proofCounts.map(([f, n, k]) => <li key={f}><a href={`#/work/${f}`} className="group inline-flex min-h-11 items-baseline gap-2"><span className="font-display text-2xl font-extrabold tabular-nums text-accent">{n}</span><span className="text-sm text-muted-foreground group-hover:text-foreground group-hover:underline">{f === "design" ? t("filter_design") : t(k)}</span></a></li>)}
-          </ul></R>
           {catTabs(filter, false)}
           <p role="status" aria-live="polite" className="sr-only">{(filter === "design" && !gal.design) || (filter === "photo" && !gal.photoA) || (filter === "video" && !gal.postersA) ? t("gallery_loading") : ""}</p>
           {filter === "design" && designGrid(DESIGN_WORK)}
