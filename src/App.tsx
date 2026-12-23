@@ -641,18 +641,11 @@ export default function App() {
       ) : (
       <main id="main" tabIndex={-1} className="outline-none">
         {/* HERO, centered text only, exactly 100svh, no image/orb/visual */}
-        <section id="hero" className="relative flex h-svh flex-col items-center justify-center overflow-x-clip px-5 pt-16 sm:px-8">
+        <section id="hero" className="relative flex flex-col items-center justify-start overflow-x-clip px-5 pb-14 pt-28 sm:min-h-svh sm:justify-center sm:px-8 sm:pb-16 sm:pt-20">
           <div aria-hidden="true" className="hero-glow pointer-events-none absolute left-1/2 top-1/2 size-[min(720px,120vw)] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-70" />
           <div className="relative mx-auto w-full max-w-4xl text-center">
-              <div className="hero-rv">
-                <div className="relative mb-4 inline-flex items-center gap-2 rounded-full border border-border bg-surface/70 px-4 py-1.5 text-sm">
-                  <span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-70" /><span className="relative inline-flex size-2 rounded-full bg-accent" /></span>
-                  <span>{t("hero_badge")}</span>
-                </div>
-              </div>
               <h1 key={lang} style={{ "--d": "80ms" } as CSSProperties} className="hero-rv font-display text-[clamp(2.9rem,min(11vw,14vh),7rem)] font-extrabold leading-[0.95] tracking-[-0.03em]">
-                <span className="inline">{t("hero_h1").split(" ").slice(0, -1).join(" ") + " "}</span>
-                <span className="inline text-accent">{t("hero_h1").split(" ").slice(-1)[0]}</span>
+                {t("hero_h1")}
               </h1>
               <div className="hero-rv" style={{ "--d": "160ms" } as CSSProperties}>
                 <p className="mx-auto mt-5 max-w-2xl text-balance text-[15px] leading-relaxed text-muted-foreground sm:text-lg">{t("hero_lead")}</p>
