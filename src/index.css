@@ -125,7 +125,7 @@ section{position:relative}
 /* v44 continuous phases: accessibility, responsive, performance, showcase.
    Owner rule preserved: marquee/testimonials/reveal keep moving. */
 .work-frame:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-@media (max-width:380px){.mq-half{gap:1.5rem}section .grid{gap:.75rem}}
+@media (max-width:380px){.mq-half{gap:1.5rem}section .grid{gap:1rem}}
 @media (max-height:560px) and (orientation:landscape){#hero{padding-top:4.5rem}#hero h1{font-size:clamp(2.4rem,13vh,4rem)}#hero ul{margin-top:1rem}}
 @supports (padding:max(0px)){body{padding-bottom:env(safe-area-inset-bottom)}}
 @media (prefers-reduced-motion:reduce){
@@ -180,3 +180,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 #work .work-frame:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media (hover:hover){a:hover,button:not(:disabled):hover{transition-duration:.15s}}
 @media (prefers-reduced-motion:reduce){a,button,input,select,textarea,summary,[tabindex],[role="button"],.work-frame,#skills li,#certifications li{transition-duration:.01ms!important}}
+
+/* Item 4: 8px spacing grid (SN approved 2026-12-23). Section/card spacing in App uses even Tailwind steps (8/16/24/32...px); micro inline gaps unchanged. */
+:root{--space-1:8px;--space-2:16px;--space-3:24px;--space-4:32px;--space-6:48px;--space-8:64px}
