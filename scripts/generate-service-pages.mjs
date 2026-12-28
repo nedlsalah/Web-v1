@@ -310,7 +310,7 @@ ${sitemapUrls.map((u) => `  <url>
     <xhtml:link rel="alternate" hreflang="en" href="${u.en}" />
     <xhtml:link rel="alternate" hreflang="ar" href="${u.ar}" />
     <xhtml:link rel="alternate" hreflang="x-default" href="${u.en}" />
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>${u.priority}</priority>
   </url>`).join("\n")}
