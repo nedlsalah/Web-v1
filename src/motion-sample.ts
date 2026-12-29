@@ -5,10 +5,9 @@ export function initMotionSample() {
   if (new URLSearchParams(location.search).get("motion") !== "sample") return
 
   const css = `
-  .ms-badge{position:fixed;left:12px;bottom:12px;z-index:90;background:#0892b1;color:#fff;font:700 11px/1 system-ui;letter-spacing:.14em;padding:9px 12px;border-radius:999px;box-shadow:0 10px 30px rgba(8,146,177,.5);pointer-events:none}
   #hero{position:relative}
   .ms-dots{position:absolute;inset:0;pointer-events:none;opacity:.55;background-image:radial-gradient(circle,rgba(37,189,220,.85) 1.6px,transparent 1.7px);background-size:26px 26px;-webkit-mask-image:radial-gradient(420px circle at var(--msx,50%) var(--msy,40%),#000 0%,transparent 70%);mask-image:radial-gradient(420px circle at var(--msx,50%) var(--msy,40%),#000 0%,transparent 70%)}
-  .ms-rot{display:block;height:1.15em;overflow:hidden;margin-top:.12em}
+  #hero h1{padding-bottom:1.47em}#hero h1:has(.ms-rot){padding-bottom:0}.ms-rot{display:block;height:1.35em;line-height:1.25;overflow:hidden;margin-top:.12em}
   .ms-rot span{display:block;color:#25bddc;transition:transform .6s cubic-bezier(.22,1,.36,1),opacity .6s}
   .ms-rot span.ms-out{transform:translateY(-110%);opacity:0}
   .ms-rot span.ms-in{transform:translateY(110%);opacity:0;transition:none}
@@ -23,13 +22,12 @@ export function initMotionSample() {
   .ms-preview.ms-show{opacity:1}
   .work-frame{overflow:hidden}
   .work-frame img{transition:transform .7s cubic-bezier(.22,1,.36,1)!important}
-  .work-frame:hover img,.work-frame:active img,.work-frame:focus-visible img{transform:scale(1.14)}
+  .work-frame:hover img,.work-frame:active img,.work-frame:focus-visible img,.work-frame:focus-within img{transform:scale(1.14)!important}
   .ms-cursor{position:fixed;z-index:95;width:76px;height:76px;border-radius:50%;background:#0892b1;color:#fff;display:grid;place-items:center;font:800 14px system-ui;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.6);transition:opacity .25s,transform .35s cubic-bezier(.22,1,.36,1)}
   .ms-cursor.ms-show{opacity:1;transform:translate(-50%,-50%) scale(1)}
-  @media (max-width:1023px){.ms-preview,.ms-cursor{display:none}.work-frame:active{transform:scale(.97)}#services ol li:active::before{transform:scaleY(1)}}
+  @media (max-width:1023px){.ms-preview,.ms-cursor{display:none}#services ol li:active::before{transform:scaleY(1)}}
   `
   const style = document.createElement("style"); style.textContent = css; document.head.appendChild(style)
-  const badge = document.createElement("div"); badge.className = "ms-badge"; badge.textContent = "MOTION SAMPLE"; document.body.appendChild(badge)
   const preview = document.createElement("div"); preview.className = "ms-preview"; preview.innerHTML = "<img alt=''>"; document.body.appendChild(preview)
   const cursor = document.createElement("div"); cursor.className = "ms-cursor"; document.body.appendChild(cursor)
   const fine = matchMedia("(hover:hover) and (pointer:fine) and (min-width:1024px)").matches
@@ -74,5 +72,5 @@ export function initMotionSample() {
     preview.style.left = (e.clientX + 24) + "px"; preview.style.top = (e.clientY - 140) + "px"
     preview.style.transform = preview.classList.contains("ms-show") ? `scale(1) rotate(${tilt}deg)` : "scale(.9)"
   }, { passive: true })
-  setup(); setInterval(setup, 800)
+  setup(); new MutationObserver(setup).observe(document.body,{childList:true,subtree:true}); setInterval(setup, 800)
 }
