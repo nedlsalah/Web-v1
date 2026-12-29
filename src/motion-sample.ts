@@ -72,5 +72,9 @@ export function initMotionSample() {
     preview.style.left = (e.clientX + 24) + "px"; preview.style.top = (e.clientY - 140) + "px"
     preview.style.transform = preview.classList.contains("ms-show") ? `scale(1) rotate(${tilt}deg)` : "scale(.9)"
   }, { passive: true })
-  setup(); new MutationObserver(setup).observe(document.body,{childList:true,subtree:true}); setInterval(setup, 800)
+  // No observer loop or repeating setup: that loop froze the sample page.
+  // Limited retries only, until hero/services exist, then stop forever.
+  let tries = 0
+  const trySetup = () => { setup(); tries++; if (tries < 8 && !document.querySelector(".ms-rot")) setTimeout(trySetup, 400) }
+  trySetup()
 }
