@@ -660,7 +660,7 @@ export default function App() {
           </div>
         </section>
         <div dir="ltr" className="mq-viewport border-y border-border bg-surface/50 py-3" aria-hidden="true">
-          <div className="mq-track" style={{ "--mq-duration": "22s" } as CSSProperties}>
+          <div className="mq-track" style={{ "--mq-duration": "55s" } as CSSProperties}>
             {[0, 1].map((half) => (
               <div key={half} className="mq-half gap-10 pe-10">
                 {range(7).map((n) => <span key={n} className="font-display flex items-center gap-10 text-base font-semibold text-foreground/60 sm:text-lg">{t(`marq${n}`)}<span aria-hidden="true" className="size-2 shrink-0 rotate-45 bg-accent" /></span>)}

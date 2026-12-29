@@ -32,12 +32,14 @@ html,body{overflow-x:clip}img{max-width:100%}body{background:var(--background);c
 /* Floating WhatsApp button: pulsing green glow */
 .wa-glow{box-shadow:0 8px 28px rgba(37,211,102,.45)}
 
-/* Bulletproof marquees: plain CSS, exempt from .no-fx, no hover pause */
+/* Marquee: slow smooth loop, pause on hover, static for reduced motion */
 .mq-viewport{overflow:hidden}
-.mq-track{display:flex;width:max-content;animation:mq-scroll var(--mq-duration,22s) linear infinite;will-change:transform}
+.mq-track{display:flex;width:max-content;animation:mq-scroll var(--mq-duration,55s) linear infinite;will-change:transform}
 .mq-half{display:flex;align-items:center}
 @keyframes mq-scroll{to{transform:translateX(-50%)}}
-.no-fx .mq-track{animation:mq-scroll var(--mq-duration,22s) linear infinite!important}
+.no-fx .mq-track{animation:mq-scroll var(--mq-duration,55s) linear infinite!important}
+.mq-viewport:hover .mq-track{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.mq-track,.no-fx .mq-track{animation:none!important;transform:none}}
 .tst-track{display:flex;width:max-content;will-change:transform}
 .tst-viewport{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .tst-viewport.tst-dragging{cursor:grabbing}
