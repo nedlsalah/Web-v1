@@ -320,21 +320,20 @@ export default function App() {
   }, [])
   useEffect(() => {
     const hero = document.getElementById("hero")
-    if (!hero || matchMedia("(prefers-reduced-motion: reduce)").matches) return
-    let raf = 0
+    if (!hero) return
+    // Window-level listener: header/overlay/content can never block the glow.
+    // Direct style writes (no rAF cancel race, no reduced-motion gate: owner wants visible motion).
     const onMove = (e: PointerEvent) => {
-      cancelAnimationFrame(raf)
-      raf = requestAnimationFrame(() => {
-        const r = hero.getBoundingClientRect()
-        const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height
-        hero.style.setProperty("--gx", `${e.clientX - r.left}px`)
-        hero.style.setProperty("--gy", `${e.clientY - r.top}px`)
-        hero.style.setProperty("--px", `${(x - .5) * 36}px`)
-        hero.style.setProperty("--py", `${(y - .5) * 24}px`)
-      })
+      const r = hero.getBoundingClientRect()
+      if (e.clientY < r.top || e.clientY > r.bottom) return
+      const gx = e.clientX - r.left, gy = e.clientY - r.top
+      hero.style.setProperty("--gx", `${gx}px`)
+      hero.style.setProperty("--gy", `${gy}px`)
+      hero.style.setProperty("--px", `${(gx / r.width - .5) * 36}px`)
+      hero.style.setProperty("--py", `${(gy / r.height - .5) * 24}px`)
     }
-    hero.addEventListener("pointermove", onMove, { passive: true })
-    return () => { hero.removeEventListener("pointermove", onMove); cancelAnimationFrame(raf) }
+    addEventListener("pointermove", onMove, { passive: true })
+    return () => removeEventListener("pointermove", onMove)
   }, [route.page])
   useEffect(() => {
     const el = document.getElementById("work")

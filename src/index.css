@@ -257,7 +257,7 @@ section .rounded-lg{transform-style:preserve-3d}
 /* SN 2026-12-30: no central circle/dot bg; visible mouse-follow glow only */
 .hero3d{background-image:none;--gx:50vw;--gy:42vh}
 .hero-glow{display:none!important}
-.hero-follow{position:absolute;left:0;top:0;inset:auto;width:560px;height:560px;pointer-events:none;border-radius:9999px;background:radial-gradient(circle,rgba(60,193,218,.34) 0%,rgba(8,146,177,.16) 38%,transparent 68%);transform:translate(calc(var(--gx) - 50%),calc(var(--gy) - 50%));transition:transform .22s cubic-bezier(.22,1,.36,1);will-change:transform}
+.hero-follow{position:absolute;left:0;top:0;inset:auto;width:560px;height:560px;pointer-events:none;border-radius:9999px;background:radial-gradient(circle,rgba(60,193,218,.34) 0%,rgba(8,146,177,.16) 38%,transparent 68%);transform:translate3d(calc(var(--gx) - 50%),calc(var(--gy) - 50%),0);transition:none;will-change:transform}
 [data-theme=light] .hero-follow{background:radial-gradient(circle,rgba(8,146,177,.26) 0%,rgba(8,146,177,.10) 40%,transparent 68%)}
 .sn-logo{filter:none;image-rendering:auto}
 @media(hover:none){.hero-follow{left:50%;top:38%;transform:translate(-50%,-50%);animation:follow-drift 9s ease-in-out infinite alternate}}
