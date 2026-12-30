@@ -215,13 +215,7 @@ h1,h2{overflow-wrap:normal;word-break:normal;hyphens:none}
 @keyframes hero-float{0%,100%{transform:rotateX(0deg) rotateY(0deg) translateY(0)}50%{transform:rotateX(1.6deg) rotateY(-1.6deg) translateY(-6px)}}
 .hero-glow{animation:glow-pulse 6s ease-in-out infinite}
 @keyframes glow-pulse{0%,100%{opacity:.55;scale:1}50%{opacity:.85;scale:1.08}}
-.orb{position:absolute;border-radius:9999px;pointer-events:none;background:radial-gradient(circle at 32% 30%,rgba(180,240,255,.95),rgba(37,189,220,.55) 42%,rgba(8,146,177,.12) 72%,transparent 78%);box-shadow:0 18px 40px rgba(8,146,177,.35);animation:orb-float 6s ease-in-out infinite}
-.orb-a{width:74px;height:74px;left:7%;top:24%}
-.orb-b{width:44px;height:44px;right:10%;top:30%;animation-delay:-2s}
-.orb-c{width:28px;height:28px;right:18%;bottom:20%;animation-delay:-4s}
-@media(max-width:640px){.orb-a{width:46px;height:46px;left:4%}.orb-b{width:30px;height:30px;right:5%}.orb-c{display:none}}
-.sn-logo{mix-blend-mode:screen}
-[data-theme=light] .sn-logo{mix-blend-mode:multiply;filter:invert(1) hue-rotate(180deg) saturate(1.4)}
+.sn-logo{background:transparent;border:0;box-shadow:none;filter:drop-shadow(0 18px 34px rgba(8,146,177,.28))}
 /* cards tilt/lift all sections */
 section .rounded-lg{transform-style:preserve-3d}
 @media(hover:hover) and (pointer:fine){
@@ -236,3 +230,26 @@ section .rounded-lg{transform-style:preserve-3d}
 }
 .rv-on .rv{transform:translateY(22px) rotateX(4deg)}
 .rv-on .rv.rv-in{transform:none}
+
+/* Mouse/touch follow glow + parallax, hover polish, tasteful reveals (SN 2026-12-30). Transform/opacity only, no libs, speed safe. */
+.hero3d{--mx:50%;--my:42%;--px:0px;--py:0px}
+.hero-glow{position:absolute;left:50%;top:50%;width:min(760px,125vw);aspect-ratio:1;pointer-events:none;border-radius:9999px;transform:translate(calc(-50% + var(--px)),calc(-50% + var(--py)));transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.hero-follow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(420px circle at var(--mx) var(--my),rgba(60,193,218,.20),rgba(8,146,177,.08) 42%,transparent 68%);transition:opacity .4s}
+[data-theme=light] .hero-follow{background:radial-gradient(420px circle at var(--mx) var(--my),rgba(8,146,177,.16),rgba(8,146,177,.05) 45%,transparent 68%)}
+@media(hover:none){.hero-follow{animation:follow-drift 9s ease-in-out infinite alternate}@keyframes follow-drift{from{opacity:.55;transform:translate3d(-4%,-2%,0)}to{opacity:1;transform:translate3d(4%,3%,0)}}}
+@media(hover:hover) and (pointer:fine){
+ a,button{will-change:auto}
+ section .rounded-lg,section .rounded-md,.work-frame{transition:transform .38s cubic-bezier(.22,1,.36,1),box-shadow .38s,border-color .38s,background-color .3s}
+ section .rounded-lg:hover{transform:perspective(950px) rotateX(2deg) rotateY(-2deg) translateY(-6px);box-shadow:0 26px 55px -28px var(--glow);border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+ section .rounded-md:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 50%,transparent)}
+ a.rounded-full:hover,button[type=submit]:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 16px 36px -14px var(--glow)}
+ a:not(.rounded-full):hover{color:var(--accent)}
+ header nav a{position:relative}
+ header nav a::after{content:"";position:absolute;inset-inline:0;bottom:-4px;height:2px;border-radius:2px;background:var(--accent);transform:scaleX(0);transform-origin:center;transition:transform .3s cubic-bezier(.22,1,.36,1)}
+ header nav a:hover::after{transform:scaleX(1)}
+ .sn-logo-wrap:hover .sn-logo{transform:translateY(-4px) rotate(-1deg) scale(1.02)}
+}
+.sn-logo{transition:transform .45s cubic-bezier(.22,1,.36,1)}
+@media(hover:none){section .rounded-lg:active,section .rounded-md:active{transform:scale(.985)}}
+.rv-on .rv{transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
+@media(prefers-reduced-motion:reduce){.hero-follow,.hero-glow,.hero-inner{animation:none!important;transition:none!important}}

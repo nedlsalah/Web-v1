@@ -5,6 +5,7 @@ import {
   MousePointerClick, Palette, PenTool, Play, Plus, SearchCheck, Send, Sun, Target, TrendingUp, Video, X,
 } from "lucide-react"
 import dict from "@/data/i18n.json"
+import { SN_LOGO } from "@/data/sn-logo"
 import { cn } from "@/lib/utils"
 
 type Lang = "en" | "ar"
@@ -317,6 +318,24 @@ export default function App() {
     if (parseRoute().page === "work") onHash()
     return () => removeEventListener("hashchange", onHash)
   }, [])
+  useEffect(() => {
+    const hero = document.getElementById("hero")
+    if (!hero || matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    let raf = 0
+    const onMove = (e: PointerEvent) => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => {
+        const r = hero.getBoundingClientRect()
+        const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height
+        hero.style.setProperty("--mx", `${x * 100}%`)
+        hero.style.setProperty("--my", `${y * 100}%`)
+        hero.style.setProperty("--px", `${(x - .5) * 36}px`)
+        hero.style.setProperty("--py", `${(y - .5) * 24}px`)
+      })
+    }
+    hero.addEventListener("pointermove", onMove, { passive: true })
+    return () => { hero.removeEventListener("pointermove", onMove); cancelAnimationFrame(raf) }
+  }, [route.page])
   useEffect(() => {
     const el = document.getElementById("work")
     if (!el || !("IntersectionObserver" in window)) return
@@ -646,7 +665,7 @@ export default function App() {
       <main id="main" tabIndex={-1} className="outline-none">
         {/* HERO, centered text only, exactly 100svh, no image/orb/visual */}
         <section id="hero" className="hero3d relative flex min-h-svh flex-col overflow-x-clip px-4 pt-[4.75rem] sm:px-8">
-          <span aria-hidden="true" className="orb orb-a" /><span aria-hidden="true" className="orb orb-b" /><span aria-hidden="true" className="orb orb-c" /><div aria-hidden="true" className="hero-glow pointer-events-none absolute left-1/2 top-1/2 size-[min(720px,120vw)] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-70" />
+          <div aria-hidden="true" className="hero-glow" /><div aria-hidden="true" className="hero-follow" />
           <div className="relative mx-auto grid w-full max-w-4xl flex-1 place-items-center py-8 text-center"><div className="hero-inner w-full">
               <h1 key={lang} style={{ "--d": "80ms" } as CSSProperties} className="hero-rv font-display text-[clamp(2.9rem,min(11vw,14vh),7rem)] font-extrabold leading-[0.95] tracking-[-0.03em]">
                 {t("hero_h1")}
@@ -748,7 +767,7 @@ export default function App() {
         <Section id="about" alt>
           <div className="grid items-center gap-4 lg:grid-cols-[.5fr_1.5fr] lg:gap-8">
             <R><div className="sn-logo-wrap relative transition-transform duration-300 hover:scale-[1.02]">
-              <picture><source type="image/webp" srcSet={`${import.meta.env.BASE_URL}img/me-640.webp 640w, ${import.meta.env.BASE_URL}img/me-1100.webp 1100w`} sizes="(min-width:1024px) 34vw, 100vw" /><img src={`${import.meta.env.BASE_URL}img/me.jpg`} alt={t("about_alt")} loading="lazy" decoding="async" fetchPriority="low" width={1100} height={1100} className="sn-logo mx-auto aspect-[4/3] max-h-64 w-full object-contain lg:max-h-none" /></picture>
+              <img src={SN_LOGO} alt={t("about_alt")} loading="lazy" decoding="async" width={544} height={803} className="sn-logo mx-auto max-h-72 w-auto object-contain lg:max-h-96" />
             </div></R>
             <div>
               <Eyebrow>{t("about_eyebrow")}</Eyebrow>
