@@ -76,8 +76,8 @@ function GridImg({ src, alt, width, height, aspect, eager = false }: { src?: str
   </span>
 }
 
-function Eyebrow({ n, children }: { n: string; children: ReactNode }) {
-  return <div className="rv"><p className="mb-2 flex items-center gap-2.5 text-[13px] sm:text-sm font-semibold text-accent"><span aria-hidden="true" className="size-1.5 shrink-0 rotate-45 bg-accent" /><span className="tabular-nums">{n}</span>{children}</p></div>
+function Eyebrow({ children }: { children: ReactNode }) {
+  return <div className="rv"><p className="mb-2 flex items-center gap-2.5 text-[13px] sm:text-sm font-semibold text-accent"><span aria-hidden="true" className="size-1.5 shrink-0 rotate-45 bg-accent" />{children}</p></div>
 }
 function Heading({ text, className }: { text: string; className?: string }) {
   const [a, ...rest] = text.split(/<span>|<\/span>/).filter(Boolean)
@@ -605,7 +605,7 @@ export default function App() {
         </div>
       </header>
       <div id="mobile-menu" inert={!menu} aria-hidden={!menu} className={cn("fixed inset-0 z-40 flex flex-col justify-center gap-2 bg-background px-8 transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out lg:hidden", menu ? "opacity-100" : "pointer-events-none opacity-0")}>
-        {NAV.map(([id, k], i) => <a key={id} href={id === "work" ? "#/work" : `#${id}`} onClick={() => setMenu(false)} className="font-display flex items-baseline gap-4 py-2 text-4xl font-bold"><span className="text-sm text-accent">0{i + 1}</span>{t(k)}</a>)}
+        {NAV.map(([id, k]) => <a key={id} href={id === "work" ? "#/work" : `#${id}`} onClick={() => setMenu(false)} className="font-display flex items-baseline gap-4 py-2 text-4xl font-bold">{t(k)}</a>)}
         <a href={wa(t)} target="_blank" rel="noopener noreferrer" onClick={() => setMenu(false)} className="mt-6 inline-flex min-h-11 w-fit items-center gap-2 rounded-full bg-[#067490] px-6 text-base font-semibold text-white">{t("cta_whatsapp")}<ArrowUpRight className="size-4 flip" />{ext}</a>
         <a href={`mailto:${EMAIL}`} className="mt-4 inline-flex min-h-11 items-center text-muted-foreground">{EMAIL}</a>
       </div>
@@ -630,7 +630,7 @@ export default function App() {
             {designGrid(DESIGN_WORK.filter((x) => x !== route.project).slice(0, 3))}
           </>) })() : (<>
             <a href="#hero" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-accent hover:underline"><ArrowLeft className="size-4 flip" aria-hidden="true" />{t("work_home")}</a>
-            <Eyebrow n="01">{t("nav_work")}</Eyebrow>
+            <Eyebrow>{t("nav_work")}</Eyebrow>
             <Heading text={t("work_page_title")} />
             <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">{t("work_page_desc")}</p>
             <div className="mt-6 grid gap-4 sm:grid-cols-3">
@@ -679,7 +679,7 @@ export default function App() {
 
         {/* WORK preview, full galleries on the Work page */}
         <Section id="work" alt>
-          <Eyebrow n="01">{t("work_eyebrow")}</Eyebrow>
+          <Eyebrow>{t("work_eyebrow")}</Eyebrow>
           <Heading text={t("work_title")} />
           {catTabs(filter, false)}
           <p role="status" aria-live="polite" className="sr-only">{(filter === "design" && !gal.design) || (filter === "photo" && !gal.photoA) || (filter === "video" && !gal.postersA) ? t("gallery_loading") : ""}</p>
@@ -697,7 +697,7 @@ export default function App() {
         <Section id="services">
           <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
             <div>
-              <Eyebrow n="02">{t("svc_eyebrow")}</Eyebrow>
+              <Eyebrow>{t("svc_eyebrow")}</Eyebrow>
               <Heading text={t("svc_title")} />
               <R d={120}><p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted-foreground">{t("svc_desc")}</p></R>
             </div>
@@ -727,7 +727,7 @@ export default function App() {
 
         {/* WHY, bento */}
         <Section id="why">
-          <Eyebrow n="03">{t("why_eyebrow")}</Eyebrow>
+          <Eyebrow>{t("why_eyebrow")}</Eyebrow>
           <Heading text={t("why_title")} />
           <R d={120}><p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">{t("why_desc")}</p></R>
           <ul className="mt-8 grid auto-rows-fr grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
@@ -751,7 +751,7 @@ export default function App() {
               <picture><source type="image/webp" srcSet={`${import.meta.env.BASE_URL}img/me-640.webp 640w, ${import.meta.env.BASE_URL}img/me-1100.webp 1100w`} sizes="(min-width:1024px) 34vw, 100vw" /><img src={`${import.meta.env.BASE_URL}img/me.jpg`} alt={t("about_alt")} loading="lazy" decoding="async" fetchPriority="low" width={1100} height={1100} className="mx-auto aspect-[4/3] max-h-64 w-full object-contain lg:max-h-none" /></picture>
             </div></R>
             <div>
-              <Eyebrow n="04">{t("about_eyebrow")}</Eyebrow>
+              <Eyebrow>{t("about_eyebrow")}</Eyebrow>
               <Heading text={t("about_title")} />
               <R d={120}><p className="mt-3 text-base leading-relaxed sm:text-lg">{t("about_p1")}</p></R>
               <R d={180}><p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{t("about_p2")}</p></R>
@@ -762,7 +762,7 @@ export default function App() {
 
         {/* PROCESS, route cards */}
         <Section id="process">
-          <Eyebrow n="05">{t("proc_eyebrow")}</Eyebrow>
+          <Eyebrow>{t("proc_eyebrow")}</Eyebrow>
           <div className="flex flex-wrap items-end gap-x-8 gap-y-1">
             <Heading text={t("proc_title")} />
             <R d={120}><p className="pb-0.5 text-[15px] leading-relaxed text-muted-foreground">{t("proc_desc")}</p></R>
@@ -778,7 +778,7 @@ export default function App() {
 
         {/* SKILLS + CERTIFICATIONS, one section */}
         <Section id="skills">
-          <Eyebrow n="06">{t("skills_eyebrow")}</Eyebrow>
+          <Eyebrow>{t("skills_eyebrow")}</Eyebrow>
           <div className="flex flex-wrap items-end gap-x-8 gap-y-1">
             <Heading text={t("skills_title")} />
             <R d={120}><p className="pb-0.5 text-[15px] leading-relaxed text-muted-foreground">{t("skills_desc")}</p></R>
@@ -801,7 +801,7 @@ export default function App() {
 
         {/* TESTIMONIALS */}
         <Section id="testimonials">
-          <Eyebrow n="07">{t("tst_eyebrow")}</Eyebrow>
+          <Eyebrow>{t("tst_eyebrow")}</Eyebrow>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <Heading text={t("tst_title")} />
             <div className="flex items-center gap-2 pb-1"><span className="me-1 hidden text-xs text-muted-foreground sm:block">{t("tst_hint")}</span>
@@ -831,7 +831,7 @@ export default function App() {
 
         {/* FAQ, compact header + two-column accordion */}
         <Section id="faq" alt>
-          <Eyebrow n="08">{t("faq_eyebrow")}</Eyebrow>
+          <Eyebrow>{t("faq_eyebrow")}</Eyebrow>
           <div className="flex flex-wrap items-end gap-x-8 gap-y-1">
             <Heading text={t("faq_title")} />
             <R d={120}><p className="pb-0.5 text-[15px] leading-relaxed text-muted-foreground">{t("faq_desc")}</p></R>
@@ -847,7 +847,7 @@ export default function App() {
             <div className="hero-glow pointer-events-none absolute inset-x-0 -top-24 mx-auto size-[420px] rounded-full" />
             <div className="relative grid gap-8 lg:grid-cols-[1fr_1fr] lg:gap-14">
               <div className="text-center lg:text-start">
-                <Eyebrow n="09">{t("contact_eyebrow")}</Eyebrow>
+                <Eyebrow>{t("contact_eyebrow")}</Eyebrow>
                 <Heading text={t("cta_title")} />
                 <R d={120}><p className="mx-auto mt-2.5 max-w-xl text-[15px] leading-relaxed text-muted-foreground lg:mx-0">{t("cta_desc")}</p></R>
                 <R d={180}><a href={wa(t)} target="_blank" rel="noopener noreferrer" className={cn(btnPrimary, "mt-4")}>{t("cta_btn")}<ArrowUpRight className="size-4 flip" aria-hidden="true" />{ext}</a></R>
