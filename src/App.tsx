@@ -688,7 +688,7 @@ export default function App() {
         {/* SERVICES, compact header + two-column accordion */}
         <Section id="services">
           <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-            <div className="min-w-0 flex-1">
+            <div className="min-w-[min(100%,28rem)] flex-1">
               <Eyebrow n="02">{t("svc_eyebrow")}</Eyebrow>
               <Heading text={t("svc_title")} />
               <R d={120}><p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted-foreground">{t("svc_desc")}</p></R>
@@ -806,7 +806,7 @@ export default function App() {
               {[0, 1].map((half) => (
                 <div key={half} aria-hidden={half === 1} inert={half === 1} className="flex shrink-0 gap-4 pe-4">
                   {range(4).map((n) => (
-                    <figure key={n} dir={lang === "ar" ? "rtl" : "ltr"} className="relative flex min-h-[190px] w-[calc(100vw-4rem)] max-w-[330px] shrink-0 flex-col overflow-hidden rounded-lg border border-border bg-surface/60 p-4 text-start transition-colors hover:border-accent/50 sm:w-[340px] sm:max-w-none">
+                    <figure key={n} dir={lang === "ar" ? "rtl" : "ltr"} className="relative flex min-h-[190px] w-[calc(100vw-2rem)] max-w-[340px] shrink-0 flex-col overflow-hidden rounded-lg border border-border bg-surface/60 p-4 text-start transition-colors hover:border-accent/50 sm:w-[340px] sm:max-w-none">
                       <span className="inline-flex w-fit rounded-full bg-brand/15 px-2.5 py-1 text-xs font-semibold text-accent">{t(`tst${n}_label`)}</span>
                       <span aria-hidden="true" className="font-display mt-2 block text-3xl leading-none text-accent/70">“</span><blockquote className="mt-1 text-[15px] leading-relaxed">“{t(`tst${n}_q`)}”</blockquote>
                       <figcaption className="mt-auto border-t border-border pt-3 text-[13px] font-medium text-muted-foreground">{t(`tst${n}_role`)}</figcaption>
@@ -815,8 +815,6 @@ export default function App() {
                 </div>
               ))}
             </div>
-            <div className="pointer-events-none absolute inset-y-0 left-0 w-8 sm:w-20 fade-edge-left" />
-            <div className="pointer-events-none absolute inset-y-0 right-0 w-8 sm:w-20 fade-edge-right" />
           </div></R>
           <R d={120}><div className="mt-6 flex justify-center"><a href={wa(t)} target="_blank" rel="noopener noreferrer" className={btnPrimary}>{t("cta_whatsapp")}<ArrowUpRight className="size-4 flip" aria-hidden="true" />{ext}</a></div></R>
         </Section>
@@ -871,7 +869,7 @@ export default function App() {
       <footer className="overflow-hidden border-t border-border pt-7">
         <div className="mx-auto flex max-w-[1120px] flex-col gap-2.5 px-4 text-sm text-muted-foreground sm:px-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <a href="#hero" className="font-display inline-flex min-h-11 items-center text-lg font-extrabold text-foreground">NEDL<span className="text-accent">SALAH</span></a>
+            <a href="#hero" dir="ltr" className="font-display inline-flex min-h-11 items-center text-lg font-extrabold text-foreground">NEDL<span className="text-accent">SALAH</span></a>
             <p>{t("footer_copy")}</p>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-border/70 pt-2">
@@ -879,7 +877,7 @@ export default function App() {
             <a className="inline-flex min-h-11 items-center font-medium text-foreground hover:text-accent" href={`mailto:${EMAIL}`}>{EMAIL}</a>
           </div>
         </div>
-      <p aria-hidden="true" className="font-display pointer-events-none mt-4 select-none text-center text-[clamp(3rem,11vw,8rem)] font-extrabold leading-[.8] tracking-[-.04em] text-foreground/[.06]">NEDLSALAH</p></footer>
+      <p aria-hidden="true" dir="ltr" className="font-display pointer-events-none mt-4 select-none text-center text-[clamp(3rem,11vw,8rem)] font-extrabold leading-[.8] tracking-[-.04em] text-foreground/[.06]">NEDLSALAH</p></footer>
       <a href={wa(t)} target="_blank" rel="noopener noreferrer" aria-label={lang === "ar" ? "تواصل عبر واتساب" : "Chat on WhatsApp"} className="wa-glow fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-6 z-40 grid size-12 shadow-lg place-items-center rounded-full bg-[#25D366] text-white transition-transform hover:scale-110 focus-visible:scale-110">
         <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden="true"><path d={WA_PATH} /></svg><span className="sr-only">{t("ext_new")}</span>
       </a>

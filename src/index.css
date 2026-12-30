@@ -205,3 +205,6 @@ blockquote{hanging-punctuation:first;text-indent:-.45em}
 a[class*="rounded-full"],button[type="submit"]{white-space:nowrap;max-width:100%}
 h1,h2,h3,h4,h5,h6,p,li,blockquote,summary,button,[aria-expanded],[aria-expanded] *{white-space:normal;overflow-wrap:break-word;min-width:0}
 a{overflow-wrap:break-word}
+
+/* Full-test fixes 2026-12-30: headings never break mid-word */
+h1,h2{overflow-wrap:normal;word-break:normal;hyphens:none}
