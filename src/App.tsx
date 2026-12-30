@@ -559,10 +559,10 @@ export default function App() {
     </div>
   )
   const catTabs = (current: string, hrefMode: boolean) => (
-    <div role="group" aria-label={t("aria_filter")} className="mt-4 flex flex-wrap gap-2">
+    <div role="group" aria-label={t("aria_filter")} className="mt-4 flex flex-nowrap gap-1.5 sm:gap-2">
       {FILTERS.map(([f, k]) => hrefMode
-        ? <a key={f} href={`#/work/${f}`} aria-current={current === f ? "page" : undefined} className={cn("inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm font-medium transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out hover:-translate-y-0.5", current === f ? "border-transparent bg-[#067490] text-white" : "border-border hover:bg-brand/15")}>{t(k)}<span className="ms-2 font-semibold tabular-nums">{f === "design" ? DESIGN_WORK.length : f === "photo" ? PHOTO_WORK.length : VIDEO_WORK.length}</span></a>
-        : <button key={f} type="button" aria-pressed={current === f} onClick={() => { setFilter(f); setPlaying(null); loadGallery(f) }} className={cn("min-h-11 rounded-full border px-4 py-2 text-sm font-medium transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out hover:-translate-y-0.5", current === f ? "border-transparent bg-[#067490] text-white" : "border-border hover:bg-brand/15")}>{t(k)}<span className="ms-2 font-semibold tabular-nums">{f === "design" ? DESIGN_WORK.length : f === "photo" ? PHOTO_WORK.length : VIDEO_WORK.length}</span></button>)}
+        ? <a key={f} href={`#/work/${f}`} aria-current={current === f ? "page" : undefined} className={cn("inline-flex min-h-11 flex-1 sm:flex-none items-center justify-center whitespace-nowrap rounded-full border px-2 sm:px-4 py-2 text-[13px] sm:text-sm font-medium transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out hover:-translate-y-0.5", current === f ? "border-transparent bg-[#067490] text-white" : "border-border hover:bg-brand/15")}>{t(k)}</a>
+        : <button key={f} type="button" aria-pressed={current === f} onClick={() => { setFilter(f); setPlaying(null); loadGallery(f) }} className={cn("min-h-11 flex-1 sm:flex-none whitespace-nowrap rounded-full border px-2 sm:px-4 py-2 text-[13px] sm:text-sm font-medium transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out hover:-translate-y-0.5", current === f ? "border-transparent bg-[#067490] text-white" : "border-border hover:bg-brand/15")}>{t(k)}</button>)}
     </div>
   )
   const btn = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold transition-[transform,background-color,border-color,color,opacity] duration-200 ease-out hover:-translate-y-0.5"
