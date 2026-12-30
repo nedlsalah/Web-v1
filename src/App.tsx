@@ -767,7 +767,7 @@ export default function App() {
         <Section id="about" alt>
           <div className="grid items-center gap-4 lg:grid-cols-[.5fr_1.5fr] lg:gap-8">
             <R><div className="sn-logo-wrap relative transition-transform duration-300 hover:scale-[1.02]">
-              <img src={SN_LOGO} alt={t("about_alt")} loading="lazy" decoding="async" width={544} height={803} className="sn-logo mx-auto max-h-72 w-auto object-contain lg:max-h-96" />
+              <img src={SN_LOGO} alt={t("about_alt")} loading="lazy" decoding="async" width={532} height={791} className="sn-logo mx-auto max-h-44 w-auto object-contain sm:max-h-52 lg:max-h-56" />
             </div></R>
             <div>
               <Eyebrow>{t("about_eyebrow")}</Eyebrow>
