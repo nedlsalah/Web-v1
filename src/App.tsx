@@ -327,8 +327,8 @@ export default function App() {
       raf = requestAnimationFrame(() => {
         const r = hero.getBoundingClientRect()
         const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height
-        hero.style.setProperty("--mx", `${x * 100}%`)
-        hero.style.setProperty("--my", `${y * 100}%`)
+        hero.style.setProperty("--gx", `${e.clientX - r.left}px`)
+        hero.style.setProperty("--gy", `${e.clientY - r.top}px`)
         hero.style.setProperty("--px", `${(x - .5) * 36}px`)
         hero.style.setProperty("--py", `${(y - .5) * 24}px`)
       })
@@ -665,7 +665,7 @@ export default function App() {
       <main id="main" tabIndex={-1} className="outline-none">
         {/* HERO, centered text only, exactly 100svh, no image/orb/visual */}
         <section id="hero" className="hero3d relative flex min-h-svh flex-col overflow-x-clip px-4 pt-[4.75rem] sm:px-8">
-          <div aria-hidden="true" className="hero-glow" /><div aria-hidden="true" className="hero-follow" />
+          <div aria-hidden="true" className="hero-follow" />
           <div className="relative mx-auto grid w-full max-w-4xl flex-1 place-items-center py-8 text-center"><div className="hero-inner w-full">
               <h1 key={lang} style={{ "--d": "80ms" } as CSSProperties} className="hero-rv font-display text-[clamp(2.9rem,min(11vw,14vh),7rem)] font-extrabold leading-[0.95] tracking-[-0.03em]">
                 {t("hero_h1")}
@@ -767,7 +767,7 @@ export default function App() {
         <Section id="about" alt>
           <div className="grid items-center gap-4 lg:grid-cols-[.5fr_1.5fr] lg:gap-8">
             <R><div className="sn-logo-wrap relative transition-transform duration-300 hover:scale-[1.02]">
-              <img src={SN_LOGO} alt={t("about_alt")} loading="lazy" decoding="async" width={532} height={791} className="sn-logo mx-auto max-h-44 w-auto object-contain sm:max-h-52 lg:max-h-56" />
+              <img src={SN_LOGO} alt={t("about_alt")} loading="lazy" decoding="async" width={532} height={791} className="sn-logo mx-auto max-h-32 w-auto object-contain sm:max-h-36 lg:max-h-40" />
             </div></R>
             <div>
               <Eyebrow>{t("about_eyebrow")}</Eyebrow>
@@ -863,7 +863,7 @@ export default function App() {
         {/* CONTACT, copy left, details right */}
         <Section id="contact">
           <div className="relative overflow-hidden rounded-lg border border-border bg-surface/70 px-6 py-8 sm:px-10 sm:py-10">
-            <div className="hero-glow pointer-events-none absolute inset-x-0 -top-24 mx-auto size-[420px] rounded-full" />
+            
             <div className="relative grid gap-8 lg:grid-cols-[1fr_1fr] lg:gap-14">
               <div className="text-center lg:text-start">
                 <Eyebrow>{t("contact_eyebrow")}</Eyebrow>
