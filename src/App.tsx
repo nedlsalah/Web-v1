@@ -76,8 +76,8 @@ function GridImg({ src, alt, width, height, aspect, eager = false }: { src?: str
   </span>
 }
 
-function Eyebrow({ children }: { n?: string; children: ReactNode }) {
-  return <div className="rv"><p className="mb-2 flex items-center gap-2.5 text-[13px] sm:text-sm font-semibold text-accent"><span aria-hidden="true" className="size-1.5 shrink-0 rotate-45 bg-accent" />{children}</p></div>
+function Eyebrow({ n, children }: { n: string; children: ReactNode }) {
+  return <div className="rv"><p className="mb-2 flex items-center gap-2.5 text-[13px] sm:text-sm font-semibold text-accent"><span aria-hidden="true" className="size-1.5 shrink-0 rotate-45 bg-accent" /><span className="tabular-nums">{n}</span>{children}</p></div>
 }
 function Heading({ text, className }: { text: string; className?: string }) {
   const [a, ...rest] = text.split(/<span>|<\/span>/).filter(Boolean)
@@ -210,7 +210,7 @@ function ContactForm({ t }: { t: (k: string) => string }) {
       </div>
       <p id="form-note" className="mt-3 text-[13px] leading-relaxed text-muted-foreground">{t("form_note")}</p>
       <div aria-live="polite" aria-atomic="true">{state === "success" && <p role="status" className="mt-2.5 flex items-center gap-1.5 text-sm font-medium text-accent"><Check className="size-4 shrink-0" />{t("form_success")}</p>}
-      {state === "error" && <p role="alert" className="mt-2.5 text-sm font-medium text-red-600 dark:text-red-400">{t("form_error")}</p>}</div>
+      {state === "error" && <p role="alert" className="mt-2.5 flex items-start gap-2 rounded-md border border-red-600/50 bg-red-600/10 px-3 py-2.5 text-sm font-semibold text-red-700 dark:text-red-300"><X className="mt-0.5 size-4 shrink-0" aria-hidden="true" /><span>{t("form_error")}</span></p>}</div>
     </form>
   )
 }
@@ -239,6 +239,7 @@ export default function App() {
   const returnFocus = useRef<HTMLElement | null>(null)
   const lightboxTouch = useRef<number | null>(null)
   const tstVisible = useRef(true)
+  const sentinelRef = useRef<HTMLDivElement>(null)
 
   const t = (k: string) => { const v = D[lang][k] ?? D.en[k]; return typeof v === "string" ? v : "" }
 
@@ -324,6 +325,13 @@ export default function App() {
     return () => io.disconnect()
   }, [])
 
+
+  useEffect(() => {
+    const el = sentinelRef.current
+    if (!el || route.page !== "work" || (route.cat !== "photo" && route.cat !== "video")) return
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { const cat = route.cat as string; setShown((v) => { const total = cat === "photo" ? PHOTO_WORK.length : VIDEO_WORK.length; if (v >= total) return v; loadGallery(cat, cat === "photo" ? Math.ceil((v + 12) / 12) + 1 : Math.ceil((v + 12) / 12)); return Math.min(v + 12, total) }) } }, { rootMargin: "800px 0px" })
+    io.observe(el); return () => io.disconnect()
+  }, [route.page, route.cat, shown])
   useEffect(() => {
     const d = document.documentElement
     d.lang = lang; d.dir = lang === "ar" ? "rtl" : "ltr"; d.dataset.theme = theme
@@ -561,8 +569,8 @@ export default function App() {
   const catTabs = (current: string, hrefMode: boolean) => (
     <div role="group" aria-label={t("aria_filter")} className="mt-4 flex flex-nowrap gap-1.5 sm:gap-2">
       {FILTERS.map(([f, k]) => hrefMode
-        ? <a key={f} href={`#/work/${f}`} aria-current={current === f ? "page" : undefined} className={cn("inline-flex min-h-11 min-w-0 flex-1 sm:flex-none items-center justify-center whitespace-nowrap rounded-full border px-2 sm:px-4 py-2 text-[13px] sm:text-sm font-medium transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out hover:-translate-y-0.5", current === f ? "border-transparent bg-[#067490] text-white" : "border-border hover:bg-brand/15")}>{t(k)}</a>
-        : <button key={f} type="button" aria-pressed={current === f} onClick={() => { setFilter(f); setPlaying(null); loadGallery(f) }} className={cn("min-h-11 min-w-0 flex-1 sm:flex-none whitespace-nowrap rounded-full border px-2 sm:px-4 py-2 text-[13px] sm:text-sm font-medium transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out hover:-translate-y-0.5", current === f ? "border-transparent bg-[#067490] text-white" : "border-border hover:bg-brand/15")}>{t(k)}</button>)}
+        ? <a key={f} href={`#/work/${f}`} aria-current={current === f ? "page" : undefined} className={cn("inline-flex min-h-11 flex-1 sm:flex-none items-center justify-center whitespace-nowrap rounded-full border px-2 sm:px-4 py-2 text-[13px] sm:text-sm font-medium transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out hover:-translate-y-0.5", current === f ? "border-transparent bg-[#067490] text-white" : "border-border hover:bg-brand/15")}>{t(k)}</a>
+        : <button key={f} type="button" aria-pressed={current === f} onClick={() => { setFilter(f); setPlaying(null); loadGallery(f) }} className={cn("min-h-11 flex-1 sm:flex-none whitespace-nowrap rounded-full border px-2 sm:px-4 py-2 text-[13px] sm:text-sm font-medium transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out hover:-translate-y-0.5", current === f ? "border-transparent bg-[#067490] text-white" : "border-border hover:bg-brand/15")}>{t(k)}</button>)}
     </div>
   )
   const btn = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold transition-[transform,background-color,border-color,color,opacity] duration-200 ease-out hover:-translate-y-0.5"
@@ -629,15 +637,15 @@ export default function App() {
               {FILTERS.map(([f, k]) => <a key={f} href={`#/work/${f}`} aria-current={route.cat === f ? "page" : undefined} className={cn("group rounded-lg border p-4 transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-accent/70 hover:shadow-2xl hover:shadow-brand/20", route.cat === f ? "border-accent/60 bg-brand/10" : "border-border bg-surface/60")}><span className="font-display flex items-center justify-between text-lg font-semibold">{t(k)}<ArrowUpRight className="size-5 text-accent transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" aria-hidden="true" /></span><span className="mt-1.5 block text-sm leading-relaxed text-muted-foreground">{t(`work_${f}_desc`)}</span><span className="mt-4 flex items-baseline gap-2"><span className="font-display text-3xl font-extrabold tabular-nums text-accent">{f === "design" ? DESIGN_WORK.length : f === "photo" ? PHOTO_WORK.length : VIDEO_WORK.length}</span><span className="text-[13px] font-semibold text-muted-foreground">{f === "design" ? t("filter_design") : f === "photo" ? t("work_count_photo") : t("work_count_video")}</span></span></a>)}
             </div>
             {route.cat === "design" && designGrid(DESIGN_WORK)}
-            {route.cat === "photo" && <>{photoGrid(PHOTO_WORK.slice(0, shown))}{shown < PHOTO_WORK.length && <div className="mt-8 text-center"><button type="button" onClick={() => { loadGallery("photo", Math.ceil((shown + 12) / 12) + 1); setShown((v) => v + 12) }} className="inline-flex min-h-12 items-center rounded-full border border-accent/60 px-8 text-sm font-semibold text-accent transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out hover:-translate-y-0.5 hover:bg-brand/15">{t("work_load_more")} ({PHOTO_WORK.length - shown})</button></div>}</>}
-            {route.cat === "video" && <>{videoGrid(VIDEO_WORK.slice(0, shown))}{shown < VIDEO_WORK.length && <div className="mt-8 text-center"><button type="button" onClick={() => { loadGallery("video", Math.ceil((shown + 12) / 12)); setShown((v) => v + 12) }} className="inline-flex min-h-12 items-center rounded-full border border-accent/60 px-8 text-sm font-semibold text-accent transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out hover:-translate-y-0.5 hover:bg-brand/15">{t("work_load_more")} ({VIDEO_WORK.length - shown})</button></div>}</>}
+            {route.cat === "photo" && <>{photoGrid(PHOTO_WORK.slice(0, shown))}{shown < PHOTO_WORK.length && <div ref={sentinelRef} aria-hidden="true" className="h-2" />}</>}
+            {route.cat === "video" && <>{videoGrid(VIDEO_WORK.slice(0, shown))}{shown < VIDEO_WORK.length && <div ref={sentinelRef} aria-hidden="true" className="h-2" />}</>}
           </>)}
         </div></section>
       </main>
       ) : (
       <main id="main" tabIndex={-1} className="outline-none">
         {/* HERO, centered text only, exactly 100svh, no image/orb/visual */}
-        <section id="hero" className="relative flex flex-col items-center justify-start overflow-x-clip px-4 pb-14 pt-28 sm:min-h-svh sm:justify-center sm:px-8 sm:pb-16 sm:pt-20">
+        <section id="hero" className="relative flex flex-col items-center justify-center overflow-x-clip px-4 pb-12 pt-32 sm:px-8 sm:pb-14 sm:pt-36">
           <div aria-hidden="true" className="hero-glow pointer-events-none absolute left-1/2 top-1/2 size-[min(720px,120vw)] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-70" />
           <div className="relative mx-auto w-full max-w-4xl text-center">
               <h1 key={lang} style={{ "--d": "80ms" } as CSSProperties} className="hero-rv font-display text-[clamp(2.9rem,min(11vw,14vh),7rem)] font-extrabold leading-[0.95] tracking-[-0.03em]">
@@ -653,8 +661,8 @@ export default function App() {
                 </div>
               </div>
               <div className="hero-rv" style={{ "--d": "320ms" } as CSSProperties}>
-                <ul className="mx-auto mt-8 flex w-fit max-w-full flex-col items-center justify-center gap-x-5 gap-y-1.5 border-y border-border/70 px-4 py-2.5 text-sm font-medium text-muted-foreground sm:flex-row sm:flex-wrap">
-                  {["trust1", "trust2", "trust3"].map((k) => <li key={k} className="flex items-center gap-2"><span className="size-1 shrink-0 rounded-full bg-accent" aria-hidden="true" />{t(k)}</li>)}
+                <ul className="mx-auto mt-8 flex w-fit flex-wrap items-center justify-center gap-x-3 gap-y-2 border-y border-border/70 px-4 py-2.5 text-sm font-medium text-muted-foreground">
+                  {["trust1", "trust2", "trust3"].map((k, i) => <li key={k} className="flex items-center gap-3">{i > 0 && <span className="size-1 rounded-full bg-accent" aria-hidden="true" />}{t(k)}</li>)}
                 </ul>
               </div>
           </div>
@@ -679,16 +687,16 @@ export default function App() {
           {filter === "photo" && photoGrid(PHOTO_WORK.slice(0, 8))}
           {filter === "video" && videoGrid(VIDEO_WORK.slice(0, 4))}
           <R d={100}><p className="mx-auto mt-8 max-w-2xl text-center text-sm leading-relaxed text-muted-foreground">{t("work_note")}</p></R>
-          <div className="mx-auto mt-4 flex w-full max-w-md flex-col items-stretch justify-center gap-3 sm:max-w-none sm:flex-row sm:items-center">
-            <a href="#/work" className={cn(btnPrimary, "w-full sm:w-64")}>{t("work_view_all")}<ArrowUpRight className="size-4 flip" aria-hidden="true" /></a>
-            <a href={wa(t)} target="_blank" rel="noopener noreferrer" className={cn(btn, "min-h-12 w-full border border-accent/60 text-accent hover:bg-brand/15 sm:w-64")}>{t("cta_whatsapp")}<ArrowUpRight className="size-4 flip" aria-hidden="true" />{ext}</a>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+            <a href="#/work" className={btnPrimary}>{t("work_view_all")}<ArrowUpRight className="size-4 flip" aria-hidden="true" /></a>
+            <a href={wa(t)} target="_blank" rel="noopener noreferrer" className={cn(btn, "border border-accent/60 text-accent hover:bg-brand/15")}>{t("cta_whatsapp")}<ArrowUpRight className="size-4 flip" aria-hidden="true" />{ext}</a>
           </div>
         </Section>
 
         {/* SERVICES, compact header + two-column accordion */}
         <Section id="services">
           <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-            <div className="min-w-[min(100%,28rem)] flex-1">
+            <div>
               <Eyebrow n="02">{t("svc_eyebrow")}</Eyebrow>
               <Heading text={t("svc_title")} />
               <R d={120}><p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted-foreground">{t("svc_desc")}</p></R>
@@ -806,7 +814,7 @@ export default function App() {
               {[0, 1].map((half) => (
                 <div key={half} aria-hidden={half === 1} inert={half === 1} className="flex shrink-0 gap-4 pe-4">
                   {range(4).map((n) => (
-                    <figure key={n} dir={lang === "ar" ? "rtl" : "ltr"} className="relative flex min-h-[190px] w-[calc(100vw-2rem)] max-w-[340px] shrink-0 flex-col overflow-hidden rounded-lg border border-border bg-surface/60 p-4 text-start transition-colors hover:border-accent/50 sm:w-[340px] sm:max-w-none">
+                    <figure key={n} dir={lang === "ar" ? "rtl" : "ltr"} className="relative flex min-h-[190px] w-[85vw] max-w-[330px] shrink-0 flex-col overflow-hidden rounded-lg border border-border bg-surface/60 p-4 text-start transition-colors hover:border-accent/50 sm:w-[340px] sm:max-w-none">
                       <span className="inline-flex w-fit rounded-full bg-brand/15 px-2.5 py-1 text-xs font-semibold text-accent">{t(`tst${n}_label`)}</span>
                       <span aria-hidden="true" className="font-display mt-2 block text-3xl leading-none text-accent/70">“</span><blockquote className="mt-1 text-[15px] leading-relaxed">“{t(`tst${n}_q`)}”</blockquote>
                       <figcaption className="mt-auto border-t border-border pt-3 text-[13px] font-medium text-muted-foreground">{t(`tst${n}_role`)}</figcaption>
@@ -815,6 +823,8 @@ export default function App() {
                 </div>
               ))}
             </div>
+            <div className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-20 fade-edge-left" />
+            <div className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-20 fade-edge-right" />
           </div></R>
           <R d={120}><div className="mt-6 flex justify-center"><a href={wa(t)} target="_blank" rel="noopener noreferrer" className={btnPrimary}>{t("cta_whatsapp")}<ArrowUpRight className="size-4 flip" aria-hidden="true" />{ext}</a></div></R>
         </Section>
@@ -833,7 +843,7 @@ export default function App() {
 
         {/* CONTACT, copy left, details right */}
         <Section id="contact">
-          <div className="relative overflow-hidden rounded-lg border border-border bg-surface/70 px-4 py-8 sm:px-10 sm:py-10">
+          <div className="relative overflow-hidden rounded-lg border border-border bg-surface/70 px-6 py-8 sm:px-10 sm:py-10">
             <div className="hero-glow pointer-events-none absolute inset-x-0 -top-24 mx-auto size-[420px] rounded-full" />
             <div className="relative grid gap-8 lg:grid-cols-[1fr_1fr] lg:gap-14">
               <div className="text-center lg:text-start">
@@ -841,7 +851,7 @@ export default function App() {
                 <Heading text={t("cta_title")} />
                 <R d={120}><p className="mx-auto mt-2.5 max-w-xl text-[15px] leading-relaxed text-muted-foreground lg:mx-0">{t("cta_desc")}</p></R>
                 <R d={180}><a href={wa(t)} target="_blank" rel="noopener noreferrer" className={cn(btnPrimary, "mt-4")}>{t("cta_btn")}<ArrowUpRight className="size-4 flip" aria-hidden="true" />{ext}</a></R>
-                <R d={220}><p className="mt-6 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-muted-foreground lg:justify-start"><a href={`mailto:${EMAIL}`} className="font-medium text-foreground hover:text-accent">{EMAIL}</a><span aria-hidden="true" className="text-accent">·</span><span>{t("skill_langs")}</span><span aria-hidden="true" className="text-accent">·</span><span>{t("exp_loc1")}</span></p></R>
+                <R d={220}><p className="mt-6 text-sm text-muted-foreground"><a href={`mailto:${EMAIL}`} className="font-medium text-foreground hover:text-accent">{EMAIL}</a><span aria-hidden="true"> · </span>{t("skill_langs")}<span aria-hidden="true"> · </span>{t("exp_loc1")}</p></R>
               </div>
               <R d={140}><ContactForm t={t} /></R>
             </div>
@@ -866,18 +876,17 @@ export default function App() {
         </div>
       ) })()}
 
-      <footer className="overflow-hidden border-t border-border pt-7">
+      <footer className="overflow-hidden border-t border-border py-7">
         <div className="mx-auto flex max-w-[1120px] flex-col gap-2.5 px-4 text-sm text-muted-foreground sm:px-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <a href="#hero" dir="ltr" className="font-display inline-flex min-h-11 items-center text-lg font-extrabold text-foreground">NEDL<span className="text-accent">SALAH</span></a>
+            <a href="#hero" className="font-display inline-flex min-h-11 items-center text-lg font-extrabold text-foreground">NEDL<span className="text-accent">SALAH</span></a>
             <p>{t("footer_copy")}</p>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-border/70 pt-2">
-            <nav aria-label={t("aria_main")}><ul className="flex flex-wrap gap-x-1">{NAV.map(([id, k]) => <li key={id}><a href={id === "work" ? "#/work" : `#${id}`} className="inline-flex min-h-11 items-center rounded-md px-2.5 first:ps-0 hover:bg-brand/10 hover:text-accent">{t(k)}</a></li>)}</ul></nav>
+            <nav aria-label={t("aria_main")}><ul className="flex flex-wrap gap-x-1">{NAV.map(([id, k]) => <li key={id}><a href={id === "work" ? "#/work" : `#${id}`} className="inline-flex min-h-11 items-center rounded-md px-2.5 hover:bg-brand/10 hover:text-accent">{t(k)}</a></li>)}</ul></nav>
             <a className="inline-flex min-h-11 items-center font-medium text-foreground hover:text-accent" href={`mailto:${EMAIL}`}>{EMAIL}</a>
           </div>
-        </div>
-      <p aria-hidden="true" dir="ltr" className="font-display pointer-events-none mt-4 select-none text-center text-[clamp(3rem,11vw,8rem)] font-extrabold leading-[.8] tracking-[-.04em] text-foreground/[.06]">NEDLSALAH</p></footer>
+        </div></footer>
       <a href={wa(t)} target="_blank" rel="noopener noreferrer" aria-label={lang === "ar" ? "تواصل عبر واتساب" : "Chat on WhatsApp"} className="wa-glow fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-6 z-40 grid size-12 shadow-lg place-items-center rounded-full bg-[#25D366] text-white transition-transform hover:scale-110 focus-visible:scale-110">
         <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden="true"><path d={WA_PATH} /></svg><span className="sr-only">{t("ext_new")}</span>
       </a>
