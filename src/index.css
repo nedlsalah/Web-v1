@@ -201,4 +201,7 @@ body{font-variant-numeric:slashed-zero tabular-nums;font-feature-settings:"zero"
 blockquote{hanging-punctuation:first;text-indent:-.45em}
 [dir="rtl"] blockquote{text-indent:-.45em}
 .text-xs{font-weight:600}
-button,a[class*="rounded-full"],a[class*="rounded-xl"]{white-space:nowrap}
+/* nowrap only on true pill buttons; headings/paragraphs/accordion content must wrap */
+a[class*="rounded-full"],button[type="submit"]{white-space:nowrap;max-width:100%}
+h1,h2,h3,h4,h5,h6,p,li,blockquote,summary,button,[aria-expanded],[aria-expanded] *{white-space:normal;overflow-wrap:break-word;min-width:0}
+a{overflow-wrap:break-word}
