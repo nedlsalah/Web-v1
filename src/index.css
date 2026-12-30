@@ -94,8 +94,8 @@ input,select,textarea{font:inherit}
    Behance/Dribbble/Awwwards/Mobbin/Land-book spacing, Coolors-style token
    refinement, mockup framing in pure CSS, Lucide consistency. No new
    fonts, stock, illustration, Lottie/Rive, Spline/3D, or heavy libraries. */
-:root,[data-theme=dark]{--surface-raised:#0c212b;--frame-ring:rgba(245,243,238,.14);--frame-shadow:0 18px 45px -24px rgba(0,0,0,.75)}
-[data-theme=light]{--surface-raised:#ffffff;--frame-ring:rgba(14,13,18,.12);--frame-shadow:0 18px 45px -28px rgba(14,13,18,.35)}
+:root,[data-theme=dark]{--surface-raised:#0c212b;--frame-ring:rgba(245,243,238,.14);--frame-shadow:0 18px 45px -24px rgba(8,146,177,.45)}
+[data-theme=light]{--surface-raised:#ffffff;--frame-ring:rgba(14,13,18,.12);--frame-shadow:0 18px 45px -28px rgba(8,146,177,.28)}
 body{font-optical-sizing:auto;font-feature-settings:"kern" 1,"liga" 1}
 .font-display{font-optical-sizing:auto}
 h1{letter-spacing:-.035em;line-height:1.02}
@@ -186,3 +186,12 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 
 /* Item 4: 8px spacing grid (SN approved 2026-12-23). Section/card spacing in App uses even Tailwind steps (8/16/24/32...px); micro inline gaps unchanged. */
 :root{--space-1:8px;--space-2:16px;--space-3:24px;--space-4:32px;--space-6:48px;--space-8:64px}
+
+/* Step 2: eased gradients + coloured shadows (cyan family) */
+.hero-glow{background:radial-gradient(circle,rgba(37,189,220,.30) 0%,rgba(37,189,220,.22) 22%,rgba(8,146,177,.14) 42%,rgba(8,146,177,.07) 58%,rgba(8,146,177,.03) 72%,transparent 88%)}
+.work-overlay-eased{background:linear-gradient(to top,rgba(3,28,38,.88) 0%,rgba(3,28,38,.62) 24%,rgba(3,28,38,.36) 44%,rgba(3,28,38,.16) 62%,rgba(3,28,38,.05) 80%,transparent 100%)}
+.fade-edge-left{background:linear-gradient(to right,var(--background) 0%,color-mix(in srgb,var(--background) 82%,transparent) 28%,color-mix(in srgb,var(--background) 52%,transparent) 52%,color-mix(in srgb,var(--background) 22%,transparent) 74%,transparent 100%)}
+.fade-edge-right{background:linear-gradient(to left,var(--background) 0%,color-mix(in srgb,var(--background) 82%,transparent) 28%,color-mix(in srgb,var(--background) 52%,transparent) 52%,color-mix(in srgb,var(--background) 22%,transparent) 74%,transparent 100%)}
+.progress-eased{background:linear-gradient(to right,#7be3f5 0%,#4fd0ea 30%,#25bddc 55%,#0ea5c6 80%,#0892b1 100%)}
+.cta-eased{background:linear-gradient(135deg,#077d99 0%,#067490 38%,#056a84 68%,#055a70 100%)}
+.overlay-eased-2{background:linear-gradient(to top,rgba(4,34,43,.95) 0%,rgba(5,80,102,.82) 26%,rgba(6,116,144,.58) 48%,rgba(8,146,177,.32) 70%,rgba(8,146,177,.14) 88%,rgba(8,146,177,.05) 100%)}

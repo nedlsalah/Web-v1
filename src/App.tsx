@@ -105,7 +105,7 @@ function ScrollProgress() {
     addEventListener("resize", onScroll)
     return () => { removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); if (raf) cancelAnimationFrame(raf) }
   }, [])
-  return <div ref={ref} aria-hidden="true" className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left scale-x-0 bg-gradient-to-r from-[#7be3f5] via-[#25bddc] to-[#0892b1]" />
+  return <div ref={ref} aria-hidden="true" className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left scale-x-0 progress-eased" />
 }
 
 /* Compact contact form -> Web3Forms (fetch JSON, no library).
@@ -200,7 +200,7 @@ function ContactForm({ t }: { t: (k: string) => string }) {
       <button type="submit" disabled={state === "sending"}
         title={state === "sending" ? t("form_sending") : t("form_send")}
         aria-label={state === "sending" ? t("form_sending") : t("form_send")}
-        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-br from-[#077d99] via-[#067490] to-[#055a70] px-7 text-sm font-semibold text-white shadow-xl shadow-brand/30 transition-[transform,box-shadow,opacity] duration-200 ease-out hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-70 sm:w-auto">
+        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full cta-eased px-7 text-sm font-semibold text-white shadow-xl shadow-brand/30 transition-[transform,box-shadow,opacity] duration-200 ease-out hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-70 sm:w-auto">
         {state === "sending" ? t("form_sending") : t("form_send")}<Send aria-hidden="true" className="size-4 flip" />
       </button>
       <button type="button" disabled={state === "sending"} onClick={sendWhatsApp}
@@ -509,9 +509,9 @@ export default function App() {
   photoAllRef.current = photoAll
   const posterAll = { ...gal.postersA, ...gal.postersB, ...gal.postersC, ...gal.postersD }
   const overlay = (title?: string, sub?: string) => (
-    <span aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-end justify-between gap-3 bg-gradient-to-t from-[#04222b]/95 via-[#067490]/70 to-[#0892b1]/20 shadow-[inset_0_-90px_70px_rgba(6,116,144,.85)] p-4 opacity-0 transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out group-hover:opacity-100 group-focus-visible:opacity-100">
+    <span aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-end justify-between gap-3 overlay-eased-2 shadow-[inset_0_-90px_70px_rgba(6,116,144,.85)] p-4 opacity-0 transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out group-hover:opacity-100 group-focus-visible:opacity-100">
       {title ? <span className="translate-y-3 text-start transition-[transform,opacity] duration-300 ease-out group-hover:translate-y-0 group-focus-visible:translate-y-0"><span className="block text-sm font-bold leading-snug text-white">{title}</span>{sub ? <span className="mt-1 block text-xs font-semibold leading-snug text-white/90">{sub}</span> : null}</span> : <span />}
-      <span className="grid size-10 shrink-0 translate-y-3 place-items-center rounded-full bg-[#067490] text-white shadow-lg shadow-black/30 transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out group-hover:translate-y-0 group-focus-visible:translate-y-0">
+      <span className="grid size-10 shrink-0 translate-y-3 place-items-center rounded-full bg-[#067490] text-white shadow-lg shadow-brand/30 transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out group-hover:translate-y-0 group-focus-visible:translate-y-0">
         <ArrowUpRight className="size-5 flip" aria-hidden="true" />
       </span>
     </span>
@@ -549,8 +549,8 @@ export default function App() {
             ) : (
               <button type="button" disabled={!posterAll[v.id]} onClick={() => playVideo(v.id)} onPointerEnter={() => prefetchVideo(v.id)} onFocus={() => prefetchVideo(v.id)} onTouchStart={() => prefetchVideo(v.id)} className="group relative block w-full" aria-label={`${t("gal_play")}: ${`${t("gal_video_cap")} ${i + 1}`}`}>
                 <GridImg src={posterAll[v.id]} alt={`${t("gal_video_cap")} ${i + 1}`} width={360} height={640} aspect="aspect-[9/16]" eager={(i % 12) < 4} />
-                <span className="absolute inset-0 bg-gradient-to-t from-[#000000]/85 via-transparent to-transparent opacity-70 transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out group-hover:opacity-100" aria-hidden="true" />
-                <span className="absolute inset-0 grid place-items-center"><span className={cn("grid size-14 place-items-center rounded-full bg-[#067490] text-white shadow-xl shadow-black/40 transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out group-hover:scale-105 group-hover:bg-[#25bddc]", loadingVid === v.id && "animate-pulse")}><Play className="ms-0.5 size-6" fill="currentColor" aria-hidden="true" /></span></span>
+                <span className="absolute inset-0 work-overlay-eased opacity-70 transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out group-hover:opacity-100" aria-hidden="true" />
+                <span className="absolute inset-0 grid place-items-center"><span className={cn("grid size-14 place-items-center rounded-full bg-[#067490] text-white shadow-xl shadow-brand/40 transition-[transform,opacity,border-color,box-shadow,background-color] duration-300 ease-out group-hover:scale-105 group-hover:bg-[#25bddc]", loadingVid === v.id && "animate-pulse")}><Play className="ms-0.5 size-6" fill="currentColor" aria-hidden="true" /></span></span>
                 <span className="absolute bottom-3 end-3 rounded-full bg-black/70 px-2.5 py-1 text-xs font-semibold tabular-nums text-white">{v.dur}</span>
               </button>
             )}
@@ -578,7 +578,7 @@ export default function App() {
       <ScrollProgress />
 
       <header className="fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3">
-        <div className="flex h-14 w-full max-w-[1120px] items-center justify-between gap-2 rounded-lg border border-border bg-background px-3 sm:gap-4 sm:px-4 shadow-2xl shadow-black/20">
+        <div className="flex h-14 w-full max-w-[1120px] items-center justify-between gap-2 rounded-lg border border-border bg-background px-3 sm:gap-4 sm:px-4 shadow-2xl shadow-brand/20">
           <a href="#hero" className="font-display shrink-0 text-base font-extrabold sm:text-lg" aria-label="NEDLSALAH">NEDL<span className="text-accent">SALAH</span></a>
           <nav aria-label={t("aria_main")} className="hidden lg:block"><ul className="flex gap-1">
             {NAV.map(([id, k]) => <li key={id}><a href={id === "work" ? "#/work" : `#${id}`} aria-current={navActive === id ? "page" : undefined} className={cn("inline-flex min-h-11 items-center px-3 py-1.5 text-sm font-medium transition-[color,box-shadow] duration-200 ease-out hover:text-foreground", navActive === id ? "text-accent shadow-[inset_0_-1px_0_var(--accent)]" : "text-muted-foreground")}>{t(k)}</a></li>)}
@@ -815,8 +815,8 @@ export default function App() {
                 </div>
               ))}
             </div>
-            <div className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-20 bg-gradient-to-r from-background to-transparent" />
-            <div className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-20 bg-gradient-to-l from-background to-transparent" />
+            <div className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-20 fade-edge-left" />
+            <div className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-20 fade-edge-right" />
           </div></R>
           <R d={120}><div className="mt-6 flex justify-center"><a href={wa(t)} target="_blank" rel="noopener noreferrer" className={btnPrimary}>{t("cta_whatsapp")}<ArrowUpRight className="size-4 flip" aria-hidden="true" />{ext}</a></div></R>
         </Section>
@@ -883,7 +883,7 @@ export default function App() {
       <a href={wa(t)} target="_blank" rel="noopener noreferrer" aria-label={lang === "ar" ? "تواصل عبر واتساب" : "Chat on WhatsApp"} className="wa-glow fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-6 z-40 grid size-12 shadow-lg place-items-center rounded-full bg-[#25D366] text-white transition-transform hover:scale-110 focus-visible:scale-110">
         <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden="true"><path d={WA_PATH} /></svg><span className="sr-only">{t("ext_new")}</span>
       </a>
-      <a href="#hero" aria-label={t("aria_top")} title={t("aria_top")} className={cn("fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] right-6 z-40 grid size-12 place-items-center rounded-full border border-border bg-surface text-accent shadow-lg transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out", scrolled ? "visible opacity-100" : "pointer-events-none invisible opacity-0")}><ArrowUp className="size-5" strokeWidth={2.5} aria-hidden="true" /></a>
+      <a href="#hero" aria-label={t("aria_top")} title={t("aria_top")} className={cn("fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] right-6 z-40 grid size-12 place-items-center rounded-full border border-border bg-surface text-accent shadow-lg shadow-brand/25 transition-[transform,opacity,background-color,border-color,color] duration-200 ease-out", scrolled ? "visible opacity-100" : "pointer-events-none invisible opacity-0")}><ArrowUp className="size-5" strokeWidth={2.5} aria-hidden="true" /></a>
     </>
   )
 }
