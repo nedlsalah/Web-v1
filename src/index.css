@@ -208,3 +208,31 @@ a{overflow-wrap:break-word}
 
 /* Full-test fixes 2026-12-30: headings never break mid-word */
 h1,h2{overflow-wrap:normal;word-break:normal;hyphens:none}
+
+/* Hero centering + whole-site 3D motion (SN 2026-12-30): transform/opacity only, no libs */
+.hero3d{perspective:1200px;background-image:radial-gradient(rgba(60,193,218,.14) 1px,transparent 1.5px);background-size:26px 26px}
+.hero-inner{transform-style:preserve-3d;animation:hero-float 7s ease-in-out infinite}
+@keyframes hero-float{0%,100%{transform:rotateX(0deg) rotateY(0deg) translateY(0)}50%{transform:rotateX(1.6deg) rotateY(-1.6deg) translateY(-6px)}}
+.hero-glow{animation:glow-pulse 6s ease-in-out infinite}
+@keyframes glow-pulse{0%,100%{opacity:.55;scale:1}50%{opacity:.85;scale:1.08}}
+.orb{position:absolute;border-radius:9999px;pointer-events:none;background:radial-gradient(circle at 32% 30%,rgba(180,240,255,.95),rgba(37,189,220,.55) 42%,rgba(8,146,177,.12) 72%,transparent 78%);box-shadow:0 18px 40px rgba(8,146,177,.35);animation:orb-float 6s ease-in-out infinite}
+.orb-a{width:74px;height:74px;left:7%;top:24%}
+.orb-b{width:44px;height:44px;right:10%;top:30%;animation-delay:-2s}
+.orb-c{width:28px;height:28px;right:18%;bottom:20%;animation-delay:-4s}
+@media(max-width:640px){.orb-a{width:46px;height:46px;left:4%}.orb-b{width:30px;height:30px;right:5%}.orb-c{display:none}}
+.sn-logo{mix-blend-mode:screen}
+[data-theme=light] .sn-logo{mix-blend-mode:multiply;filter:invert(1) hue-rotate(180deg) saturate(1.4)}
+/* cards tilt/lift all sections */
+section .rounded-lg{transform-style:preserve-3d}
+@media(hover:hover) and (pointer:fine){
+ section .rounded-lg:hover{transform:perspective(900px) rotateX(2.5deg) rotateY(-2.5deg) translateY(-5px)}
+ .work-frame:hover{transform:perspective(900px) rotateX(3deg) rotateY(-3deg) translateY(-6px) scale(1.015)}
+ section h2{transition:transform .35s cubic-bezier(.22,1,.36,1)}
+ section:hover h2{transform:translateY(-2px)}
+}
+@media(hover:none){
+ section .rounded-lg:active,.work-frame:active{transform:scale(.98)}
+ a:active,button:active{scale:.97}
+}
+.rv-on .rv{transform:translateY(22px) rotateX(4deg)}
+.rv-on .rv.rv-in{transform:none}

@@ -645,9 +645,9 @@ export default function App() {
       ) : (
       <main id="main" tabIndex={-1} className="outline-none">
         {/* HERO, centered text only, exactly 100svh, no image/orb/visual */}
-        <section id="hero" className="relative flex flex-col items-center justify-center overflow-x-clip px-4 py-20 sm:px-8 sm:py-24">
-          <div aria-hidden="true" className="hero-glow pointer-events-none absolute left-1/2 top-1/2 size-[min(720px,120vw)] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-70" />
-          <div className="relative mx-auto w-full max-w-4xl text-center">
+        <section id="hero" className="hero3d relative flex min-h-svh flex-col overflow-x-clip px-4 pt-[4.75rem] sm:px-8">
+          <span aria-hidden="true" className="orb orb-a" /><span aria-hidden="true" className="orb orb-b" /><span aria-hidden="true" className="orb orb-c" /><div aria-hidden="true" className="hero-glow pointer-events-none absolute left-1/2 top-1/2 size-[min(720px,120vw)] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-70" />
+          <div className="relative mx-auto grid w-full max-w-4xl flex-1 place-items-center py-8 text-center"><div className="hero-inner w-full">
               <h1 key={lang} style={{ "--d": "80ms" } as CSSProperties} className="hero-rv font-display text-[clamp(2.9rem,min(11vw,14vh),7rem)] font-extrabold leading-[0.95] tracking-[-0.03em]">
                 {t("hero_h1")}
               </h1>
@@ -665,7 +665,7 @@ export default function App() {
                   {["trust1", "trust2", "trust3"].map((k, i) => <li key={k} className="flex items-center gap-3">{i > 0 && <span className="size-1 rounded-full bg-accent" aria-hidden="true" />}{t(k)}</li>)}
                 </ul>
               </div>
-          </div>
+          </div></div>
         </section>
         <div dir="ltr" className="mq-viewport border-y border-border bg-surface/50 py-3" aria-hidden="true">
           <div className="mq-track" style={{ "--mq-duration": "55s" } as CSSProperties}>
@@ -747,8 +747,8 @@ export default function App() {
         {/* ABOUT, logo clean, no icon over it */}
         <Section id="about" alt>
           <div className="grid items-center gap-4 lg:grid-cols-[.5fr_1.5fr] lg:gap-8">
-            <R><div className="relative overflow-hidden rounded-lg border border-border bg-[#0e0d12] transition-transform duration-300 hover:scale-[1.01]">
-              <picture><source type="image/webp" srcSet={`${import.meta.env.BASE_URL}img/me-640.webp 640w, ${import.meta.env.BASE_URL}img/me-1100.webp 1100w`} sizes="(min-width:1024px) 34vw, 100vw" /><img src={`${import.meta.env.BASE_URL}img/me.jpg`} alt={t("about_alt")} loading="lazy" decoding="async" fetchPriority="low" width={1100} height={1100} className="mx-auto aspect-[4/3] max-h-64 w-full object-contain lg:max-h-none" /></picture>
+            <R><div className="sn-logo-wrap relative transition-transform duration-300 hover:scale-[1.02]">
+              <picture><source type="image/webp" srcSet={`${import.meta.env.BASE_URL}img/me-640.webp 640w, ${import.meta.env.BASE_URL}img/me-1100.webp 1100w`} sizes="(min-width:1024px) 34vw, 100vw" /><img src={`${import.meta.env.BASE_URL}img/me.jpg`} alt={t("about_alt")} loading="lazy" decoding="async" fetchPriority="low" width={1100} height={1100} className="sn-logo mx-auto aspect-[4/3] max-h-64 w-full object-contain lg:max-h-none" /></picture>
             </div></R>
             <div>
               <Eyebrow>{t("about_eyebrow")}</Eyebrow>
