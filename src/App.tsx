@@ -77,7 +77,7 @@ function GridImg({ src, alt, width, height, aspect, eager = false }: { src?: str
 }
 
 function Eyebrow({ n, children }: { n: string; children: ReactNode }) {
-  return <div className="rv"><p className="mb-2 flex items-center gap-2.5 text-[13px] sm:text-sm font-semibold text-accent"><span aria-hidden="true" className="size-1.5 shrink-0 rotate-45 bg-accent" /><span className="tabular-nums">{n}</span>{children}</p></div>
+  return <div className="rv"><p className="mb-2 flex items-center gap-2.5 text-[13px] sm:text-sm font-semibold text-accent"><span aria-hidden="true" className="size-1.5 shrink-0 rotate-45 bg-accent" />{children}</p></div>
 }
 function Heading({ text, className }: { text: string; className?: string }) {
   const [a, ...rest] = text.split(/<span>|<\/span>/).filter(Boolean)
@@ -653,8 +653,8 @@ export default function App() {
                 </div>
               </div>
               <div className="hero-rv" style={{ "--d": "320ms" } as CSSProperties}>
-                <ul className="mx-auto mt-8 flex w-fit flex-wrap items-center justify-center gap-x-3 gap-y-2 border-y border-border/70 px-4 py-2.5 text-sm font-medium text-muted-foreground">
-                  {["trust1", "trust2", "trust3"].map((k, i) => <li key={k} className="flex items-center gap-3">{i > 0 && <span className="size-1 rounded-full bg-accent" aria-hidden="true" />}{t(k)}</li>)}
+                <ul className="mx-auto mt-8 flex w-fit max-w-full flex-col items-center justify-center gap-x-5 gap-y-1.5 border-y border-border/70 px-4 py-2.5 text-sm font-medium text-muted-foreground sm:flex-row sm:flex-wrap">
+                  {["trust1", "trust2", "trust3"].map((k) => <li key={k} className="flex items-center gap-2"><span className="size-1 shrink-0 rounded-full bg-accent" aria-hidden="true" />{t(k)}</li>)}
                 </ul>
               </div>
           </div>
@@ -679,16 +679,16 @@ export default function App() {
           {filter === "photo" && photoGrid(PHOTO_WORK.slice(0, 8))}
           {filter === "video" && videoGrid(VIDEO_WORK.slice(0, 4))}
           <R d={100}><p className="mx-auto mt-8 max-w-2xl text-center text-sm leading-relaxed text-muted-foreground">{t("work_note")}</p></R>
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
-            <a href="#/work" className={btnPrimary}>{t("work_view_all")}<ArrowUpRight className="size-4 flip" aria-hidden="true" /></a>
-            <a href={wa(t)} target="_blank" rel="noopener noreferrer" className={cn(btn, "border border-accent/60 text-accent hover:bg-brand/15")}>{t("cta_whatsapp")}<ArrowUpRight className="size-4 flip" aria-hidden="true" />{ext}</a>
+          <div className="mx-auto mt-4 flex w-full max-w-md flex-col items-stretch justify-center gap-3 sm:max-w-none sm:flex-row sm:items-center">
+            <a href="#/work" className={cn(btnPrimary, "w-full sm:w-64")}>{t("work_view_all")}<ArrowUpRight className="size-4 flip" aria-hidden="true" /></a>
+            <a href={wa(t)} target="_blank" rel="noopener noreferrer" className={cn(btn, "min-h-12 w-full border border-accent/60 text-accent hover:bg-brand/15 sm:w-64")}>{t("cta_whatsapp")}<ArrowUpRight className="size-4 flip" aria-hidden="true" />{ext}</a>
           </div>
         </Section>
 
         {/* SERVICES, compact header + two-column accordion */}
         <Section id="services">
           <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-            <div>
+            <div className="min-w-0 flex-1">
               <Eyebrow n="02">{t("svc_eyebrow")}</Eyebrow>
               <Heading text={t("svc_title")} />
               <R d={120}><p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted-foreground">{t("svc_desc")}</p></R>
@@ -806,7 +806,7 @@ export default function App() {
               {[0, 1].map((half) => (
                 <div key={half} aria-hidden={half === 1} inert={half === 1} className="flex shrink-0 gap-4 pe-4">
                   {range(4).map((n) => (
-                    <figure key={n} dir={lang === "ar" ? "rtl" : "ltr"} className="relative flex min-h-[190px] w-[85vw] max-w-[330px] shrink-0 flex-col overflow-hidden rounded-lg border border-border bg-surface/60 p-4 text-start transition-colors hover:border-accent/50 sm:w-[340px] sm:max-w-none">
+                    <figure key={n} dir={lang === "ar" ? "rtl" : "ltr"} className="relative flex min-h-[190px] w-[calc(100vw-4rem)] max-w-[330px] shrink-0 flex-col overflow-hidden rounded-lg border border-border bg-surface/60 p-4 text-start transition-colors hover:border-accent/50 sm:w-[340px] sm:max-w-none">
                       <span className="inline-flex w-fit rounded-full bg-brand/15 px-2.5 py-1 text-xs font-semibold text-accent">{t(`tst${n}_label`)}</span>
                       <span aria-hidden="true" className="font-display mt-2 block text-3xl leading-none text-accent/70">“</span><blockquote className="mt-1 text-[15px] leading-relaxed">“{t(`tst${n}_q`)}”</blockquote>
                       <figcaption className="mt-auto border-t border-border pt-3 text-[13px] font-medium text-muted-foreground">{t(`tst${n}_role`)}</figcaption>
@@ -815,8 +815,8 @@ export default function App() {
                 </div>
               ))}
             </div>
-            <div className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-20 fade-edge-left" />
-            <div className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-20 fade-edge-right" />
+            <div className="pointer-events-none absolute inset-y-0 left-0 w-8 sm:w-20 fade-edge-left" />
+            <div className="pointer-events-none absolute inset-y-0 right-0 w-8 sm:w-20 fade-edge-right" />
           </div></R>
           <R d={120}><div className="mt-6 flex justify-center"><a href={wa(t)} target="_blank" rel="noopener noreferrer" className={btnPrimary}>{t("cta_whatsapp")}<ArrowUpRight className="size-4 flip" aria-hidden="true" />{ext}</a></div></R>
         </Section>
@@ -835,7 +835,7 @@ export default function App() {
 
         {/* CONTACT, copy left, details right */}
         <Section id="contact">
-          <div className="relative overflow-hidden rounded-lg border border-border bg-surface/70 px-6 py-8 sm:px-10 sm:py-10">
+          <div className="relative overflow-hidden rounded-lg border border-border bg-surface/70 px-4 py-8 sm:px-10 sm:py-10">
             <div className="hero-glow pointer-events-none absolute inset-x-0 -top-24 mx-auto size-[420px] rounded-full" />
             <div className="relative grid gap-8 lg:grid-cols-[1fr_1fr] lg:gap-14">
               <div className="text-center lg:text-start">
@@ -843,7 +843,7 @@ export default function App() {
                 <Heading text={t("cta_title")} />
                 <R d={120}><p className="mx-auto mt-2.5 max-w-xl text-[15px] leading-relaxed text-muted-foreground lg:mx-0">{t("cta_desc")}</p></R>
                 <R d={180}><a href={wa(t)} target="_blank" rel="noopener noreferrer" className={cn(btnPrimary, "mt-4")}>{t("cta_btn")}<ArrowUpRight className="size-4 flip" aria-hidden="true" />{ext}</a></R>
-                <R d={220}><p className="mt-6 text-sm text-muted-foreground"><a href={`mailto:${EMAIL}`} className="font-medium text-foreground hover:text-accent">{EMAIL}</a><span aria-hidden="true"> · </span>{t("skill_langs")}<span aria-hidden="true"> · </span>{t("exp_loc1")}</p></R>
+                <R d={220}><p className="mt-6 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-muted-foreground lg:justify-start"><a href={`mailto:${EMAIL}`} className="font-medium text-foreground hover:text-accent">{EMAIL}</a><span aria-hidden="true" className="text-accent">·</span><span>{t("skill_langs")}</span><span aria-hidden="true" className="text-accent">·</span><span>{t("exp_loc1")}</span></p></R>
               </div>
               <R d={140}><ContactForm t={t} /></R>
             </div>
@@ -875,7 +875,7 @@ export default function App() {
             <p>{t("footer_copy")}</p>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-border/70 pt-2">
-            <nav aria-label={t("aria_main")}><ul className="flex flex-wrap gap-x-1">{NAV.map(([id, k]) => <li key={id}><a href={id === "work" ? "#/work" : `#${id}`} className="inline-flex min-h-11 items-center rounded-md px-2.5 hover:bg-brand/10 hover:text-accent">{t(k)}</a></li>)}</ul></nav>
+            <nav aria-label={t("aria_main")}><ul className="flex flex-wrap gap-x-1">{NAV.map(([id, k]) => <li key={id}><a href={id === "work" ? "#/work" : `#${id}`} className="inline-flex min-h-11 items-center rounded-md px-2.5 first:ps-0 hover:bg-brand/10 hover:text-accent">{t(k)}</a></li>)}</ul></nav>
             <a className="inline-flex min-h-11 items-center font-medium text-foreground hover:text-accent" href={`mailto:${EMAIL}`}>{EMAIL}</a>
           </div>
         </div>
