@@ -76,7 +76,7 @@ function GridImg({ src, alt, width, height, aspect, eager = false }: { src?: str
   </span>
 }
 
-function Eyebrow({ n, children }: { n: string; children: ReactNode }) {
+function Eyebrow({ children }: { n?: string; children: ReactNode }) {
   return <div className="rv"><p className="mb-2 flex items-center gap-2.5 text-[13px] sm:text-sm font-semibold text-accent"><span aria-hidden="true" className="size-1.5 shrink-0 rotate-45 bg-accent" />{children}</p></div>
 }
 function Heading({ text, className }: { text: string; className?: string }) {
