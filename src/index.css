@@ -195,3 +195,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .progress-eased{background:linear-gradient(to right,#7be3f5 0%,#4fd0ea 30%,#25bddc 55%,#0ea5c6 80%,#0892b1 100%)}
 .cta-eased{background:linear-gradient(135deg,#077d99 0%,#067490 38%,#056a84 68%,#055a70 100%)}
 .overlay-eased-2{background:linear-gradient(to top,rgba(4,34,43,.95) 0%,rgba(5,80,102,.82) 26%,rgba(6,116,144,.58) 48%,rgba(8,146,177,.32) 70%,rgba(8,146,177,.14) 88%,rgba(8,146,177,.05) 100%)}
+
+/* Step 3: text details (SN 2026-12-30) */
+body{font-variant-numeric:slashed-zero tabular-nums;font-feature-settings:"zero" 1,"tnum" 1}
+blockquote{hanging-punctuation:first;text-indent:-.45em}
+[dir="rtl"] blockquote{text-indent:-.45em}
+.text-xs{font-weight:600}
+button,a[class*="rounded-full"],a[class*="rounded-xl"]{white-space:nowrap}
